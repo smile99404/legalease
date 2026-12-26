@@ -1280,3 +1280,31 @@ mark.lr-hit.is-current{background:var(--lr-hit-current);outline:1px solid rgba(3
 
 /* 全局保证 hidden 属性不被 .qz-setup 等 display 规则覆盖 */
 [hidden]{display:none!important}
+
+
+/* ---------- 终审修订（v2.0 UI Review Final Polish） ---------- */
+/* P1-1: 首屏直接展示原文（导读与术语在右栏对应 Tab 完整保留） */
+.lr-doc-head-wrap .lr-keyterms,
+.lr-doc-head-wrap .lr-intro{display:none}
+
+/* P2-1: 段落操作条占位显隐，不再 absolute 遮挡首行文字 */
+.lr-p-ops{position:static;display:flex;align-items:center;justify-content:flex-end;gap:2px;height:20px;margin-bottom:2px;visibility:hidden;opacity:1}
+.lr-pair:hover .lr-p-ops,.lr-pair:focus-within .lr-p-ops{visibility:visible}
+@media (hover:none){.lr-p-ops{position:static;visibility:visible;opacity:1;width:auto;margin-bottom:2px}}
+@media (max-width:1099px){.lr-p-tag-zh{display:none}}
+
+/* P2-2: 1280px 笔记本档英文正文净宽提升至 >=680px */
+@media (max-width:1359px) and (min-width:1100px){
+  .lr-body,.lr-doc-head-wrap{max-width:736px;padding-left:14px;padding-right:14px}
+}
+
+/* P2-3: 移动端阅读器通栏、工具栏收紧为两行、比较台芯片条独占一行 */
+@media (max-width:720px){
+  .app-shell.mode-reader .content{padding:0}
+  .lr-hl-inline{display:none!important}
+  .lr-mode-btn{padding:0 7px}
+  .lr-tool-btn{padding:0 7px}
+  .lr-strip-row,.cmp-strip-row{flex-wrap:wrap}
+  .cmp-topic-strip{flex:1 1 100%;min-width:0;width:100%}
+  .cmp-topic-select{flex:1 1 50%;min-width:0}
+}

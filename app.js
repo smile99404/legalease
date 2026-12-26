@@ -346,9 +346,17 @@
     // 1. 精确词形本身命中
     var exactLegal = VOCAB_ALL_MAP[baseWord] || null, exactDict = dictLookup(baseWord);
     if (exactDict) {
-      res.lemma = (window.DICT_FORMS && window.DICT_FORMS[baseWord]) ? window.DICT_FORMS[baseWord] : baseWord;
-      fillDictRes(res, exactDict);
-      res.legal = exactLegal;
+      var mappedLemma = (window.DICT_FORMS && window.DICT_FORMS[baseWord]) ? window.DICT_FORMS[baseWord] : baseWord;
+      res.lemma = mappedLemma;
+      var lemmaDict = mappedLemma !== baseWord ? dictLookup(mappedLemma) : null;
+      if (lemmaDict && lemmaDict.zh) {
+        fillDictRes(res, lemmaDict);
+        var surfaceFirst = String(exactDict.zh || "").split(/\n+/)[0];
+        if (surfaceFirst && res.zhLines.indexOf(surfaceFirst) < 0 && surfaceFirst.length < 60) res.zhLines.push("〔本形释义〕" + surfaceFirst);
+      } else {
+        fillDictRes(res, exactDict);
+      }
+      res.legal = exactLegal || (VOCAB_ALL_MAP[mappedLemma] || null);
       res.found = true;
       return res;
     }
@@ -619,6 +627,8 @@
     var prevWordEl = activeWordSpan;
     if (prevWordEl && document.contains(prevWordEl)) prevWordEl.classList.remove("lr-w-active");
     var r = lookupWord(raw);
+    var dispW = String(raw || "").replace(/^[^A-Za-z]+|[^A-Za-z]+$/g, "");
+    if (dispW && dispW.indexOf(" ") < 0) r.word = dispW;
     popType = "word"; popData = r; popRect = rect || null; popCtx = ctxInfo || {};
     popExpanded = false; popTrigger = trigger || "click";
     popKey = "w:" + r.word + "|" + r.lemma;
@@ -1410,7 +1420,7 @@
         if (act === "back") {
           if (reader.origin === "cases") go("cases");
           else go("reading");
-        } else if (act === "toc-close") setTocClosed(true);
+        } else if (act === "toc-close") { if (window.innerWidth <= 1099) closeMobileReaderDrawers(); else setTocClosed(true); }
         else if (act === "toc-toggle") toggleTocPanel();
         else if (act === "aside-toggle") toggleAsidePanel();
         else if (act === "font-minus") stepFont(-1);
@@ -1654,14 +1664,6 @@
       (safeUrl(doc.sourceUrl) ? urlHTML(doc.sourceUrl, "lr-url", "官方原文 ↗") : "") + '</div>' +
       (doc.introZh ? '<div class="lr-intro">' + esc(doc.introZh) + '</div>' : "");
 
-    if (doc.caseBrief && typeof doc.caseBrief === "object") {
-      var cb = doc.caseBrief;
-      var rows = [["事实梳理", "Facts", cb.factsZh], ["争点提炼", "Issues", cb.issuesZh], ["裁判结果", "Holding", cb.holdingZh], ["法律规则", "Rule", cb.ruleZh], ["意义与启示", "Significance", cb.significanceZh]].filter(function (r) { return r[2]; });
-      if (rows.length) {
-        html += '<div class="case-brief"><div class="cb-head">案例要点导读 · CASE BRIEF</div><table class="cb-table"><tbody>' +
-          rows.map(function (r) { return '<tr><th>' + r[0] + '<span>' + r[1] + '</span></th><td>' + esc(r[2]) + "</td></tr>"; }).join("") + '</tbody></table></div>';
-      }
-    }
     var kts = arr(doc.keyTerms).slice(0, 60);
     if (kts.length) {
       html += '<div class="lr-keyterms"><div class="lr-kt-label">核心术语（点击查义）</div><div class="kt-cloud">' +
@@ -2204,17 +2206,50 @@
       if (!sec) {
         return '<article class="cmp-item">' + head + '<div class="cmp-item-body"><p class="lr-aside-pad">未找到对应 Section（索引 ' + esc(it.secIndex) + '）。</p></div>' + cmpItemFootHTML(it, ii, true) + '</article>';
       }
-      var paras = (sec.paragraphs || []).map(function (p, pi) {
+      var rawParas = sec.paragraphs || [];
+      var dispIdxs = [];
+      for (var xi = 0; xi < rawParas.length; xi++) {
+        var xEn = (rawParas[xi].en || "").trim();
+        if (/^(?:\[?\s*SIGNATURE PAGE FOLLOWS\s*\]?|IN WITNESS WHEREOF\b)/i.test(xEn)) {
+          if (xi > 0) break;
+        }
+        dispIdxs.push(xi);
+      }
+      function cmpLetter(txt) {
+        var mm = String(txt || "").match(/^\s*(?:\(([a-z])\)|([a-z])\s*\.)\s*/i);
+        return mm ? (mm[1] || mm[2]).toLowerCase() : "";
+      }
+      var cmMatch = String(it.clauseRef || "").match(/\(([a-z])\)(?:\s*[-–—]\s*\(?([a-z])\)?)?/i);
+      var rangeLabel = "";
+      if (cmMatch) {
+        var L1 = cmMatch[1].toLowerCase(), L2 = (cmMatch[2] || cmMatch[1]).toLowerCase();
+        var sPos = -1;
+        for (var di0 = 0; di0 < dispIdxs.length; di0++) {
+          if (cmpLetter(rawParas[dispIdxs[di0]].en) === L1) { sPos = di0; break; }
+        }
+        if (sPos >= 0) {
+          var ePos = dispIdxs.length;
+          for (var di1 = sPos + 1; di1 < dispIdxs.length; di1++) {
+            var ml = cmpLetter(rawParas[dispIdxs[di1]].en);
+            if (ml && ml !== "i" && ml !== "v" && ml.charCodeAt(0) > L2.charCodeAt(0)) { ePos = di1; break; }
+          }
+          dispIdxs = dispIdxs.slice(sPos, ePos);
+          rangeLabel = "（已定位至子款 " + cmMatch[0] + "，点击底部按钮查看完整本节）";
+        }
+      }
+      var firstPi = dispIdxs.length ? dispIdxs[0] : 0;
+      var paras = dispIdxs.map(function (pi) {
+        var p = rawParas[pi];
         return '<div class="lr-pair" data-doc-id="' + esc(it.docId) + '" data-sec-index="' + it.secIndex + '" data-para-index="' + pi + '">' +
           '<div class="lr-en" data-doc-id="' + esc(it.docId) + '" data-sec-index="' + it.secIndex + '" data-para-index="' + pi + '">' + tokenizeHTML(p.en) + '</div>' +
           '<div class="lr-zh">' + esc(p.zh || "") + '</div></div>';
       }).join("");
-      var secHead = '<div class="cmp-item-sec-head">' + esc(sec.num ? "Section " + sec.num + " · " : "") + esc(sec.headingEn || "") + (sec.headingZh ? ' <span style="color:var(--muted);font-weight:400">（' + esc(sec.headingZh) + '）</span>' : "") + '</div>';
+      var secHead = '<div class="cmp-item-sec-head">' + esc(sec.num ? "Section " + sec.num + " · " : "") + esc(sec.headingEn || "") + (sec.headingZh ? ' <span style="color:var(--muted);font-weight:400">（' + esc(sec.headingZh) + '）</span>' : "") + '</div>' + (rangeLabel ? '<div style="font-size:11.5px;color:var(--muted);margin:2px 0 8px">' + esc(rangeLabel) + '</div>' : "");
       // 相关 highlights 解析附在折叠解析中
       var extraNotes = arr(doc.highlights).filter(function (h) { return h.secIndex === it.secIndex; });
       return '<article class="cmp-item">' + head +
         '<div class="cmp-item-body"><div class="' + modeClass + '">' + secHead + paras + '</div></div>' +
-        cmpItemFootHTML(it, ii, true, extraNotes) + '</article>';
+        cmpItemFootHTML(it, ii, true, extraNotes, firstPi) + '</article>';
     }).join("");
 
     host.innerHTML = '<div class="' + cls + '">' + cards + '</div>' +
@@ -2223,8 +2258,8 @@
     // 绑定阶段内按钮
     $$("[data-cmp-goto]", host).forEach(function (b) {
       b.addEventListener("click", function () {
-        var docId = b.getAttribute("data-cmp-goto"), si = Number(b.getAttribute("data-sec"));
-        openDocAt(docId, si, 0, { view: "clauses", topicId: topic.id, label: "← 返回合同条款比较（" + topic.nameZh + "）" });
+        var docId = b.getAttribute("data-cmp-goto"), si = Number(b.getAttribute("data-sec")), pi0 = Number(b.getAttribute("data-para") || 0);
+        openDocAt(docId, si, pi0, { view: "clauses", topicId: topic.id, label: "← 返回合同条款比较（" + topic.nameZh + "）" });
       });
     });
     $$("[data-cmp-toggle-an]", host).forEach(function (b) {
@@ -2242,13 +2277,13 @@
   function cssSelEsc(s) { return String(s).replace(/["\\]/g, "\\$&"); }
   function readerIsOnPage(sel) { var el = $(sel); return el && el.classList.contains("active"); }
 
-  function cmpItemFootHTML(it, ii, hasDoc, extraNotes) {
+  function cmpItemFootHTML(it, ii, hasDoc, extraNotes, firstPi) {
     var aid = "cmp-an-" + Math.random().toString(36).slice(2, 9);
     var notesHtml = (extraNotes || []).map(function (h) {
       return '<div style="margin-top:8px"><b>' + esc(h.label || "") + '</b><p style="margin:3px 0 0">' + esc(h.pointZh || "") + '</p></div>';
     }).join("");
     return '<footer class="cmp-item-foot"><button type="button" class="cmp-analysis-toggle" data-cmp-toggle-an="' + aid + '" aria-expanded="false">逐条解析 ▾</button>' +
-      '<button type="button" class="text-action cmp-goto-full" data-cmp-goto="' + esc(it.docId) + '" data-sec="' + it.secIndex + '">在完整合同中查看前后文 →</button></footer>' +
+      '<button type="button" class="text-action cmp-goto-full" data-cmp-goto="' + esc(it.docId) + '" data-sec="' + it.secIndex + '" data-para="' + (firstPi || 0) + '">在完整合同中查看前后文 →</button></footer>' +
       '<div class="cmp-analysis" id="' + aid + '" hidden><h4>起草与风险解析</h4><p>' + esc(it.analysisZh || "本条暂无补充分析。") + '</p>' + (notesHtml ? '<h4>对应段落解析（来源：该文献重点解析）</h4>' + notesHtml : "") + '</div>';
   }
 
