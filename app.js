@@ -193,7 +193,7 @@
       wordHighlight: { enabled: true, hideMastered: true },
       readerPrefs: { mode: "bi", fontSize: 16, tocOpen: true, asideOpen: true },
       lastDocId: "", lastDocView: "reading",
-      masteredTerms: {}, docProgress: {}, bookmarkedDocs: {}, activity: {}, draftingDrafts: {},
+      masteredTerms: {}, docProgress: {}, bookmarkedDocs: {}, activity: {}, draftingDrafts: {}, researchBookmarks: {},
       practiceLog: { clauseDrafts: {}, clauseCompleted: {}, briefClozeBest: {}, drafting: {}, vocabTests: 0 }
     };
     try {
@@ -212,7 +212,7 @@
     if (!base.wordHighlight) base.wordHighlight = { enabled: true, hideMastered: true };
     if (!base.readerPrefs) base.readerPrefs = { mode: "bi", fontSize: 16, tocOpen: true, asideOpen: true };
     if (base.readerPrefs.mode === "parallel") base.readerPrefs.mode = "bi";
-    ["masteredTerms", "docProgress", "bookmarkedDocs", "activity", "draftingDrafts"].forEach(function (k) {
+    ["masteredTerms", "docProgress", "bookmarkedDocs", "activity", "draftingDrafts", "researchBookmarks"].forEach(function (k) {
       if (!base[k] || typeof base[k] !== "object" || Array.isArray(base[k])) base[k] = {};
     });
     var plDef = { clauseDrafts: {}, clauseCompleted: {}, briefClozeBest: {}, drafting: {}, vocabTests: 0 };
@@ -951,7 +951,7 @@
   var TITLES = {
     cover: "封面", dashboard: "个人学习中心", terms: "术语学习", reading: "法律文献阅览室",
     clauses: "合同条款比较台", cases: "判例研读", wordbook: "生词本", wrongbook: "错题本",
-    train: "实战训练", writing: "写作实验室", data: "数据与维护", about: "关于项目"
+    train: "实战训练", writing: "写作实验室", research: "涉外法律检索", data: "数据与维护", about: "关于项目"
   };
   var currentView = "cover";
 
@@ -1091,6 +1091,9 @@
     } else if (view === "writing") {
       renderWritingLab();
       window.scrollTo(0, 0);
+    } else if (view === "research") {
+      renderResearch();
+      window.scrollTo(0, 0);
     } else if (view === "data") {
       window.scrollTo(0, 0);
     } else {
@@ -1113,7 +1116,8 @@
       { idx: "03", zh: "合同条款比较台", en: "Clause Comparison", desc: "同一法律问题下横向对比不同真实合同的完整条款与起草差异。", live: ct.length > 0, nav: "clauses" },
       { idx: "04", zh: "判例研读", en: "Case Law Reading", desc: "判决长文与五步 Brief 导读结合，通读法院裁判论证原文。", live: nc > 0, nav: "cases" },
       { idx: "05", zh: "写作实验室", en: "Legal Drafting Lab", desc: "合同条款、法律邮件与 Legal Memo 起草练习，配结构化模板、参考范文与本地四维量规评分。", live: true, nav: "writing" },
-      { idx: "06", zh: "实战训练与生词错题", en: "Practice & Review", desc: "取自真实原句的语境词义、逻辑连接词与条款逻辑题库训练。", live: true, nav: "train" }
+      { idx: "06", zh: "涉外法律检索", en: "Legal Research Catalog", desc: "按法域与类型检索 42 项真实法规、判例与国际条约规则，附官方逐字摘录、术语查词与原文联动。", live: true, nav: "research" },
+      { idx: "07", zh: "实战训练与生词错题", en: "Practice & Review", desc: "取自真实原句的语境词义、逻辑连接词与条款逻辑题库训练。", live: true, nav: "train" }
     ];
   }
   function bindGoto(root) {
@@ -1736,6 +1740,204 @@
       return;
     }
     if (target.closest("[data-dscore]")) { runDraftScore(); return; }
+  }
+
+  // ---------- 第三阶段：涉外法律检索（真实核验目录 RESEARCH_CATALOG，共 42 条） ----------
+  var rsState = { jur: "all", type: "all", q: "", localOnly: false, onlyBm: false };
+
+  function researchCatalog() {
+    return Object.prototype.toString.call(window.RESEARCH_CATALOG) === "[object Array]" ? window.RESEARCH_CATALOG : [];
+  }
+  function researchMeta() { return window.RESEARCH_META || {}; }
+  function researchById(id) {
+    var list = researchCatalog();
+    for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
+    return null;
+  }
+  function researchBmCount() {
+    var bm = state.researchBookmarks || {}, n = 0;
+    Object.keys(bm).forEach(function (k) { if (bm[k]) n++; });
+    return n;
+  }
+  function researchFilteredItems() {
+    var list = researchCatalog(), bm = state.researchBookmarks || {};
+    var q = String(rsState.q || "").trim().toLowerCase();
+    var tokens = q ? q.split(/\s+/).filter(Boolean) : [];
+    return list.filter(function (it) {
+      if (rsState.jur !== "all" && it.jurisdiction !== rsState.jur) return false;
+      if (rsState.type !== "all" && it.docType !== rsState.type) return false;
+      if (rsState.localOnly && !it.localDocId) return false;
+      if (rsState.onlyBm && !bm[it.id]) return false;
+      if (tokens.length) {
+        var hay = [it.titleZh || "", it.titleEn || "", it.excerptOriginal || "", it.editorNoteZh || "", it.sourceOrg || "",
+          (it.keywords || []).join(" "),
+          (it.keyTerms || []).map(function (k) { return (k.en || "") + " " + (k.zh || ""); }).join(" ")
+        ].join(" ").toLowerCase();
+        for (var i = 0; i < tokens.length; i++) if (hay.indexOf(tokens[i]) < 0) return false;
+      }
+      return true;
+    });
+  }
+
+  function renderResearchFilters() {
+    var meta = researchMeta(), list = researchCatalog();
+    var jurs = meta.jurisdictions || [], types = meta.docTypes || [];
+    setHTML("#rsJurFilters", jurs.map(function (j) {
+      var n = j.id === "all" ? list.length : list.filter(function (it) { return it.jurisdiction === j.id; }).length;
+      var on = rsState.jur === j.id;
+      return '<button type="button" class="rs-filter-btn' + (on ? " is-active active" : "") + '" data-rs-jur="' + esc(j.id) + '" aria-pressed="' + on + '">' + esc(j.label) + ' <em class="rs-filter-n">' + n + '</em></button>';
+    }).join(""));
+    setHTML("#rsTypeFilters", types.map(function (tp) {
+      var n = tp.id === "all" ? list.length : list.filter(function (it) { return it.docType === tp.id; }).length;
+      var on = rsState.type === tp.id;
+      return '<button type="button" class="rs-filter-btn' + (on ? " is-active active" : "") + '" data-rs-type="' + esc(tp.id) + '" aria-pressed="' + on + '">' + esc(tp.label) + ' <em class="rs-filter-n">' + n + '</em></button>';
+    }).join(""));
+  }
+
+  function renderResearchFilterActive() {
+    $$("#rsJurFilters [data-rs-jur]").forEach(function (b) {
+      var on = b.getAttribute("data-rs-jur") === rsState.jur;
+      b.classList.toggle("is-active", on); b.classList.toggle("active", on); b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    $$("#rsTypeFilters [data-rs-type]").forEach(function (b) {
+      var on = b.getAttribute("data-rs-type") === rsState.type;
+      b.classList.toggle("is-active", on); b.classList.toggle("active", on); b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+  }
+
+  function researchCardHTML(it) {
+    var bm = !!(state.researchBookmarks && state.researchBookmarks[it.id]);
+    var isZh = it.excerptLang === "zh";
+    var exInner = isZh ? esc(it.excerptOriginal || "") : tokenizeHTML(it.excerptOriginal || "");
+    var exCls = isZh ? "rs-ex-text" : "rs-ex-text lr-en";
+    var transHtml = (it.translationZh && String(it.translationZh).trim())
+      ? '<div class="rs-trans-box"><div class="rs-trans-label">' + esc(it.translationLabel || "官方中文文本") + '</div><p class="rs-trans-text">' + esc(it.translationZh) + '</p></div>'
+      : "";
+    var termsHtml = (it.keyTerms || []).map(function (kt) {
+      var en = kt.en || "", zh = kt.zh || "";
+      return '<button type="button" class="rs-kt-btn" data-rs-term="' + esc(en) + '" data-rs-term-zh="' + esc(zh) + '">' + esc(en) + '<span class="rs-kt-zh">（' + esc(zh) + '）</span></button>';
+    }).join("");
+    var offLbl = String(it.officialUrlLabel || "打开官方来源");
+    var offText = offLbl.indexOf("↗") >= 0 ? offLbl : offLbl + " ↗";
+    var linksHtml = '<a class="btn-solid btn-sm rs-link" href="' + esc(it.officialUrl || "") + '" target="_blank" rel="noopener noreferrer">' + esc(offText) + '</a>';
+    if (it.extraUrl) {
+      var exLbl = String(it.extraUrlLabel || "备用官方文本");
+      var exTxt = exLbl.indexOf("↗") >= 0 ? exLbl : exLbl + " ↗";
+      linksHtml += '<a class="btn-outline btn-sm rs-extra-link" href="' + esc(it.extraUrl) + '" target="_blank" rel="noopener noreferrer">' + esc(exTxt) + '</a>';
+    }
+    if (it.localDocId) {
+      if (it.localSecIndex != null) {
+        linksHtml += '<button type="button" class="btn-outline btn-sm rs-local-btn" data-rs-open-local="1">在阅览室打开原文对应段落 →</button>';
+      } else {
+        linksHtml += '<button type="button" class="btn-outline btn-sm rs-local-btn" data-rs-open-local="whole">在阅览室打开相关文献全文（非逐句定位）→</button>';
+      }
+    }
+    linksHtml += '<button type="button" class="btn-outline btn-sm rs-bm-btn' + (bm ? " is-saved" : "") + '" data-rs-bm="1" data-rs-bm-id="' + esc(it.id) + '">' + (bm ? "★ 已收藏" : "☆ 收藏资料") + '</button>';
+
+    return '<article class="rs-card panel" data-rs-id="' + esc(it.id) + '">' +
+      '<div class="rs-tag-row">' +
+        '<span class="rs-jur-tag">' + esc(it.jurisdictionLabel || it.jurisdiction || "") + '</span>' +
+        '<span class="rs-type-tag">' + esc(it.docTypeLabel || it.docType || "") + '</span>' +
+        '<span class="rs-year">' + esc(String(it.year || "")) + '</span>' +
+        '<span class="rs-status-pill">' + esc(it.statusLabel || "") + '</span>' +
+        '<span class="rs-verified-tag">' + esc(it.urlStatusLabel || "") + '</span>' +
+      '</div>' +
+      '<h3 class="rs-title">' + esc(it.titleZh || "") + '</h3>' +
+      '<p class="rs-title-en lr-en">' + esc(it.titleEn || "") + '</p>' +
+      '<div class="rs-src-meta"><span>官方发布来源：' + esc(it.sourceOrg || "") + '</span><span>位置/范围：' + esc(it.excerptLocZh || "") + '</span></div>' +
+      '<div class="rs-excerpt-box">' +
+        '<div class="rs-ex-label-row"><span class="rs-ex-label">' + esc(it.excerptLabel || "") + '</span><span class="rs-lang-badge' + (isZh ? " is-zh" : "") + '">' + (isZh ? "中文原文" : "English") + '</span></div>' +
+        '<blockquote class="' + exCls + '">' + exInner + '</blockquote>' +
+      '</div>' +
+      transHtml +
+      '<div class="rs-editor-note"><span class="rs-editor-label">编辑检索提要（非法律原文）</span><p class="rs-editor-text">' + esc(it.editorNoteZh || "") + '</p></div>' +
+      '<div class="rs-terms-row"><span class="rs-terms-label">核心法律术语</span><div class="rs-terms-btns">' + termsHtml + '</div></div>' +
+      '<div class="rs-links-row">' + linksHtml + '</div>' +
+      (it.urlNote ? '<p class="rs-url-note">' + esc(it.urlNote) + '</p>' : '') +
+      '</article>';
+  }
+
+  function renderResearchResults() {
+    var list = researchFilteredItems(), all = researchCatalog();
+    setText("#rsResultCount", "显示 " + list.length + " / " + all.length + " 条资料");
+    setText("#rsBmCount", "已收藏 " + researchBmCount() + " 条");
+    var box = $("#rsResultList"); if (!box) return;
+    if (!list.length) {
+      box.innerHTML = '<div class="rs-empty panel"><h3>未找到符合当前筛选条件的资料</h3>' +
+        '<p>当前关键词或法域/类型/收藏条件组合下没有匹配条目。可尝试缩短关键词、切换法域，或点击下方按钮重置全部筛选。</p>' +
+        '<button type="button" class="btn-solid btn-sm" data-rs-reset-empty>重置筛选并显示全部资料</button></div>';
+      return;
+    }
+    box.innerHTML = list.map(researchCardHTML).join("");
+  }
+
+  function renderResearch() {
+    var meta = researchMeta();
+    var hb = $("#rsHonestyBanner");
+    if (hb) hb.innerHTML = '<p class="rs-honesty-text">' + esc(meta.disclaimerZh || "") + '</p>' +
+      '<div class="rs-honesty-foot">资料核验日期：' + esc(meta.checkedAt || "2026-12-26") + ' · 点击“官方来源”在新窗口打开原站</div>';
+    var inp = $("#rsSearchInput"); if (inp && inp.value !== rsState.q) inp.value = rsState.q;
+    var lo = $("#rsLocalOnly"); if (lo) lo.checked = !!rsState.localOnly;
+    var ob = $("#rsOnlyBookmarked"); if (ob) ob.checked = !!rsState.onlyBm;
+    renderResearchFilters();
+    renderResearchResults();
+  }
+
+  function resetResearchFilters() {
+    rsState = { jur: "all", type: "all", q: "", localOnly: false, onlyBm: false };
+    renderResearch();
+  }
+
+  function onResearchInput(e) {
+    if (e.target && e.target.id === "rsSearchInput") {
+      rsState.q = e.target.value || "";
+      renderResearchResults();
+    }
+  }
+  function onResearchChange(e) {
+    if (!e.target) return;
+    if (e.target.id === "rsLocalOnly") { rsState.localOnly = !!e.target.checked; renderResearchResults(); }
+    else if (e.target.id === "rsOnlyBookmarked") { rsState.onlyBm = !!e.target.checked; renderResearchResults(); }
+  }
+  function onResearchClick(e) {
+    if (!e.target || !e.target.closest) return;
+    var jb = e.target.closest("[data-rs-jur]");
+    if (jb) { rsState.jur = jb.getAttribute("data-rs-jur"); renderResearchFilterActive(); renderResearchResults(); return; }
+    var tb = e.target.closest("[data-rs-type]");
+    if (tb) { rsState.type = tb.getAttribute("data-rs-type"); renderResearchFilterActive(); renderResearchResults(); return; }
+    if (e.target.closest("#rsResetFilters") || e.target.closest("[data-rs-reset-empty]")) { resetResearchFilters(); return; }
+
+    var op = e.target.closest("[data-rs-open-local]");
+    if (op) {
+      var card = op.closest(".rs-card"), id = card && card.getAttribute("data-rs-id");
+      var it = researchById(id); if (!it || !it.localDocId) return;
+      if (it.localSecIndex != null) openDocAt(it.localDocId, it.localSecIndex, it.localParaIndex != null ? it.localParaIndex : 0, null, null);
+      else openDocAt(it.localDocId, 0, 0, null, null);
+      return;
+    }
+    var bmBtn = e.target.closest("[data-rs-bm]");
+    if (bmBtn) {
+      var cardB = bmBtn.closest(".rs-card"), bid = bmBtn.getAttribute("data-rs-bm-id") || (cardB && cardB.getAttribute("data-rs-id"));
+      if (!bid) return;
+      state.researchBookmarks = state.researchBookmarks || {};
+      var nowOn = !state.researchBookmarks[bid];
+      if (nowOn) state.researchBookmarks[bid] = true; else delete state.researchBookmarks[bid];
+      saveState();
+      bmBtn.classList.toggle("is-saved", nowOn);
+      bmBtn.textContent = nowOn ? "★ 已收藏" : "☆ 收藏资料";
+      setText("#rsBmCount", "已收藏 " + researchBmCount() + " 条");
+      if (rsState.onlyBm) renderResearchResults();
+      return;
+    }
+    var ktBtn = e.target.closest("[data-rs-term]");
+    if (ktBtn) {
+      var term = ktBtn.getAttribute("data-rs-term") || "";
+      if (!term) return;
+      var ctx = contextForElement(ktBtn, term.split(/\s+/)[0]);
+      if (term.indexOf(" ") >= 0) openPhrasePop(term, ktBtn.getBoundingClientRect(), ctx, "click");
+      else openWordPop(term, ktBtn.getBoundingClientRect(), ctx, "click");
+      return;
+    }
   }
 
   // ---------- 01 术语学习（保留 110 词列表与详情） ----------
@@ -5488,6 +5690,12 @@
     }
     var viewDash = $("#view-dashboard");
     if (viewDash) viewDash.addEventListener("click", onDashActionClick);
+    var viewRs = $("#view-research");
+    if (viewRs) {
+      viewRs.addEventListener("click", onResearchClick);
+      viewRs.addEventListener("input", onResearchInput);
+      viewRs.addEventListener("change", onResearchChange);
+    }
 
     // 数据导入导出
     var dz = $("#dropZone"), fi = $("#fileInput");

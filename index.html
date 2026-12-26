@@ -49,6 +49,9 @@
         <a class="nav-item" data-nav="writing" href="#writing" title="法律英语写作实验室">
           <span class="nav-idx">05</span><span class="nav-label">写作实验室</span>
         </a>
+        <a class="nav-item" data-nav="research" href="#research" title="涉外法律检索">
+          <span class="nav-idx">06</span><span class="nav-label">涉外法律检索</span>
+        </a>
       </div>
 
       <div class="nav-group">
@@ -76,7 +79,7 @@
     </nav>
 
     <div class="side-foot">
-      <div class="side-foot-line"><span class="status-dot"></span>平台原型 v2.0</div>
+      <div class="side-foot-line"><span class="status-dot"></span>平台原型 v3.0</div>
       <div class="side-foot-sub">雏雁计划 · 阶段性成果</div>
     </div>
   </aside>
@@ -587,6 +590,32 @@
         </div>
       </section>
 
+      <!-- ========== 06 涉外法律检索 ========== -->
+      <section class="view" id="view-research" data-view="research">
+        <div class="page-intro compact">
+          <div class="eyebrow">LEGAL RESEARCH · 06</div>
+          <h1>涉外法律检索</h1>
+          <p class="intro-desc">按国家 / 法域检索真实法规、判例与国际条约及规则，逐字展示官方原文摘录、官方来源链接与核心法律术语，并支持本地词典查词、生词收藏与阅览室全文联动。</p>
+        </div>
+
+        <div class="rs-honesty-banner" id="rsHonestyBanner"></div>
+
+        <div class="rs-filter-bar panel" id="rsFilterBar">
+          <div class="rs-filter-row" id="rsJurFilters" role="group" aria-label="按法域筛选"></div>
+          <div class="rs-filter-row" id="rsTypeFilters" role="group" aria-label="按资料类型筛选"></div>
+          <div class="rs-search-row">
+            <input type="search" id="rsSearchInput" class="select-field rs-search-input" placeholder="搜索中英文标题、原文关键词或核心术语…" autocomplete="off">
+            <label class="rs-check-label" for="rsLocalOnly"><input type="checkbox" id="rsLocalOnly"> 只看可在阅读室联动全文的条目</label>
+            <label class="rs-check-label" for="rsOnlyBookmarked"><input type="checkbox" id="rsOnlyBookmarked"> 只看已收藏</label>
+            <span class="rs-bm-count" id="rsBmCount">已收藏 0 条</span>
+            <button type="button" class="btn-outline btn-sm" id="rsResetFilters">重置筛选</button>
+            <span class="rs-result-count" id="rsResultCount">显示 42 / 42 条资料</span>
+          </div>
+        </div>
+
+        <div class="rs-result-list" id="rsResultList"></div>
+      </section>
+
       <!-- ========== 数据与维护 ========== -->
       <section class="view" id="view-data" data-view="data">
         <div class="page-intro compact">
@@ -726,6 +755,7 @@
 <script src="data/v3_case_meta.js"></script>
 <script src="data/v3_vocab_quiz.js"></script>
 <script src="data/v3_drafting.js"></script>
+<script src="data/research_catalog.js"></script>
 <script src="data/cases.js"></script>
 <script src="data/dict_core.js"></script>
 <script src="data/dict_forms.js"></script>

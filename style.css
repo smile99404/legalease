@@ -1849,3 +1849,76 @@ mark.lr-hit.is-current{background:var(--lr-hit-current);outline:1px solid rgba(3
   .dtrack-tabs{gap:6px}
   .dtrack-btn{padding:7px 11px;font-size:12.5px}
 }
+
+/* ============================================================
+   v3.0 第三阶段：涉外法律检索（真实官方目录 RESEARCH_CATALOG）
+   ============================================================ */
+.rs-honesty-banner{background:var(--paper);border:1px solid var(--line);border-left:4px solid var(--green);padding:14px 18px;margin-bottom:20px;border-radius:2px}
+.rs-honesty-text{font-size:13.5px;line-height:1.85;color:var(--ink);margin:0}
+.rs-honesty-foot{font-size:12px;color:var(--muted);margin-top:8px}
+
+.rs-filter-bar{padding:16px 18px;margin-bottom:22px}
+.rs-filter-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px;min-width:0}
+.rs-filter-btn{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border:1px solid var(--line-2);background:var(--surface);color:var(--ink-2);font-size:12.5px;border-radius:2px;cursor:pointer;font-family:var(--sans);max-width:100%}
+.rs-filter-btn:hover{border-color:var(--green-2);color:var(--green)}
+.rs-filter-btn.is-active,.rs-filter-btn.active{background:var(--green);border-color:var(--green);color:#fff}
+.rs-filter-n{font-style:normal;font-size:11.5px;padding:0 5px;border-radius:2px;background:var(--warm);color:var(--ink-2)}
+.rs-filter-btn.is-active .rs-filter-n,.rs-filter-btn.active .rs-filter-n{background:rgba(255,255,255,.18);color:#fff}
+.rs-search-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;padding-top:10px;border-top:1px solid var(--line);min-width:0}
+.rs-search-input{flex:1 1 250px;min-width:0;max-width:100%}
+.rs-check-label{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;color:var(--ink-2);cursor:pointer;white-space:normal;line-height:1.4}
+.rs-check-label input{flex-shrink:0;margin:0}
+.rs-bm-count{font-size:12px;color:var(--muted);white-space:nowrap}
+.rs-result-count{font-size:13px;font-weight:600;color:var(--green);margin-left:auto;white-space:nowrap}
+
+.rs-result-list{display:flex;flex-direction:column;gap:18px;min-width:0}
+.rs-card{padding:20px 24px;min-width:0;overflow-wrap:break-word}
+.rs-tag-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:10px}
+.rs-jur-tag{display:inline-block;background:#e4efe8;color:var(--green);font-size:12px;font-weight:600;padding:2px 9px;border-radius:2px}
+.rs-type-tag{display:inline-block;background:var(--warm);color:var(--ink-2);font-size:12px;padding:2px 9px;border-radius:2px;border:1px solid var(--line)}
+.rs-year{font-size:12.5px;color:var(--ink-2);font-family:var(--mono)}
+.rs-status-pill{display:inline-block;font-size:11.5px;color:var(--green);border:1px solid var(--green-2);padding:1px 7px;border-radius:10px}
+.rs-verified-tag{display:inline-block;font-size:11px;color:var(--muted);background:var(--warm);border:1px solid var(--line);padding:1px 8px;border-radius:2px}
+.rs-title{font-size:19px;line-height:1.5;margin:0 0 5px;color:var(--ink);font-family:var(--serif);overflow-wrap:anywhere}
+.rs-title-en{font-size:13.5px;line-height:1.55;color:var(--ink-2);margin:0 0 12px;overflow-wrap:anywhere}
+.rs-src-meta{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted);line-height:1.6;margin-bottom:14px}
+
+.rs-excerpt-box{background:var(--paper);border:1px solid var(--line);padding:14px 16px;border-radius:2px;margin-bottom:14px;min-width:0}
+.rs-ex-label-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.rs-ex-label{font-size:12.5px;font-weight:600;color:var(--green)}
+.rs-lang-badge{font-size:11px;padding:1px 8px;border-radius:2px;background:var(--warm-2);color:var(--ink-2);font-family:var(--mono)}
+.rs-lang-badge.is-zh{font-family:var(--sans);background:#e4efe8;color:var(--green)}
+.rs-ex-text{margin:0;font-size:14.5px;line-height:1.85;color:var(--ink);overflow-wrap:break-word;word-wrap:break-word;white-space:pre-wrap}
+
+.rs-trans-box{background:#f4f7f3;border:1px solid #dce8df;padding:13px 16px;border-radius:2px;margin-bottom:14px}
+.rs-trans-label{font-size:12.5px;font-weight:600;color:var(--green);margin-bottom:8px}
+.rs-trans-text{margin:0;font-size:13.5px;line-height:1.85;color:var(--ink);overflow-wrap:break-word;white-space:pre-wrap}
+
+.rs-editor-note{background:var(--warm);border-left:3px solid var(--gold);padding:11px 14px;border-radius:2px;margin-bottom:14px}
+.rs-editor-label{display:inline-block;font-size:12px;font-weight:600;color:#7d6033;margin-bottom:5px}
+.rs-editor-text{margin:0;font-size:13px;line-height:1.75;color:var(--ink-2);overflow-wrap:break-word}
+
+.rs-terms-row{margin-bottom:14px}
+.rs-terms-label{display:block;font-size:12px;color:var(--muted);margin-bottom:7px}
+.rs-terms-btns{display:flex;flex-wrap:wrap;gap:7px}
+.rs-kt-btn{display:inline-flex;align-items:center;flex-wrap:wrap;padding:4px 10px;border:1px solid var(--line-2);background:var(--paper);color:var(--green);font-size:12.5px;font-family:Georgia,"Times New Roman",serif;border-radius:2px;cursor:pointer;line-height:1.5;text-align:left;max-width:100%;overflow-wrap:anywhere}
+.rs-kt-btn:hover{border-color:var(--green);background:#eef5f0}
+.rs-kt-zh{font-family:var(--sans);font-size:11.5px;color:var(--ink-2)}
+
+.rs-links-row{display:flex;flex-wrap:wrap;align-items:center;gap:9px;margin-top:4px}
+.rs-links-row a,.rs-links-row button{text-decoration:none;max-width:100%;white-space:normal;text-align:left;line-height:1.45}
+.rs-bm-btn.is-saved{background:#e4efe8;border-color:var(--green-2);color:var(--green);font-weight:600}
+.rs-url-note{font-size:11.5px;color:var(--muted);margin:10px 0 0;line-height:1.6}
+
+.rs-empty{padding:36px 24px;text-align:center}
+.rs-empty h3{font-size:18px;color:var(--ink);margin:0 0 10px}
+.rs-empty p{font-size:13.5px;color:var(--muted);line-height:1.75;max-width:560px;margin:0 auto 18px}
+
+@media (max-width:640px){
+  .rs-card{padding:15px}
+  .rs-filter-bar{padding:13px}
+  .rs-search-input{flex:1 1 100%;width:100%}
+  .rs-result-count{margin-left:0}
+  .rs-links-row{gap:7px}
+  .rs-links-row .btn-solid,.rs-links-row .btn-outline{white-space:normal}
+}
