@@ -27,8 +27,8 @@
         <a class="nav-item active" data-nav="cover" href="#cover" title="封面">
           <span class="nav-idx">封</span><span class="nav-label">封面</span>
         </a>
-        <a class="nav-item" data-nav="dashboard" href="#dashboard" title="学习工作台">
-          <span class="nav-idx">台</span><span class="nav-label">工作台</span>
+        <a class="nav-item" data-nav="dashboard" href="#dashboard" title="个人学习中心">
+          <span class="nav-idx">台</span><span class="nav-label">个人学习中心</span>
         </a>
       </div>
 
@@ -46,8 +46,8 @@
         <a class="nav-item" data-nav="cases" href="#cases" title="判例研读">
           <span class="nav-idx">04</span><span class="nav-label">判例研读</span>
         </a>
-        <a class="nav-item" data-nav="writing" href="#writing" style="display:none" hidden>
-          <span class="nav-idx">05</span><span class="nav-label">法律写作</span>
+        <a class="nav-item" data-nav="writing" href="#writing" title="法律英语写作实验室">
+          <span class="nav-idx">05</span><span class="nav-label">写作实验室</span>
         </a>
       </div>
 
@@ -147,9 +147,9 @@
       <!-- ========== 工作台 ========== -->
       <section class="view" id="view-dashboard" data-view="dashboard">
         <div class="page-intro compact">
-          <div class="eyebrow">WORKBENCH · 学习工作台</div>
-          <h1>涉外法治能力构建平台</h1>
-          <p class="intro-desc">以真实法律文本为中心：术语检索、合同与条约全文对照、跨合同条款比较、判例研读与实战训练连贯衔接。</p>
+          <div class="eyebrow">PERSONAL LEARNING · 个人学习中心</div>
+          <h1>个人学习中心</h1>
+          <p class="intro-desc">涉外法治能力构建平台 · 以真实法律文本为中心：下方所有统计与图表均实时汇总自本机真实学习记录（localStorage），不生成任何模拟或历史补造数据。</p>
         </div>
 
         <div class="block" id="dashContinueBlock" hidden>
@@ -165,6 +165,31 @@
           <div class="metric"><span class="metric-num" id="statDocs">0</span><span class="metric-label">阅览室全文文献</span></div>
           <div class="metric"><span class="metric-num" id="statSaved">0</span><span class="metric-label">生词本收藏</span></div>
           <div class="metric"><span class="metric-num" id="statTopics">0</span><span class="metric-label">条款对比主题</span></div>
+        </div>
+
+        <div class="block" id="dashKpiBlock">
+          <div class="block-head"><h2>累计学习概览</h2><span class="block-note">按不同口径分列，互不混算</span></div>
+          <div class="dash-kpis" id="dashKpis"></div>
+        </div>
+
+        <div class="block" id="dashWeekBlock">
+          <div class="block-head"><h2>近 7 天学习记录</h2><span class="block-note">今天往前 6 天（本地日期）</span></div>
+          <div class="panel">
+            <div id="dashWeekChart"></div>
+          </div>
+        </div>
+
+        <div class="block" id="dashWeakBlock">
+          <div class="block-head"><h2>薄弱词汇与错题分布</h2><span class="block-note">基于错题本与生词本实时统计</span></div>
+          <div class="two-col dash-weak-cols">
+            <div class="panel" id="dashWrongCats"></div>
+            <div class="panel" id="dashWeakWords"></div>
+          </div>
+        </div>
+
+        <div class="block" id="dashReviewBlock">
+          <div class="block-head"><h2>个性化复习入口</h2><span class="block-note">一键直达当前最需要复习的内容</span></div>
+          <div class="dash-review-actions" id="dashReviewActions"></div>
         </div>
 
         <div class="block">
@@ -548,16 +573,17 @@
       <!-- ========== 法律写作（第 9 周开放，主导航不显示） ========== -->
       <section class="view" id="view-writing" data-view="writing">
         <div class="page-intro compact">
-          <div class="eyebrow">PLANNED · WEEK 9</div>
-          <h1>法律写作</h1>
-          <p class="intro-desc">法律写作模块将于第 9 周填充范文与模板；下方草稿区可正常写作并保存在本机。</p>
+          <div class="eyebrow">DRAFTING LAB · 05</div>
+          <h1>法律英语写作实验室</h1>
+          <p class="intro-desc">围绕合同条款起草、法律邮件（Email）与法律备忘录（Legal Memo）三类任务开展练习，配套结构化写作模板、参考范文与四维本地规则量规评分。<b>诚实声明</b>：参考范文为团队编写教学参考（非真实法律文书），评分是本地规则量规评分（非 AI 批改，仅供参考）。</p>
         </div>
-        <div class="panel" style="max-width:860px">
-          <div class="field-row"><label for="draftType">文书类型</label><select id="draftType" class="select-field">
-            <option value="email">英文法律邮件 Email</option><option value="memo">法律备忘录 Memo</option><option value="summary">合同摘要 Summary</option>
-          </select></div>
-          <textarea class="draft-area" id="draftArea" placeholder="在此撰写练习文本（仅保存在本机浏览器，不上传）…"></textarea>
-          <div class="draft-foot"><span id="draftStatus">草稿自动保存在本地</span><button class="btn-solid btn-sm" id="saveDraft">保存草稿</button></div>
+        <div class="dtrack-tabs" id="draftTrackTabs" role="tablist" aria-label="写作赛道筛选"></div>
+        <div class="draft-lab-layout">
+          <aside class="draft-lab-list" aria-label="写作任务列表">
+            <div class="dl-list-head">练习任务列表</div>
+            <div id="draftTaskList"></div>
+          </aside>
+          <div class="draft-lab-work" id="draftWorkspace"></div>
         </div>
       </section>
 
@@ -699,6 +725,7 @@
 <script src="data/v3_clause_meta.js"></script>
 <script src="data/v3_case_meta.js"></script>
 <script src="data/v3_vocab_quiz.js"></script>
+<script src="data/v3_drafting.js"></script>
 <script src="data/cases.js"></script>
 <script src="data/dict_core.js"></script>
 <script src="data/dict_forms.js"></script>
