@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>涉外法治能力构建平台 · LegalEase</title>
+<meta name="description" content="面向法学生的法律英语阅读与训练平台：法律术语、合同与条约全文对照阅读、判例研读、跨合同条款比较与实战训练。">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app-shell" id="appShell">
+
+  <!-- ============ 侧边导航 ============ -->
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-emblem">LE</div>
+      <div class="brand-name">
+        <strong>LegalEase</strong>
+        <span>涉外法治能力构建平台</span>
+      </div>
+    </div>
+
+    <nav class="side-nav" aria-label="主导航">
+      <div class="nav-group">
+        <div class="nav-group-title">平台</div>
+        <a class="nav-item active" data-nav="cover" href="#cover" title="cover">
+          <span class="nav-idx">封</span><span class="nav-label">封面</span>
+        </a>
+        <a class="nav-item" data-nav="dashboard" href="#dashboard" title="dashboard">
+          <span class="nav-idx">台</span><span class="nav-label">工作台</span>
+        </a>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-group-title">研读与训练</div>
+        <a class="nav-item" data-nav="terms" href="#terms" title="术语学习">
+          <span class="nav-idx">01</span><span class="nav-label">术语学习</span>
+        </a>
+        <a class="nav-item" data-nav="reading" href="#reading" title="法律文献阅览室">
+          <span class="nav-idx">02</span><span class="nav-label">法律文献阅览室</span>
+        </a>
+        <a class="nav-item" data-nav="clauses" href="#clauses" title="合同条款比较台">
+          <span class="nav-idx">03</span><span class="nav-label">合同条款比较台</span>
+        </a>
+        <a class="nav-item" data-nav="cases" href="#cases" title="判例研读">
+          <span class="nav-idx">04</span><span class="nav-label">判例研读</span>
+        </a>
+        <a class="nav-item" data-nav="writing" href="#writing" style="display:none" hidden>
+          <span class="nav-idx">05</span><span class="nav-label">法律写作</span>
+        </a>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-group-title">学习工具</div>
+        <a class="nav-item" data-nav="train" href="#train" title="train">
+          <span class="nav-idx">练</span><span class="nav-label">实战训练</span>
+        </a>
+        <a class="nav-item" data-nav="wordbook" href="#wordbook" title="wordbook">
+          <span class="nav-idx">词</span><span class="nav-label">生词本 <em class="nav-count" id="wordCount">0</em></span>
+        </a>
+        <a class="nav-item" data-nav="wrongbook" href="#wrongbook" title="wrongbook">
+          <span class="nav-idx">错</span><span class="nav-label">错题本 <em class="nav-count" id="wrongCount">0</em></span>
+        </a>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-group-title">系统</div>
+        <a class="nav-item" data-nav="data" href="#data" title="data">
+          <span class="nav-idx">数</span><span class="nav-label">数据与维护</span>
+        </a>
+        <a class="nav-item" data-nav="about" href="#about" title="about">
+          <span class="nav-idx">关</span><span class="nav-label">关于项目</span>
+        </a>
+      </div>
+    </nav>
+
+    <div class="side-foot">
+      <div class="side-foot-line"><span class="status-dot"></span>平台原型 v2.0</div>
+      <div class="side-foot-sub">雏雁计划 · 阶段性成果</div>
+    </div>
+  </aside>
+
+  <!-- ============ 主框架 ============ -->
+  <div class="main-frame">
+
+    <header class="topbar">
+      <button class="menu-toggle" id="menuToggle" aria-label="展开菜单">
+        <span></span><span></span><span></span>
+      </button>
+      <div class="crumb">
+        <span class="crumb-root">LegalEase</span>
+        <span class="crumb-sep">/</span>
+        <span class="crumb-current" id="crumbCurrent">概览</span>
+      </div>
+      <div class="topbar-right">
+        <button class="top-search" id="topSearch" title="搜索文献、条款或术语">
+          <span class="ts-icon">⌕</span><span>搜索文献、条款或术语…</span>
+          <kbd>/</kbd>
+        </button>
+        <div class="top-meta">
+          <span class="term-badge">2026 · 秋季学期</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="content" id="content">
+
+      <!-- ========== 封面 ========== -->
+      <section class="view cover-view active" id="view-cover" data-view="cover">
+        <div class="cover-sheet">
+          <header class="cover-masthead">
+            <div class="cm-row">
+              <span class="cm-issue">VOL. 02 &nbsp;·&nbsp; NO. 1</span>
+              <span class="cm-inst">北京邮电大学 &nbsp;·&nbsp; 雏雁计划</span>
+              <span class="cm-term">2026 秋季刊</span>
+            </div>
+            <div class="cm-title">
+              <div class="cm-en">LegalEase</div>
+              <div class="cm-zh">涉外法治能力构建平台</div>
+            </div>
+          </header>
+
+          <div class="cover-main">
+            <div class="cover-editorial">
+              <div class="ce-kicker">发刊词 &nbsp;·&nbsp; EDITORIAL</div>
+              <h1 class="ce-title">把法律英语<br>变成可用的能力</h1>
+              <p class="ce-text">这是一处面向法学生的涉外法治学习工作台。我们以术语为入口，在完整英文合同、官方条约与判决书中边读边查、横向比对条款、用原句实战检验理解，逐步积累可迁移的法律英语能力。</p>
+              <p class="ce-text">术语学习、法律文献阅览室、合同条款比较台、判例研读与实战训练已开放使用；法律写作模块按计划于第 9 周开放。</p>
+              <div class="ce-sign">编辑组 &nbsp;·&nbsp; 二〇二六年秋</div>
+            </div>
+            <nav class="cover-toc" aria-label="本期目录">
+              <div class="ct-head"><span>本期目录</span><span>CONTENTS</span></div>
+              <ol class="ct-list" id="coverToc"></ol>
+            </nav>
+          </div>
+
+          <div class="cover-facts" id="coverFacts"></div>
+
+          <div class="cover-cta">
+            <button class="cover-enter" data-goto="dashboard">进入学习平台 <span>→</span></button>
+            <span class="cover-hint">也可使用左侧导航直达任一模块</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========== 工作台 ========== -->
+      <section class="view" id="view-dashboard" data-view="dashboard">
+        <div class="page-intro compact">
+          <div class="eyebrow">WORKBENCH · 学习工作台</div>
+          <h1>涉外法治能力构建平台</h1>
+          <p class="intro-desc">以真实法律文本为中心：术语检索、合同与条约全文对照、跨合同条款比较、判例研读与实战训练连贯衔接。</p>
+        </div>
+
+        <div class="block" id="dashContinueBlock" hidden>
+          <div class="continue-strip">
+            <span class="cs-label">继续上次阅读</span>
+            <span class="cs-title" id="dashContinueTitle"></span>
+            <button class="btn-solid btn-sm" id="dashContinueBtn">回到原文 →</button>
+          </div>
+        </div>
+
+        <div class="metric-strip metric-strip-plain">
+          <div class="metric"><span class="metric-num" id="statTotal">110</span><span class="metric-label">法律英语核心术语</span></div>
+          <div class="metric"><span class="metric-num" id="statDocs">0</span><span class="metric-label">阅览室全文文献</span></div>
+          <div class="metric"><span class="metric-num" id="statSaved">0</span><span class="metric-label">生词本收藏</span></div>
+          <div class="metric"><span class="metric-num" id="statTopics">0</span><span class="metric-label">条款对比主题</span></div>
+        </div>
+
+        <div class="block">
+          <div class="block-head"><h2>功能模块</h2><span class="block-note">点击任一模块直接进入学习</span></div>
+          <div class="module-list" id="moduleList"></div>
+        </div>
+
+        <div class="two-col">
+          <div class="block">
+            <div class="block-head"><h2>学习进度</h2></div>
+            <div class="panel">
+              <div class="mastery-bars" id="masteryBars"></div>
+              <p class="panel-desc">生词本已收藏 <b id="dashSavedCount">0</b> 项，实战训练已作答 <b id="dashQuizStat">0</b> 题次。</p>
+              <button class="text-action" data-goto="train">进入实战训练 <span>→</span></button>
+            </div>
+          </div>
+          <div class="block">
+            <div class="block-head"><h2>阅读与查词说明</h2></div>
+            <div class="panel prose-panel">
+              <p>阅读器与比较台中的英文均支持<b>单击单词查义</b>：优先显示法律术语义项，其次离线词典释义，并附所在句语境与中文参考。按住鼠标<b>划选 2–8 个英文词</b>可查询固定搭配或逐词参考。</p>
+              <p id="contentScaleNote">词库术语 <b id="noteTotal">110</b> 条，文献与题库数据从独立 data/ 文件按需载入。</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========== 01 术语学习 ========== -->
+      <section class="view" id="view-terms" data-view="terms">
+        <div class="page-intro compact">
+          <div class="eyebrow">MODULE 01 · TERMINOLOGY</div>
+          <h1>术语学习</h1>
+          <p class="intro-desc">检索法律英语术语，查看释义、搭配与例句。正文英文可点击查词，词条可一键收入生词本。</p>
+        </div>
+
+        <div class="toolbar">
+          <div class="search-field">
+            <span>⌕</span>
+            <input type="text" id="termSearch" placeholder="搜索英文术语、中文释义、例句…" autocomplete="off">
+            <button class="clear-btn" id="termSearchClear" aria-label="清除">×</button>
+          </div>
+          <select id="termSort" class="select-field" aria-label="排序">
+            <option value="default">默认排序</option>
+            <option value="az">英文 A–Z</option>
+            <option value="zh">中文拼音</option>
+          </select>
+          <button class="btn-solid" id="goTrainFromTerms">开始实战训练</button>
+        </div>
+
+        <div class="term-workbench" id="termWorkbench">
+          <aside class="term-cats" id="termCats"></aside>
+          <div class="term-list-pane">
+            <div class="list-meta"><span id="termResultCount">显示全部词条</span></div>
+            <div class="term-list" id="termList"></div>
+            <div class="empty-note" id="termEmpty" hidden>没有匹配的术语，请调整关键词或分类。</div>
+          </div>
+          <aside class="term-detail" id="termDetail">
+            <div class="detail-placeholder">
+              <div class="dp-rule"></div>
+              <p>从左侧列表选择一个术语<br>查看释义、搭配与例句</p>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ========== 02 法律文献阅览室 ========== -->
+      <section class="view lr-page-view" id="view-reading" data-view="reading">
+        <div id="shelfView">
+          <div class="lr-shelf-head">
+            <div>
+              <h1 class="lr-shelf-title">法律文献阅览室</h1>
+              <p class="lr-shelf-desc" id="shelfSummaryLine">收录完整英文合同与官方条约，点击文献进入三栏全文阅读器。</p>
+            </div>
+          </div>
+          <div class="shelf-tabs segmented" id="shelfKindTabs">
+            <button class="seg active" data-kind="all">全部</button>
+            <button class="seg" data-kind="contract">完整合同</button>
+            <button class="seg" data-kind="treaty">国际条约</button>
+            <button class="seg" data-kind="case">判例研读</button>
+          </div>
+          <div class="filter-bar" id="shelfBar">
+            <div class="search-field"><span>⌕</span><input type="text" id="shelfSearch" placeholder="搜索中英文标题、当事人、导读或来源…" autocomplete="off"><button class="clear-btn" id="shelfSearchClear" aria-label="清除">×</button></div>
+            <select id="shelfCategory" class="select-field" aria-label="主题分类"></select>
+            <select id="shelfSort" class="select-field" aria-label="排序">
+              <option value="default">默认排序</option>
+              <option value="words-desc">词数：多 → 少</option>
+              <option value="words-asc">词数：少 → 多</option>
+              <option value="year-desc">年份：新 → 旧</option>
+            </select>
+            <span class="filter-count" id="shelfCount"></span>
+          </div>
+          <div class="lr-catalog-wrap">
+            <table class="lr-catalog-table">
+              <thead>
+                <tr><th class="w-title">文献</th><th>类型 / 分类</th><th>法域 / 年份</th><th>规模</th><th>导读</th><th class="w-go"></th></tr>
+              </thead>
+              <tbody id="shelfTbody"></tbody>
+            </table>
+          </div>
+          <div class="lr-empty-bar" id="shelfEmpty" hidden>
+            <span>没有匹配的文献，请调整分类或搜索词。</span><button class="btn-outline btn-sm" id="shelfResetBtn">清除筛选</button>
+          </div>
+        </div>
+        <div id="readerHost" class="lr-host" hidden></div>
+      </section>
+
+      <!-- ========== 03 合同条款比较台 ========== -->
+      <section class="view" id="view-clauses" data-view="clauses">
+        <div class="lr-shelf-head cmp-page-head">
+          <div>
+            <h1 class="lr-shelf-title">合同条款比较台</h1>
+            <p class="lr-shelf-desc">按同一法律问题，对照不同公司真实合同中的完整条款、起草差异与谈判关注点。</p>
+          </div>
+        </div>
+        <div class="cmp-topbar">
+          <div class="cmp-strip-row">
+            <div class="cmp-topic-strip" id="clauseTopicStrip"></div>
+            <select class="cmp-topic-select select-field" id="clauseTopicSelect" aria-label="选择主题"></select>
+            <div class="cmp-scope-toggle" id="clauseViewScope">
+              <button type="button" class="seg-btn active" data-scope="current">当前主题</button>
+              <button type="button" class="seg-btn" data-scope="all">连续浏览全部</button>
+            </div>
+          </div>
+          <div class="cmp-filter-row">
+            <div class="search-field cmp-search"><span>⌕</span><input type="text" id="clauseQ" placeholder="在条款原文、公司或解析中查找…" autocomplete="off"></div>
+            <div class="seg-group" id="clauseLang">
+              <button type="button" class="seg-btn active" data-clang="parallel">英中对照</button>
+              <button type="button" class="seg-btn" data-clang="en">纯英</button>
+              <button type="button" class="seg-btn" data-clang="zh">纯中</button>
+            </div>
+            <div class="seg-group" id="clauseLayout">
+              <button type="button" class="seg-btn active" data-clayout="side">并排对比</button>
+              <button type="button" class="seg-btn" data-clayout="vertical">纵向阅读</button>
+            </div>
+            <span class="filter-count" id="clauseCount"></span>
+          </div>
+        </div>
+        <div class="cmp-status-line" id="clauseStatus" hidden></div>
+        <div id="clauseTopicsList" class="cmp-list-host"></div>
+      </section>
+
+      <!-- ========== 04 判例研读 ========== -->
+      <section class="view lr-page-view" id="view-cases" data-view="cases">
+        <div id="caseIndexView">
+          <div class="lr-shelf-head">
+            <div>
+              <h1 class="lr-shelf-title">判例研读</h1>
+              <p class="lr-shelf-desc">阅读判决连续英文原文，结合五步案例 Brief 梳理事实、争点、规则与裁判意义。</p>
+            </div>
+          </div>
+          <div class="case-toolbar-v2">
+            <div class="segmented" id="caseViewMode">
+              <button class="seg active" data-cmode="full">全文研读</button>
+              <button class="seg" data-cmode="table">简表索引</button>
+            </div>
+            <div class="filter-bar">
+              <div class="search-field"><span>⌕</span><input type="text" id="caseSearch" placeholder="搜索案名、法院、争点、案号或导读…" autocomplete="off"></div>
+              <select id="caseCategory" class="select-field" aria-label="判例分类"></select>
+              <select id="caseYear" class="select-field" aria-label="年份"></select>
+              <span class="filter-count" id="caseCount"></span>
+            </div>
+          </div>
+          <div class="case-full-list" id="caseFullList"></div>
+          <div class="case-table-wrap" id="caseTableWrap" hidden>
+            <table class="data-table">
+              <thead><tr><th>案件名称</th><th>法院 / 引注</th><th>年份</th><th>词数</th><th>操作</th></tr></thead>
+              <tbody id="caseTableBody"></tbody>
+            </table>
+          </div>
+          <div class="lr-empty-bar" id="caseEmpty" hidden><span>暂无匹配的判例文献。</span></div>
+          <div id="legacyCasesBox" hidden></div>
+        </div>
+        <div id="caseReaderHost" class="lr-host" hidden></div>
+      </section>
+
+      <!-- ========== 生词本（独立视图） ========== -->
+      <section class="view" id="view-wordbook" data-view="wordbook">
+        <div class="lr-shelf-head wb-page-head">
+          <div>
+            <h1 class="lr-shelf-title">生词本</h1>
+            <p class="lr-shelf-desc" id="wbSummary">共 0 词 / 短语</p>
+          </div>
+        </div>
+        <div class="wb-toolbar">
+          <div class="wb-filters-row">
+            <div class="search-field"><span>⌕</span><input type="text" id="wbSearch" placeholder="搜索词、原形、释义或语境原句…" autocomplete="off"></div>
+            <select class="select-field" id="wbTypeFilter" aria-label="类型筛选"><option value="all">全部类型</option><option value="word">单词</option><option value="phrase">短语</option></select>
+            <select class="select-field" id="wbStatusFilter" aria-label="状态筛选"><option value="all" selected>全部状态</option><option value="unmastered">未掌握</option><option value="mastered">已掌握</option></select>
+            <select class="select-field" id="wbDocFilter" aria-label="来源文献"><option value="all">全部来源文献</option></select>
+            <select class="select-field" id="wbSort" aria-label="排序"><option value="recent">最近收藏</option><option value="az">A–Z</option><option value="unmastered">未掌握优先</option></select>
+          </div>
+          <div class="wb-actions-row">
+            <button class="btn-solid btn-sm" id="wbQuizBtn">针对生词出题</button>
+            <button class="btn-outline btn-sm" id="wbCsvBtn">导出 CSV</button>
+            <button class="btn-outline btn-sm" id="wbTsvBtn">导出背诵表 (TSV)</button>
+            <button class="btn-outline btn-sm" id="wbDelSelBtn" disabled title="先在表格左侧勾选词条">删除所选</button>
+            <span class="wb-count-tip" id="wbCountTip"></span>
+          </div>
+        </div>
+        <div class="wb-table-wrap">
+          <table class="wb-table">
+            <thead><tr>
+              <th class="wb-cb-col"><input type="checkbox" id="wbCheckAll" aria-label="全选当前筛选"></th>
+              <th>词 / 短语</th><th>释义</th><th>收藏语境与出处</th><th class="wb-op-col">状态与操作</th>
+            </tr></thead>
+            <tbody id="wbTbody"></tbody>
+          </table>
+        </div>
+        <div class="lr-empty-bar" id="wbEmpty" hidden>
+          <span>生词本还是空的。在阅览室、比较台或训练原句里单击英文单词并点「加入生词本」，或调整上方筛选条件。</span>
+          <button class="btn-outline btn-sm" data-goto="reading">去法律文献阅览室</button>
+        </div>
+      </section>
+
+      <!-- ========== 错题本 ========== -->
+      <section class="view" id="view-wrongbook" data-view="wrongbook">
+        <div class="page-intro compact">
+          <div class="eyebrow">TOOL · MISTAKE REVIEW</div>
+          <h1>错题本</h1>
+          <p class="intro-desc">实战题错题与早期术语错题分开管理；在错题重练中连续答对 2 次自动移出。</p>
+        </div>
+        <div class="wbk-tabs">
+          <button type="button" class="wbk-tab active" data-wbtab="quiz">实战错题 (<span id="wbkQuizN">0</span>)</button>
+          <button type="button" class="wbk-tab" data-wbtab="vocab">术语错题 (<span id="wbkVocabN">0</span>)</button>
+        </div>
+
+        <div id="wbkQuizPane">
+          <div class="list-tools wbk-tools">
+            <button type="button" class="btn-solid btn-sm" id="wbkRetrainBtn">开始错题重练</button>
+            <select class="select-field" id="wbkRetrainCount" aria-label="重练数量"><option value="10">10 题</option><option value="20">20 题</option><option value="all">全部</option></select>
+            <select class="select-field" id="wbkTypeFilter" aria-label="错题题型筛选">
+              <option value="all">全部题型</option><option value="context_meaning">语境词义</option><option value="connector_cloze">逻辑连接词</option><option value="logic">条款逻辑</option><option value="synonym">近义辨析</option><option value="collocation">搭配完形</option>
+            </select>
+            <button type="button" class="btn-outline btn-sm" id="wbkClearBtn">清空实战错题</button>
+          </div>
+          <div class="qz-wrong-list" id="wbkQuizList"></div>
+          <div class="lr-empty-bar" id="wbkQuizEmpty" hidden>
+            <span>当前没有未攻克的实战错题。完成一轮实战训练后，答错的题目会自动记录在这里。</span>
+            <button type="button" class="btn-outline btn-sm" data-goto="train">去练实战题</button>
+          </div>
+        </div>
+
+        <div id="wbkVocabPane" hidden>
+          <div class="list-tools wbk-tools">
+            <button type="button" class="btn-solid btn-sm" id="trainWrong">训练术语错题</button>
+            <button type="button" class="btn-outline btn-sm" id="clearWrong">清空术语错题</button>
+          </div>
+          <div class="term-list wbk-vocab-list" id="legacyWrongList"></div>
+          <div class="lr-empty-bar" id="legacyWrongEmpty" hidden><span>术语错题本是空的。早期在 110 词库训练答错的词条会显示在这里。</span></div>
+        </div>
+      </section>
+
+      <!-- ========== 实战训练 ========== -->
+      <section class="view" id="view-train" data-view="train">
+        <div class="page-intro compact">
+          <div class="eyebrow">TOOL · CONTEXTUAL TRAINING</div>
+          <h1>实战训练</h1>
+          <p class="intro-desc">题目全部取自真实合同、官方条约与判决原句；作答后逐项拆解四个选项，可回查完整条款上下文。</p>
+        </div>
+
+        <div class="qz-setup" id="trainSetup">
+          <div class="qz-mode-list" id="trainModeList"></div>
+          <div class="qz-filters">
+            <h2 class="qz-cur-mode-title" id="trainModeTitle">综合实战（混合题型）</h2>
+            <p class="qz-cur-mode-tip" id="trainModeTip">按错题优先与未做优先从五大实战题型中抽题，全面检验法律文本理解。</p>
+            <div class="qz-filter-grid">
+              <label class="qz-f-label">来源类别<select id="trainCat" class="select-field"><option value="">全部领域</option></select></label>
+              <label class="qz-f-label">文献类型<select id="trainDocKind" class="select-field"><option value="">全部类型</option><option value="C">合同条款</option><option value="T">国际条约</option><option value="K">司法判决</option></select></label>
+              <label class="qz-f-label">题目数量<select id="trainCount" class="select-field"><option value="5">5 题</option><option value="10" selected>10 题</option><option value="15">15 题</option><option value="20">20 题</option></select></label>
+              <label class="qz-f-label">标签关键词<input type="text" id="trainTagQ" class="text-field" placeholder="按英文术语筛选（可选）" autocomplete="off"></label>
+            </div>
+            <p class="qz-pool-info" id="trainPoolInfo">当前条件下可抽 0 题</p>
+            <label class="qz-only-wrong"><input type="checkbox" id="qzOnlyWrong"> <span id="qzOnlyWrongText">只练错题（当前筛选下 0 道未攻克错题）</span></label>
+            <div class="qz-start-row">
+              <button type="button" class="btn-solid" id="startTrain">开始实战训练 →</button>
+              <button type="button" class="btn-outline" id="resetTrainFilter">重置筛选</button>
+            </div>
+            <div class="qz-start-row qz-sub-start">
+              <button type="button" class="text-action" id="startSavedQuiz">针对生词本出题 →</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="qz-session" id="trainSession" hidden>
+          <div class="qz-top">
+            <button type="button" class="quiet-btn" id="quitTrain">← 退出训练</button>
+            <div class="qz-progress"><div class="qz-progress-fill" id="progressFill"></div></div>
+            <span class="qz-count">第 <span id="qIndex">1</span> / <span id="qTotal">10</span> 题</span>
+            <span class="qz-mode-pill" id="trainSessionMode" hidden>错题重练</span>
+          </div>
+          <div class="qz-head-block">
+            <div class="qz-head-line"><span class="qz-type-tag" id="quizType">语境词义</span><span class="qz-cat-text" id="quizCatText"></span></div>
+            <button type="button" class="qz-cite" id="quizCitation" hidden></button>
+            <p class="qz-prompt" id="quizPrompt"></p>
+            <div class="qz-sentence-wrap">
+              <div class="qz-sentence-bar"><button type="button" class="qz-mini-btn" id="quizTopSpeak">朗读原句</button></div>
+              <div class="qz-sentence" id="quizQuestion"></div>
+            </div>
+          </div>
+          <div class="qz-options" id="quizOptions"></div>
+          <div class="qz-feedback" id="quizFeedback" hidden></div>
+          <div class="qz-actions" id="quizActions" hidden>
+            <button type="button" class="btn-outline btn-sm" id="quizGoSource">查看原文上下文 →</button>
+            <button type="button" class="btn-outline btn-sm" id="quizSpeak">重听发音</button>
+            <button type="button" class="btn-outline btn-sm" id="quizSaveWord">☆ 加入生词本</button>
+            <button type="button" class="btn-solid btn-sm qz-next-btn" id="nextQuestion">下一题 →</button>
+          </div>
+        </div>
+
+        <div class="qz-result" id="trainResult" hidden>
+          <h2>本轮训练完成</h2>
+          <p class="qz-result-line">答对 <b id="resultScore">0</b> / <span id="resultTotal">10</span> 题（正确率 <span id="resultPct">0</span>%）</p>
+          <div id="resultByType" class="qz-result-type"></div>
+          <h3 class="qz-res-sub">本轮错题</h3>
+          <div id="resultWrongList" class="qz-wrong-list"></div>
+          <div class="result-actions">
+            <button type="button" class="btn-solid" id="retryRunWrong">再练本轮错题</button>
+            <button type="button" class="btn-outline" id="againTrain">再来一轮</button>
+            <button type="button" class="btn-outline" id="backSetup">返回训练设置</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========== 法律写作（第 9 周开放，主导航不显示） ========== -->
+      <section class="view" id="view-writing" data-view="writing">
+        <div class="page-intro compact">
+          <div class="eyebrow">PLANNED · WEEK 9</div>
+          <h1>法律写作</h1>
+          <p class="intro-desc">法律写作模块将于第 9 周填充范文与模板；下方草稿区可正常写作并保存在本机。</p>
+        </div>
+        <div class="panel" style="max-width:860px">
+          <div class="field-row"><label for="draftType">文书类型</label><select id="draftType" class="select-field">
+            <option value="email">英文法律邮件 Email</option><option value="memo">法律备忘录 Memo</option><option value="summary">合同摘要 Summary</option>
+          </select></div>
+          <textarea class="draft-area" id="draftArea" placeholder="在此撰写练习文本（仅保存在本机浏览器，不上传）…"></textarea>
+          <div class="draft-foot"><span id="draftStatus">草稿自动保存在本地</span><button class="btn-solid btn-sm" id="saveDraft">保存草稿</button></div>
+        </div>
+      </section>
+
+      <!-- ========== 数据与维护 ========== -->
+      <section class="view" id="view-data" data-view="data">
+        <div class="page-intro compact">
+          <div class="eyebrow">PLATFORM · DATA</div>
+          <h1>数据与维护</h1>
+          <p class="intro-desc">导入自定义术语 CSV，或导出个人学习进度备份。</p>
+        </div>
+        <div class="two-col">
+          <div class="block">
+            <div class="block-head"><h2>导入自定义术语</h2></div>
+            <div class="panel">
+              <p class="panel-desc">支持 CSV 文件（可由 Excel 另存为）。导入的词条保存在当前浏览器，并加入 01 术语学习列表。</p>
+              <div class="drop-zone" id="dropZone">
+                <div class="dz-mark">＋</div>
+                <div>点击选择文件，或将 CSV 拖至此处</div>
+                <small>仅支持 .csv，首行为表头</small>
+              </div>
+              <input type="file" id="fileInput" accept=".csv" hidden>
+              <div class="import-status" id="importStatus" hidden></div>
+              <details class="format-help">
+                <summary>查看所需列格式</summary>
+                <div class="format-body">
+                  <p>表头至少包含英文与中文两列（其余可选）：</p>
+                  <code>英文词汇 / term</code>、<code>中文释义 / zh</code>、<code>音标 / ipa</code>、<code>英文解释 / en</code>、<code>所属分类 / category</code>、<code>常见搭配 / collocations</code>、<code>英文例句 / example</code>、<code>例句翻译 / exampleZh</code>。
+                  <p class="format-note">未提供 ID 时自动生成；搭配用分号分隔。</p>
+                </div>
+              </details>
+              <button class="btn-outline btn-sm" id="resetImport">恢复内置词库</button>
+            </div>
+          </div>
+          <div class="block">
+            <div class="block-head"><h2>数据组织与备份</h2></div>
+            <div class="panel prose-panel">
+              <p>平台内容与代码分离：词库、文档索引、全文文档、条款对比主题、题库与离线词典均为独立的 <code>data/</code> 文件。文档在点开时才按需载入，适配 GitHub Pages 子目录与本地离线打开。</p>
+              <ul class="how-list">
+                <li><b>进度本地保存</b>：生词本、错题与答题统计只存在你的浏览器 localStorage 中。</li>
+                <li><b>清理浏览器数据前</b>：建议先导出备份，避免收藏丢失。</li>
+              </ul>
+              <button class="btn-outline btn-sm" id="exportBackupJson">导出学习进度 JSON 备份</button>
+              <div class="data-writing-link">
+                <button type="button" class="text-action" data-goto="writing">后续建设：法律写作（第 9 周开放）→</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========== 关于项目 ========== -->
+      <section class="view" id="view-about" data-view="about">
+        <div class="page-intro compact">
+          <div class="eyebrow">ABOUT · PROJECT</div>
+          <h1>关于项目</h1>
+          <p class="intro-desc">涉外法治能力构建平台 · 北京邮电大学雏雁计划阶段性成果。</p>
+        </div>
+        <div class="two-col about-layout">
+          <div class="block">
+            <div class="block-head"><h2>平台定位</h2></div>
+            <div class="panel prose-panel">
+              <p>平台面向高校法学专业学生，整合核心法律术语、完整英文合同、国际条约官方文本与判例判决书研读，帮助学习者从真实文本中积累法律英语语感与规则理解能力。</p>
+              <p>当前已开放：术语学习、法律文献阅览室、合同条款比较台、判例研读，以及实战训练、生词本与错题本工具；法律写作模块按计划第 9 周开放。</p>
+            </div>
+          </div>
+          <div class="block">
+            <div class="block-head"><h2>内容与词库标准</h2></div>
+            <div class="panel prose-panel">
+              <ul class="how-list">
+                <li>文献均标注官方来源或 SEC EDGAR / Justia 等公开出处链接，译文来源如实说明。</li>
+                <li>点词释义优先展示法律词库义项与本地离线词典；离线未收录时明确提示并提供剑桥词典官网查询入口，不编造释义。</li>
+                <li>核心术语含音标、词性、中英释义、搭配、例句与可核验来源。</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<!-- 词条详情抽屉 -->
+<div class="drawer" id="wordDrawer" hidden>
+  <div class="drawer-backdrop" data-close></div>
+  <div class="drawer-panel">
+    <button class="drawer-close" data-close aria-label="关闭">×</button>
+    <div id="drawerBody"></div>
+  </div>
+</div>
+
+<!-- 全局检索面板 -->
+<div class="gs-modal" id="gsModal" hidden>
+  <div class="gs-backdrop" data-gs-close></div>
+  <div class="gs-panel" role="dialog" aria-label="全局检索">
+    <div class="gs-head"><input type="text" id="gsInput" placeholder="输入文献标题、中文名、分类或法律术语…" autocomplete="off"><button type="button" class="drawer-close" data-gs-close aria-label="关闭">×</button></div>
+    <div class="gs-results" id="gsResults"></div>
+  </div>
+</div>
+
+<!-- 全局单实例点词词典气泡 -->
+<div id="dictPop" class="dict-pop" role="dialog" aria-label="词语释义" hidden></div>
+
+<div class="toast" id="toast" hidden></div>
+
+<script src="data/vocab.js"></script>
+<script src="data/cases.js"></script>
+<script src="data/dict_core.js"></script>
+<script src="data/dict_forms.js"></script>
+<script src="data/docs_index.js"></script>
+<script src="data/topics.js"></script>
+<script src="data/quiz_bank.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
