@@ -199,7 +199,14 @@
           <p class="intro-desc">检索法律英语术语，查看释义、搭配与例句。正文英文可点击查词，词条可一键收入生词本。</p>
         </div>
 
-        <div class="toolbar">
+        <div class="terms-tabs" id="termsTabs" role="tablist" aria-label="术语学习子模块">
+          <button type="button" class="terms-tab is-active" data-termtab="list" role="tab">词条学习</button>
+          <button type="button" class="terms-tab" data-termtab="syn" role="tab">近义词对比 <span class="tt-n" id="synGroupCount">14+</span></button>
+          <button type="button" class="terms-tab" data-termtab="quiz" role="tab">词汇测试</button>
+        </div>
+
+        <div id="termsListPanel">
+        <div class="toolbar" id="termsToolbar">
           <div class="search-field">
             <span>⌕</span>
             <input type="text" id="termSearch" placeholder="搜索英文术语、中文释义、例句…" autocomplete="off">
@@ -227,6 +234,35 @@
             </div>
           </aside>
         </div>
+        </div><!-- /termsListPanel -->
+
+        <div id="termsSynPanel" hidden>
+          <div class="syn-layout">
+            <aside class="syn-nav" id="synGroupNav" aria-label="近义词组列表"></aside>
+            <div class="syn-detail" id="synGroupBody"><div class="syn-empty">近义词组数据正在整理发布中。</div></div>
+          </div>
+        </div>
+
+        <div id="termsQuizPanel" hidden>
+          <div class="vq-panel">
+            <h2 class="vq-title">法律词汇专项测试</h2>
+            <p class="vq-desc">题目来自真实合同、条约与判决原句；作答后展示正确答案、四项解析与原文出处，错题自动进入错题本。选择模式与题数后将进入实战答题页完成测试。</p>
+            <div class="vq-modes" id="termsQuizModes">
+              <button type="button" class="vq-mode-card is-active" data-vqmode="zh_to_en"><b>中译英</b><span>根据中文法律含义选出准确英文术语</span><em id="vqN_zh_to_en">0 题</em></button>
+              <button type="button" class="vq-mode-card" data-vqmode="en_to_zh"><b>英译中</b><span>结合原文语境判断英文术语准确含义</span><em id="vqN_en_to_zh">0 题</em></button>
+              <button type="button" class="vq-mode-card" data-vqmode="context_meaning"><b>语境选词</b><span>真实文书原句挖空的词义与搭配判断</span><em id="vqN_context_meaning">0 题</em></button>
+              <button type="button" class="vq-mode-card" data-vqmode="mix"><b>混合模式</b><span>三种词库题型混合抽题</span><em id="vqN_mix">0 题</em></button>
+            </div>
+            <div class="vq-controls">
+              <label class="qz-f-label">每轮题数<select id="termsQuizCount" class="select-field"><option value="5" selected>5 题</option><option value="10">10 题</option></select></label>
+              <span class="vq-pool-info" id="termsQuizPoolInfo"></span>
+            </div>
+            <div class="vq-actions">
+              <button type="button" class="btn-solid" id="startTermsQuizBtn">开始词汇测试 →</button>
+              <button type="button" class="btn-outline" id="startBuiltinVocabQuizBtn" title="使用内置 110 词库例句即时生成测试">词库例句自测（备用） →</button>
+            </div>
+          </div>
+        </div>
       </section>
 
       <!-- ========== 02 法律文献阅览室 ========== -->
@@ -253,7 +289,7 @@
               <option value="words-asc">词数：少 → 多</option>
               <option value="year-desc">年份：新 → 旧</option>
             </select>
-            <span class="filter-count" id="shelfCount"></span>
+            <label class="shelf-bm-filter"><input type="checkbox" id="shelfOnlyBookmarked"> 只看收藏</label><span class="filter-count" id="shelfCount"></span>
           </div>
           <div class="lr-catalog-wrap">
             <table class="lr-catalog-table">
@@ -298,8 +334,10 @@
               <button type="button" class="seg-btn active" data-clayout="side">并排对比</button>
               <button type="button" class="seg-btn" data-clayout="vertical">纵向阅读</button>
             </div>
+            <label class="cmp-diff-switch"><input type="checkbox" id="clauseDiffToggle"> 高亮措辞差异</label>
             <span class="filter-count" id="clauseCount"></span>
           </div>
+          <div class="cmp-diff-legend" id="cmpDiffLegend" hidden><span><i class="lg-a"></i>A 色 = 第 1 份与后续份相比的措辞差异词</span><span><i class="lg-b"></i>B 色 = 其他份与第 1 份相比的措辞差异词</span><em>字面词级自动比对（非法律语义差异），法律效果差异请结合下方解析阅读。</em></div>
         </div>
         <div class="cmp-status-line" id="clauseStatus" hidden></div>
         <div id="clauseTopicsList" class="cmp-list-host"></div>
@@ -395,9 +433,20 @@
             <button type="button" class="btn-solid btn-sm" id="wbkRetrainBtn">开始错题重练</button>
             <select class="select-field" id="wbkRetrainCount" aria-label="重练数量"><option value="10">10 题</option><option value="20">20 题</option><option value="all">全部</option></select>
             <select class="select-field" id="wbkTypeFilter" aria-label="错题题型筛选">
-              <option value="all">全部题型</option><option value="context_meaning">语境词义</option><option value="connector_cloze">逻辑连接词</option><option value="logic">条款逻辑</option><option value="synonym">近义辨析</option><option value="collocation">搭配完形</option>
+              <option value="all">全部题型</option><option value="context_meaning">语境词义</option><option value="connector_cloze">逻辑连接词</option><option value="logic">条款逻辑</option><option value="synonym">近义辨析</option><option value="collocation">搭配完形</option><option value="zh_to_en">中译英</option><option value="en_to_zh">英译中</option>
             </select>
             <button type="button" class="btn-outline btn-sm" id="wbkClearBtn">清空实战错题</button>
+          </div>
+          <div class="wbk-cat-row" id="wbkErrorCatRow">
+            <span class="wbk-cat-label">错题归类：</span>
+            <div class="wbk-cat-btns" id="wbkErrorCatBtns">
+              <button type="button" class="wbk-cat-btn is-active" data-wberrcat="all">全部</button>
+              <button type="button" class="wbk-cat-btn" data-wberrcat="词汇">词汇</button>
+              <button type="button" class="wbk-cat-btn" data-wberrcat="句法">句法</button>
+              <button type="button" class="wbk-cat-btn" data-wberrcat="法律概念">法律概念</button>
+              <button type="button" class="wbk-cat-btn" data-wberrcat="逻辑推理">逻辑推理</button>
+            </div>
+            <button type="button" class="btn-outline btn-sm" id="wbkRetrainCatBtn">按此分类错题重练 →</button>
           </div>
           <div class="qz-wrong-list" id="wbkQuizList"></div>
           <div class="lr-empty-bar" id="wbkQuizEmpty" hidden>
@@ -429,6 +478,15 @@
           <div class="qz-filters">
             <h2 class="qz-cur-mode-title" id="trainModeTitle">综合实战（混合题型）</h2>
             <p class="qz-cur-mode-tip" id="trainModeTip">按错题优先与未做优先从五大实战题型中抽题，全面检验法律文本理解。</p>
+            <div class="qz-track-bar">
+              <span class="qz-track-label">题类赛道：</span>
+              <div class="qz-track-btns" id="trainTrackBtns">
+                <button type="button" class="qz-track-btn is-active" data-qtrack="all">全部综合</button>
+                <button type="button" class="qz-track-btn" data-qtrack="vocab">法律词汇</button>
+                <button type="button" class="qz-track-btn" data-qtrack="contract">合同阅读</button>
+                <button type="button" class="qz-track-btn" data-qtrack="case">判例理解</button>
+              </div>
+            </div>
             <div class="qz-filter-grid">
               <label class="qz-f-label">来源类别<select id="trainCat" class="select-field"><option value="">全部领域</option></select></label>
               <label class="qz-f-label">文献类型<select id="trainDocKind" class="select-field"><option value="">全部类型</option><option value="C">合同条款</option><option value="T">国际条约</option><option value="K">司法判决</option></select></label>
@@ -600,12 +658,47 @@
   </div>
 </div>
 
+<!-- PDF 原件与打印导出弹窗 -->
+<div class="pdf-modal" id="pdfModal" hidden>
+  <div class="pdf-backdrop" data-pdf-close></div>
+  <div class="pdf-panel" role="dialog" aria-label="PDF 原件与打印导出">
+    <div class="pdf-head">
+      <div><h2 class="pdf-title" id="pdfModalTitle">PDF 原件与导出</h2><p class="pdf-sub" id="pdfModalSub"></p></div>
+      <button type="button" class="drawer-close" data-pdf-close aria-label="关闭">×</button>
+    </div>
+    <div class="pdf-tabs">
+      <button type="button" class="pdf-tab is-active" data-pdftab="online">官方 PDF 原件在线阅读</button>
+      <button type="button" class="pdf-tab" data-pdftab="print">本页双语全文导出 PDF（打印版）</button>
+    </div>
+    <div class="pdf-body" id="pdfOnlinePane"></div>
+    <div class="pdf-body" id="pdfPrintPane" hidden>
+      <div class="pdf-print-ctl">
+        <label class="qz-f-label">打印内容范围
+          <select id="pdfPrintLangSel" class="select-field">
+            <option value="bi">英中双语对照（全部 Section）</option>
+            <option value="en">纯英文全文（全部 Section）</option>
+          </select>
+        </label>
+        <button type="button" class="btn-solid" id="pdfPrintGoBtn">生成打印版并另存为 PDF →</button>
+      </div>
+      <p class="pdf-note">提示：点击按钮后会调起浏览器自带打印窗口，在「目标打印机 / 目的地」中选择「另存为 PDF」即可离线生成高清 PDF。取消打印或关闭窗口不影响当前网页阅读进度。</p>
+    </div>
+  </div>
+</div>
+<div id="printSheet" class="print-sheet" hidden></div>
+
 <!-- 全局单实例点词词典气泡 -->
 <div id="dictPop" class="dict-pop" role="dialog" aria-label="词语释义" hidden></div>
 
 <div class="toast" id="toast" hidden></div>
 
 <script src="data/vocab.js"></script>
+<script src="data/v3_synonyms.js"></script>
+<script src="data/v3_vocab_links.js"></script>
+<script src="data/v3_long_sentences.js"></script>
+<script src="data/v3_clause_meta.js"></script>
+<script src="data/v3_case_meta.js"></script>
+<script src="data/v3_vocab_quiz.js"></script>
 <script src="data/cases.js"></script>
 <script src="data/dict_core.js"></script>
 <script src="data/dict_forms.js"></script>

@@ -35,11 +35,12 @@
   };
   var QTYPE_ZH = {
     mixed: "综合实战（混合题型）", context_meaning: "语境词义辨析", connector_cloze: "逻辑连接词完形",
-    logic: "条款逻辑与要件", synonym: "近义法律词辨析", collocation: "法律搭配填空"
+    logic: "条款逻辑与要件", synonym: "近义法律词辨析", collocation: "法律搭配填空",
+    zh_to_en: "中译英", en_to_zh: "英译中"
   };
   var QTYPE_SHORT = {
     mixed: "混合实战", context_meaning: "语境词义", connector_cloze: "逻辑连接词",
-    logic: "条款逻辑", synonym: "近义辨析", collocation: "搭配完形"
+    logic: "条款逻辑", synonym: "近义辨析", collocation: "搭配完形", zh_to_en: "中译英", en_to_zh: "英译中"
   };
   var QTYPE_SUB = {
     mixed: "五大实战题型混合抽题，错题与未做题优先",
@@ -47,7 +48,8 @@
     connector_cloze: "完整功能短语：subject to / notwithstanding / provided that",
     logic: "条件、但书、例外、时间前提与义务主体的准确理解",
     synonym: "indemnify / compensate、warranty / representation 等辨析",
-    collocation: "breach of / governing law / enter into force 等固定搭配"
+    collocation: "breach of / governing law / enter into force 等固定搭配",
+    zh_to_en: "根据中文法律含义与语境选出准确英文术语", en_to_zh: "结合真实文书语境判断英文法律术语含义"
   };
   var QTYPE_TIP = {
     mixed: "按错题优先与未做优先从五大实战题型中抽题。先通读整句理解条款语境，再作答。",
@@ -55,7 +57,9 @@
     connector_cloze: "先分清主句义务与修饰条件的边界，再判断连接短语表达的是前提、让步、补充还是排除关系。",
     logic: "先找主句义务主体，再圈出 unless / provided that / subject to 等条件与例外的适用范围，注意必要条件和充分条件的区别。",
     synonym: "比较近义词在法律上的精确边界（如赔偿与补偿、保证与陈述），结合句中宾语、介词搭配与主体判断。",
-    collocation: "法律搭配通常整体固定（如 enter into force、breach of），同时核对空格前后的介词与冠词。"
+    collocation: "法律搭配通常整体固定（如 enter into force、breach of），同时核对空格前后的介词与冠词。",
+    zh_to_en: "先理解中文术语在民商事或国际法中的具体含义，再核对四个英文选项的词性与搭配边界。",
+    en_to_zh: "把高亮英文术语放回整句上下文中理解，注意一词多义在合同、条约或判决中的特定法律义项。"
   };
   var TOPIC_FOCUS_POINTS = {
     "governing-law": ["准据法是否明确排除或纳入《联合国国际货物销售合同公约》（CISG）？", "合同准据法与仲裁协议准据法是否分别约定、是否一致？", "是否将「法律」限定为不包括冲突规范（排除反致）？"],
@@ -188,7 +192,9 @@
       quizStats: {}, dictHover: false,
       wordHighlight: { enabled: true, hideMastered: true },
       readerPrefs: { mode: "bi", fontSize: 16, tocOpen: true, asideOpen: true },
-      lastDocId: "", lastDocView: "reading"
+      lastDocId: "", lastDocView: "reading",
+      masteredTerms: {}, docProgress: {}, bookmarkedDocs: {}, activity: {},
+      practiceLog: { clauseDrafts: {}, clauseCompleted: {}, briefClozeBest: {}, drafting: {}, vocabTests: 0 }
     };
     try {
       var raw = localStorage.getItem(STORE_KEY);
@@ -206,6 +212,16 @@
     if (!base.wordHighlight) base.wordHighlight = { enabled: true, hideMastered: true };
     if (!base.readerPrefs) base.readerPrefs = { mode: "bi", fontSize: 16, tocOpen: true, asideOpen: true };
     if (base.readerPrefs.mode === "parallel") base.readerPrefs.mode = "bi";
+    ["masteredTerms", "docProgress", "bookmarkedDocs", "activity"].forEach(function (k) {
+      if (!base[k] || typeof base[k] !== "object" || Array.isArray(base[k])) base[k] = {};
+    });
+    var plDef = { clauseDrafts: {}, clauseCompleted: {}, briefClozeBest: {}, drafting: {}, vocabTests: 0 };
+    var pl = (base.practiceLog && typeof base.practiceLog === "object") ? base.practiceLog : {};
+    Object.keys(plDef).forEach(function (k) {
+      if (k === "vocabTests") pl[k] = Number(pl[k] || 0) || 0;
+      else if (!pl[k] || typeof pl[k] !== "object" || Array.isArray(pl[k])) pl[k] = {};
+    });
+    base.practiceLog = pl;
     // 迁移早期版本 savedWords 数组到 wordbook 对象
     if (Array.isArray(safeArr(base.savedWords))) {
       base.savedWords.forEach(function (w) {
@@ -236,6 +252,57 @@
     try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); }
     catch (e) { toast("保存失败：浏览器本地存储不可用"); }
   }
+  function todayStr() {
+    var d = new Date();
+    function p2(x) { return x < 10 ? "0" + x : String(x); }
+    return d.getFullYear() + "-" + p2(d.getMonth() + 1) + "-" + p2(d.getDate());
+  }
+  function ensureTodayActivity() {
+    var key = todayStr();
+    state.activity = state.activity || {};
+    var cur = state.activity[key] || {};
+    var def = { date: key, wordsAdded: 0, termsMastered: 0, docsRead: 0, pagesOrSecs: 0, quizDone: 0, quizCorrect: 0, practiceDone: 0 };
+    Object.keys(def).forEach(function (k) { if (cur[k] == null) cur[k] = def[k]; });
+    state.activity[key] = cur;
+    return cur;
+  }
+  function recordActivity(field, n) {
+    var e = ensureTodayActivity();
+    e[field] = (Number(e[field]) || 0) + (n == null ? 1 : n);
+    saveState();
+  }
+
+  function isTermMastered(low) {
+    low = String(low || "").toLowerCase();
+    if (state.masteredTerms && state.masteredTerms[low]) return true;
+    var ks = Object.keys(state.wordbook || {});
+    for (var i = 0; i < ks.length; i++) {
+      var e = state.wordbook[ks[i]];
+      if (e && e.mastered && (ks[i] === low || String(e.surface || "").toLowerCase() === low || String(e.lemma || "").toLowerCase() === low)) return true;
+    }
+    return false;
+  }
+  function setTermMastered(low, flag) {
+    low = String(low || "").toLowerCase(); if (!low) return;
+    state.masteredTerms = state.masteredTerms || {};
+    var was = isTermMastered(low);
+    if (flag) state.masteredTerms[low] = true; else delete state.masteredTerms[low];
+    Object.keys(state.wordbook || {}).forEach(function (k) {
+      var e = state.wordbook[k];
+      if (e && (k === low || String(e.surface || "").toLowerCase() === low || String(e.lemma || "").toLowerCase() === low)) e.mastered = !!flag;
+    });
+    if (flag && !was) recordActivity("termsMastered", 1);
+    saveState();
+    $$("[data-master-term]").forEach(function (b) {
+      if (b.getAttribute("data-master-term").toLowerCase() === low) {
+        b.classList.toggle("is-mastered", !!flag);
+        b.textContent = flag ? "✓ 已掌握（点击取消）" : "☆ 标记已掌握";
+        b.setAttribute("aria-pressed", flag ? "true" : "false");
+      }
+    });
+    afterWordbookChange();
+  }
+
   function updateBadges() {
     setText("#wordCount", state.savedWords.length);
     var nQuiz = Object.keys(state.quizWrong).length, nVocab = state.wrong.length;
@@ -248,14 +315,16 @@
 
   // ---------- 单词切分与词典查词 ----------
   // 单词级 DOM：<span class="w" data-w="小写">，先切分再逐段 esc，绝不破坏 HTML
-  function tokenizeHTML(text) {
+  function tokenizeHTML(text, ordSet, ordCls) {
     var raw = String(text == null ? "" : text);
     var re = /[A-Za-z]+(?:[-'’][A-Za-z]+)*/g;
-    var out = "", last = 0, m;
+    var out = "", last = 0, m, ord = 0;
     while ((m = re.exec(raw)) !== null) {
       if (m.index > last) out += esc(raw.slice(last, m.index));
       var w = m[0], low = cleanWord(w);
-      if (low) out += '<span class="w" data-w="' + esc(low) + '">' + esc(w) + "</span>";
+      var exCls = (ordSet && ordSet[ord]) ? " " + (ordCls || "") : "";
+      ord++;
+      if (low) out += '<span class="w' + exCls + '" data-w="' + esc(low) + '">' + esc(w) + "</span>";
       else out += esc(w);
       last = m.index + w.length;
     }
@@ -448,6 +517,7 @@
       delete state.wordbook[key];
       saveState(); afterWordbookChange();
       toast("已移出生词本");
+      syncTermActionButtons(surface);
       return false;
     }
     var phr = key.indexOf(" ") >= 0 ? lookupPhrase(key) : null;
@@ -470,8 +540,10 @@
       docTitle: cInfo.docTitle || activeDocTitleFor(cInfo.docId) || "点词收藏",
       addedAt: Date.now(), mastered: false, reviewCount: 0
     };
+    recordActivity("wordsAdded", 1);
     saveState(); afterWordbookChange();
     toast("已加入生词本：" + key);
+    syncTermActionButtons(surface);
     return true;
   }
   function activeDocTitleFor(docId) {
@@ -525,7 +597,7 @@
   var ABBRS = ["Art.", "Arts.", "Sec.", "No.", "Nos.", "Inc.", "Ltd.", "Corp.", "Co.", "U.S.", "U.K.", "e.g.", "i.e.", "v.", "Mr.", "Ms.", "Dr.", "cl.", "para.", "Fig.", "Eq."];
   var SPEAKER_SVG = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 010 7"/><path d="M18.5 5.5a9 9 0 010 13"/></svg>';
 
-  function splitSentencesEn(text) {
+  function splitSentencesObj(text) {
     var raw = String(text || "");
     var out = [], start = 0, re = /[.?!]+(?:[”"')\]]*)\s+/g, m;
     while ((m = re.exec(raw)) !== null) {
@@ -576,7 +648,7 @@
 
   function buildSentenceContext(en, zh, word, info) {
     en = String(en || "").replace(/\s+/g, " ");
-    var sentences = splitSentencesEn(en);
+    var sentences = splitSentencesObj(en);
     var targetIdx = -1;
     if (word) targetIdx = en.toLowerCase().indexOf(String(word).toLowerCase());
     var k = -1;
@@ -1133,6 +1205,7 @@
       '<div class="ti-meta"><span class="ti-cat">' + esc(v.category || catName((v.id || "").slice(0, 2))) + "</span></div></button>";
   }
   function renderTerms() {
+    applyTermsTabVisibility();
     renderTermCats();
     var list = filteredVocab();
     setText("#termResultCount", "显示 " + list.length + " / " + vocab.length + " 条术语");
@@ -1142,28 +1215,94 @@
     if (selectedId) showDetail(selectedId);
   }
   function selectTerm(id) {
+    if (termsTab !== "list") { termsTab = "list"; applyTermsTabVisibility(); }
     selectedId = id;
     $$("#termList .term-item").forEach(function (b) { b.classList.toggle("active", b.getAttribute("data-id") === id); });
     showDetail(id);
     var tw = $("#termWorkbench"); if (tw && window.innerWidth <= 980) tw.classList.add("detail-open");
   }
   function detailInnerHTML(v, inDrawer) {
-    var saved = !!state.wordbook[v.term.toLowerCase()];
-    return '<div class="detail-inner">' +
+    var low = String(v.term || "").toLowerCase();
+    var wRes = lookupWord(v.term || low);
+    var wkey = wRes.lemma || low;
+    var saved = !!(state.wordbook[wkey] || state.wordbook[low]);
+    var mastered = isTermMastered(low);
+    var vl = (window.V3_VOCAB_LINKS || {})[low] || null;
+
+    var collocs = [], seenC = {};
+    arr(v.collocations).concat(vl && vl.collocationsExtra ? arr(vl.collocationsExtra) : []).forEach(function (c) {
+      var k = String(c || "").trim(); if (!k || seenC[k.toLowerCase()]) return; seenC[k.toLowerCase()] = true; collocs.push(k);
+    });
+
+    var html = '<div class="detail-inner">' +
       (inDrawer ? "" : '<button class="detail-back" id="detailBack">← 返回列表</button>') +
       '<div class="di-cat">' + esc(v.category || catName((v.id || "").slice(0, 2))) + " · " + esc(v.id) + '</div>' +
       '<div class="di-term">' + esc(v.term) + '</div><div class="di-ipa">' + esc(v.ipa || "") + " <em>" + esc(v.pos || "") + "</em></div>" +
       '<div class="di-zh">' + esc(v.zh) + '</div>' +
-      '<div class="di-sec"><h4>English Definition</h4><div class="cd-text lr-en" data-dict-scope="1">' + tokenizeHTML(v.en) + '</div></div>' +
-      ((v.collocations || []).length ? '<div class="di-sec"><h4>常见搭配</h4><div class="di-coll">' + v.collocations.map(function (c) {
+      '<div class="di-actions di-actions-top">' +
+        '<button class="btn-outline btn-sm' + (saved ? " is-saved" : "") + '" data-save-term="' + esc(low) + '">' + (saved ? "★ 已在生词本（点击移除）" : "☆ 加入生词本") + '</button>' +
+        '<button class="btn-outline btn-sm master-term-btn' + (mastered ? " is-mastered" : "") + '" data-master-term="' + esc(low) + '" aria-pressed="' + (mastered ? "true" : "false") + '">' + (mastered ? "✓ 已掌握（点击取消）" : "☆ 标记已掌握") + '</button>' +
+      '</div>';
+
+    // 法律语境
+    html += '<div class="di-sec"><h4>法律语境</h4>';
+    if (vl && vl.contextZh) html += '<p class="di-context-zh">' + esc(vl.contextZh) + '</p>';
+    html += '<div class="di-meta-line"><span>法律体系：<b>' + esc(v.legalSystem || "—") + '</b></span></div>' +
+      '<div class="cd-text lr-en" data-dict-scope="1">' + tokenizeHTML(v.en) + '</div></div>';
+
+    // 常见搭配
+    if (collocs.length) {
+      html += '<div class="di-sec"><h4>常见搭配（点击查词或短语）</h4><div class="di-coll">' + collocs.map(function (c) {
         return '<button type="button" class="kt-chip" data-kt="' + esc(c) + '">' + esc(c) + "</button>";
-      }).join("") + '</div></div>' : "") +
-      (v.example ? '<div class="di-sec"><h4>例句 · ' + (v.exampleType === "Source Quote" ? "原文引用" : "教学示例") + '</h4>' +
+      }).join("") + '</div></div>';
+    }
+
+    // 真实原句（合同 / 条约 / 判决）
+    var exs = vl && Array.isArray(vl.examples) ? vl.examples.slice(0, 2) : [];
+    if (exs.length) {
+      html += '<div class="di-sec"><h4>真实原句（合同 / 条约 / 判决）</h4>' + exs.map(function (ex) {
+        var kindTag = ex.sourceKind === "case" ? "真实判决原句" : ex.sourceKind === "treaty" ? "条约官方文本" : ex.sourceKind === "contract" ? "真实合同原句" : "真实文书原句";
+        var kCls = ex.sourceKind === "case" ? "k-case" : ex.sourceKind === "treaty" ? "k-treaty" : "k-contract";
+        return '<div class="di-real-ex"><div class="di-real-tags"><span class="lr-kind-tag ' + kCls + '">' + kindTag + '</span>' +
+          (ex.sourceLabel ? '<span class="di-real-src">' + esc(ex.sourceLabel) + '</span>' : "") + '</div>' +
+          '<div class="en lr-en di-real-en" data-dict-scope="1" data-doc-id="' + esc(ex.docId || "") + '">' + tokenizeHTML(ex.en) + '</div>' +
+          (ex.zh ? '<div class="di-real-zh">' + esc(ex.zh) + '</div>' : "") +
+          '<div class="di-real-foot">' + (ex.zhLabel ? '<span class="di-zhlabel">' + esc(ex.zhLabel) + '</span>' : "") +
+          (ex.docId ? '<button type="button" class="lr-link-btn" data-locate-real="1" data-doc="' + esc(ex.docId) + '" data-sec="' + (ex.secIndex != null ? ex.secIndex : 0) + '" data-para="' + (ex.paraIndex != null ? ex.paraIndex : 0) + '">定位文献原文 →</button>' : "") + '</div></div>';
+      }).join("") + '</div>';
+    } else if (vl && vl.contextZh) {
+      html += '<div class="di-sec di-no-real-sec"><h4>真实原句（合同 / 条约 / 判决）</h4><p class="di-no-real-note">本词为专业领域术语，在当前 21 篇合同 / 条约 / 判例语料中未逐字命中，故不虚配原句。请参考上方法律语境与常见搭配，或查看下方如实标注类型的词库例句。</p></div>';
+    }
+
+    // 原词库例句如实标注（折叠保留）
+    if (v.example) {
+      var origLabel = v.exampleType === "Source Quote" ? "词库原始引用例句" : "教学示例句（词库编写，非文书原句）";
+      html += '<details class="di-orig-ex"><summary>' + origLabel + ' · 点击查看</summary>' +
         '<div class="di-example"><div class="en lr-en" data-dict-scope="1">' + tokenizeHTML(v.example) + '</div>' +
-        (v.exampleZh ? '<div class="zh">' + esc(v.exampleZh) + '</div>' : "") + "</div></div>" : "") +
-      '<div class="di-meta"><div>法律体系：<b>' + esc(v.legalSystem || "—") + '</b></div><div>来源：<b>' + esc(String(v.source || "—").slice(0, 300)) + '</b></div></div>' +
-      '<div class="di-actions"><button class="btn-outline btn-sm" data-save-term="' + esc(v.term.toLowerCase()) + '">' + (saved ? "★ 已在生词本（点击移除）" : "☆ 加入生词本") + "</button></div></div>";
+        (v.exampleZh ? '<div class="zh">' + esc(v.exampleZh) + '</div>' : "") + '</div></details>';
+    }
+
+    html += '<div class="di-meta"><div>词库来源说明：<b>' + esc(String(v.source || "—").slice(0, 300)) + '</b></div></div></div>';
+    return html;
   }
+  function syncTermActionButtons(keyHint) {
+    var low = String(keyHint || "").toLowerCase();
+    var lemma = lookupWord(low).lemma || low;
+    $$("[data-save-term]").forEach(function (b) {
+      var bk = b.getAttribute("data-save-term").toLowerCase();
+      if (bk !== low && bk !== lemma) return;
+      var isS = !!(state.wordbook[bk] || state.wordbook[lemma]);
+      b.textContent = isS ? "★ 已在生词本（点击移除）" : "☆ 加入生词本";
+      b.classList.toggle("is-saved", isS);
+    });
+    $$("[data-syn-save]").forEach(function (b) {
+      var sk = b.getAttribute("data-syn-save").toLowerCase();
+      if (sk !== low && sk !== lemma) return;
+      var sS = !!(state.wordbook[sk] || state.wordbook[lemma]);
+      b.textContent = sS ? "★ 移出生词本" : "☆ 加入生词本";
+    });
+  }
+
   function showDetail(id) {
     var v = vocab.filter(function (x) { return x.id === id; })[0]; if (!v) return;
     setHTML("#termDetail", detailInnerHTML(v, false));
@@ -1223,7 +1362,7 @@
   }
 
   // ---------- 02 书目 ----------
-  var shelf = { kind: "all", cat: "", q: "", sort: "default" };
+  var shelf = { kind: "all", cat: "", q: "", sort: "default", onlyBm: false };
   function renderShelf() {
     var di = docsIndex();
     var nC = di.filter(function (d) { return d.kind === "contract"; }).length;
@@ -1244,6 +1383,7 @@
     var list = di.filter(function (d) {
       if (shelf.kind !== "all" && d.kind !== shelf.kind) return false;
       if (shelf.cat && d.category !== shelf.cat) return false;
+      if (shelf.onlyBm && !state.bookmarkedDocs[d.id]) return false;
       if (!q) return true;
       return [d.id, d.title, d.titleZh, d.subtitle, d.introZh, d.source, d.category, d.jurisdiction, arr(d.keyTerms).join(" ")].join(" ").toLowerCase().indexOf(q) >= 0;
     });
@@ -1252,31 +1392,40 @@
     else if (shelf.sort === "year-desc") list.sort(function (a, b) { return (Number(b.year) || 0) - (Number(a.year) || 0); });
 
     setText("#shelfCount", "显示 " + list.length + " / " + di.length + " 篇");
+    var bmChk = $("#shelfOnlyBookmarked"); if (bmChk) bmChk.checked = !!shelf.onlyBm;
     $$("#shelfKindTabs .seg").forEach(function (b) { b.classList.toggle("active", b.getAttribute("data-kind") === shelf.kind); });
     var cb = $("#shelfSearchClear"); if (cb) cb.classList.toggle("show", !!shelf.q);
 
     var html = list.map(function (d) {
       var intro = d.introZh || ""; if (intro.length > 110) intro = intro.slice(0, 110) + "…";
+      var prog = (state.docProgress || {})[d.id] || {};
+      var pct = Math.min(100, Math.max(0, Number(prog.pct) || 0));
+      var bm = !!(state.bookmarkedDocs && state.bookmarkedDocs[d.id]);
+      var lastSec = prog.lastSec != null ? Number(prog.lastSec) : 0;
+      var hasProg = !!state.docProgress[d.id];
       return '<tr class="lr-cat-row" data-doc-id="' + esc(d.id) + '" tabindex="0">' +
-        '<td><div class="lr-cat-title-zh">' + esc(d.titleZh || d.title) + '</div><div class="lr-cat-title-en">' + esc(d.title) + '</div>' +
+        '<td><div class="lr-cat-title-zh"><button type="button" class="shelf-bm-star' + (bm ? " is-bm" : "") + '" data-bm-doc="' + esc(d.id) + '" title="' + (bm ? "取消收藏" : "收藏文献") + '" aria-label="收藏该文献">' + (bm ? "★" : "☆") + '</button> ' + esc(d.titleZh || d.title) + '</div><div class="lr-cat-title-en">' + esc(d.title) + '</div>' +
         (d.subtitle ? '<div class="lr-cat-sub">' + esc(d.subtitle) + '</div>' : "") + '</td>' +
         '<td><span class="lr-kind-tag k-' + esc(d.kind) + '">' + esc(KIND_ZH[d.kind] || d.kind || "文献") + '</span><div class="lr-cat-cat">' + esc(d.category || "") + '</div></td>' +
         '<td class="lr-cat-meta">' + esc([d.jurisdiction, d.year].filter(Boolean).join(" · ")) + '</td>' +
         '<td class="lr-cat-nums">' + fmtNum(d.wordCount) + ' 词<br>' + (d.secCount != null ? d.secCount : "—") + ' Sections</td>' +
-        '<td><div class="lr-cat-intro">' + esc(intro) + '</div></td>' +
-        '<td><span class="lr-cat-go">开始阅读 →</span></td></tr>';
+        '<td><div class="lr-cat-intro">' + esc(intro) + '</div><div class="shelf-prog"><div class="shelf-prog-track"><div class="shelf-prog-fill" style="width:' + pct + '%"></div></div><span class="shelf-prog-txt">' + (hasProg ? "已读 " + pct + "%" : "未开始") + '</span></div></td>' +
+        '<td class="lr-cat-go-cell"><span class="lr-cat-go">' + (hasProg ? "打开全文 →" : "开始阅读 →") + '</span>' +
+          (hasProg && lastSec > 0 ? '<button type="button" class="lr-tool-btn shelf-cont-btn" data-cont-doc="' + esc(d.id) + '" data-sec="' + lastSec + '">继续阅读（Sec.' + esc(lastSec + 1) + '）</button>' : "") + '</td></tr>';
     }).join("");
     setHTML("#shelfTbody", html);
     var se = $("#shelfEmpty");
     if (se) {
       se.hidden = list.length > 0;
       if (!di.length && !list.length) se.querySelector("span").textContent = "文献索引正在整理发布中，稍后刷新即可浏览完整合同、条约与判例。";
-      else se.querySelector("span").textContent = "没有匹配的文献，请调整分类或搜索词。";
+      else se.querySelector("span").textContent = shelf.onlyBm ? "尚未收藏任何文献（可点击书目左侧 ☆ 或阅读器工具栏「收藏」按钮添加）。" : "没有匹配的文献，请调整分类或搜索词。";
     }
     $$("#shelfTbody .lr-cat-row").forEach(function (tr) {
-      tr.addEventListener("click", function () {
+      tr.addEventListener("click", function (e) {
+        if (e.target.closest && e.target.closest("button, a, label, input")) return;
         var id = tr.getAttribute("data-doc-id");
-        openDocAt(id, null, null, null, "reading");
+        var pr = (state.docProgress || {})[id];
+        openDocAt(id, pr && pr.lastSec != null && pr.pct > 0 ? pr.lastSec : null, null, null, "reading");
       });
       tr.addEventListener("keydown", function (e) {
         if (e.key === "Enter") { e.preventDefault(); var id = tr.getAttribute("data-doc-id"); openDocAt(id, null, null, null, "reading"); }
@@ -1304,7 +1453,8 @@
       host: host, rootEl: null, doc: null, docId: docId, origin: origin,
       secCur: 0, notesOnlyCur: false, asideTab: origin === "cases" ? "brief" : "notes",
       findMarks: [], findIdx: -1, findQ: "", tocClosed: false, asideClosed: false,
-      hlMap: {}, loadFailed: false
+      hlMap: {}, loadFailed: false,
+      sentSecIdx: null, sentParaIdx: null, sentOpenMap: {}, lsHlMap: {}, bqState: null
     };
     var crumbTitle = "法律文献阅览室 / " + docId;
     setText("#crumbCurrent", crumbTitle);
@@ -1332,6 +1482,8 @@
           '<label><input type="checkbox" data-r="pref-hl"> 生词下划线标记</label>' +
           '<label><input type="checkbox" data-r="pref-hide-m"> 隐藏已掌握词高亮</label>' +
         '</div></div>' +
+        '<button type="button" class="lr-tool-btn" data-ract="open-pdf" title="查看官方 PDF 原件或导出本页全文 PDF">PDF 原件</button>' +
+        '<button type="button" class="lr-tool-btn lr-bm-btn" data-ract="toggle-bm" data-r="bm-btn" aria-pressed="false">☆ 收藏</button>' +
         '<button type="button" class="lr-tool-btn lr-btn-aside" data-ract="aside-toggle">' + (origin === "cases" ? "Brief / 解析" : "解析") + '</button>' +
       '</div><div class="lr-scroll" data-r="scroll"><div class="lr-doc-head-wrap" data-r="doc-head"><p class="lr-aside-pad">正在载入全文…</p></div><div class="lr-body" data-r="body"></div></div></section>' +
       '<aside class="lr-aside"><div class="lr-tabs" data-r="tabs"></div><div class="lr-aside-body" data-r="aside-body"><p class="lr-aside-pad">正在载入…</p></div></aside>' +
@@ -1376,7 +1528,9 @@
       updateReturnBar();
       fillDocSelect();
       refreshSavedHighlight();
+      syncReaderBookmarkBtn();
       consumePendingLoc(docId);
+      setTimeout(function () { updateDocProgress(); }, 500);
       // 若气泡「在全文查找该词」排队了搜索词
       try {
         var psRaw = sessionStorage.getItem("legalease_pending_find");
@@ -1406,6 +1560,7 @@
     on(scroller, "scroll", function () {
       if (!reader || reader.host !== host || !reader.doc) return;
       if (scroller.__tick) return; scroller.__tick = true;
+      scheduleDocProgress();
       requestAnimationFrame(function () {
         scroller.__tick = false;
         updateReaderScrollSpy();
@@ -1425,6 +1580,8 @@
         else if (act === "aside-toggle") toggleAsidePanel();
         else if (act === "font-minus") stepFont(-1);
         else if (act === "font-plus") stepFont(1);
+        else if (act === "open-pdf") { openPdfModal(); return; }
+        else if (act === "toggle-bm") { toggleBookmarkDoc(reader.docId); return; }
         else if (act === "pref-menu") {
           var menu = rootEl.querySelector("[data-r='pref-menu']"); if (menu) menu.hidden = !menu.hidden;
         } else if (act === "find-prev") stepReaderFind(-1);
@@ -1461,6 +1618,13 @@
         var kind = pact.getAttribute("data-pact");
         if (kind === "copy-en") copyText(p.en, pact);
         else if (kind === "copy-zh") copyText(p.zh, pact);
+        else if (kind === "sent") {
+          reader.sentSecIdx = sIdx; reader.sentParaIdx = pIdx;
+          reader.asideTab = "sent";
+          renderReaderTabs(); renderReaderAside();
+          toggleAsidePanel(true);
+          flashPair(pair);
+        }
         else if (kind === "note") {
           var list = reader.hlMap[sIdx + ":" + pIdx] || [];
           if (list.length) focusHighlightCard(list[0]);
@@ -1477,6 +1641,7 @@
         else if (a === "show-all-notes") { reader.notesOnlyCur = false; renderReaderAside(); }
         else if (a === "switch-intro") { reader.asideTab = "intro"; renderReaderTabs(); renderReaderAside(); }
         else if (a === "switch-notes") { reader.asideTab = "notes"; renderReaderTabs(); renderReaderAside(); }
+        else if (a === "open-all-terms") { reader.asideTab = "terms"; renderReaderTabs(); renderReaderAside(); toggleAsidePanel(true); }
         else if (a === "term-find") {
           var t = asAct.getAttribute("data-term") || "";
           var inp2 = rootEl.querySelector(".lr-find-input"); if (inp2) inp2.value = t;
@@ -1655,20 +1820,23 @@
   function renderReaderDocHead() {
     var doc = reader.doc; if (!doc) return;
     var meta = [KIND_ZH[doc.kind] || doc.kind, doc.category, doc.level, doc.wordCount ? "约 " + fmtNum(doc.wordCount) + " 词" : "", (doc.sections || []).length + " 节"].filter(Boolean).join(" · ");
+    var allKts = arr(doc.keyTerms).map(function (t) { return typeof t === "string" ? t : (t && t.term); }).filter(Boolean);
+    var kts = allKts.slice(0, 10);
     var html = '<div class="lrh-kicker">' + esc(meta) + '</div>' +
       '<h1 class="lr-title-en">' + esc(doc.title) + '</h1>' +
       (doc.titleZh ? '<div class="lr-title-zh">' + esc(doc.titleZh) + '</div>' : "") +
-      (doc.subtitle ? '<div class="lr-sub-line">' + esc(doc.subtitle) + (doc.jurisdiction ? " · " + esc(doc.jurisdiction) : "") + '</div>' : "") +
-      '<div class="lr-source-line">' + (doc.source ? '<span>' + esc(doc.source) + '</span>' : "") +
-      (doc.zhSource ? '<span class="lr-zhsource-tag">' + esc(doc.zhSource) + '</span>' : "") +
-      (safeUrl(doc.sourceUrl) ? urlHTML(doc.sourceUrl, "lr-url", "官方原文 ↗") : "") + '</div>' +
-      (doc.introZh ? '<div class="lr-intro">' + esc(doc.introZh) + '</div>' : "");
-
-    var kts = arr(doc.keyTerms).slice(0, 60);
-    if (kts.length) {
-      html += '<div class="lr-keyterms"><div class="lr-kt-label">核心术语（点击查义）</div><div class="kt-cloud">' +
-        kts.map(function (t) { var s = typeof t === "string" ? t : t.term; return s ? '<button type="button" class="kt-chip" data-kt="' + esc(s) + '">' + esc(s) + "</button>" : ""; }).join("") + '</div></div>';
-    }
+      '<div class="lrh-meta-grid">' +
+        '<div class="lrh-meta-cell"><span class="lrh-mk">原文出处</span><span class="lrh-mv">' + (safeUrl(doc.sourceUrl) ? urlHTML(doc.sourceUrl, "lr-url", "官方来源 ↗") : esc(doc.source || "—")) + (doc.source && safeUrl(doc.sourceUrl) ? '<em class="lrh-src-name">' + esc(String(doc.source).slice(0, 60)) + '</em>' : "") + '</span></div>' +
+        '<div class="lrh-meta-cell"><span class="lrh-mk">法域</span><span class="lrh-mv">' + esc(doc.jurisdiction || "—") + '</span></div>' +
+        '<div class="lrh-meta-cell"><span class="lrh-mk">文献类型</span><span class="lrh-mv">' + esc(KIND_ZH[doc.kind] || doc.kind || "文献") + (doc.category ? " · " + esc(doc.category) : "") + '</span></div>' +
+        '<div class="lrh-meta-cell"><span class="lrh-mk">年份 / 篇幅</span><span class="lrh-mv">' + esc(doc.year || "—") + (doc.subtitle ? ' · <span class="lrh-sub-mini">' + esc(String(doc.subtitle).slice(0, 40)) + '</span>' : "") + '</span></div>' +
+      '</div>' +
+      (doc.zhSource ? '<div class="lr-zhsource-line">中文文本说明：' + esc(doc.zhSource) + '</div>' : "") +
+      (kts.length ? '<div class="lr-keyterms lrh-kt-compact"><div class="kt-cloud">' +
+        kts.map(function (s) { return '<button type="button" class="kt-chip" data-kt="' + esc(s) + '">' + esc(s) + '</button>'; }).join("") +
+        (allKts.length > 10 ? '<button type="button" class="lr-link-btn lrh-more-kt" data-ra="open-all-terms">全部 ' + allKts.length + ' 个术语 →</button>' : "") +
+        '</div></div>' : "");
+    if (doc.introZh) html += '<details class="lrh-intro-fold"><summary>文献导读与背景说明（点击展开）</summary><div class="lr-intro">' + esc(doc.introZh) + '</div></details>';
     setHTML("[data-r='doc-head']", html, reader.rootEl);
   }
 
@@ -1724,7 +1892,7 @@
           return '<button type="button" class="lr-hl-badge" data-hl-idx="' + hi + '" aria-label="查看重点条款解析：' + esc(h.label || "") + '">' + (hi + 1) + '</button>';
         }).join("");
         html += '<div class="lr-pair' + (hIdxs.length ? " has-hl" : "") + '" id="lr-p-' + si + '-' + pi + '" data-doc-id="' + esc(doc.id) + '" data-sec-index="' + si + '" data-para-index="' + pi + '" data-sec="' + si + '" data-para="' + pi + '">' +
-          '<div class="lr-p-ops"><span class="lr-p-ops-label">段 ' + pOrdinal + '</span><button type="button" data-pact="copy-en">原文</button><button type="button" data-pact="copy-zh">译文</button>' + (hIdxs.length ? '<button type="button" data-pact="note">解析 ' + hIdxs.length + '</button>' : "") + '</div>' +
+          '<div class="lr-p-ops"><span class="lr-p-ops-label">段 ' + pOrdinal + '</span><button type="button" data-pact="copy-en">原文</button><button type="button" data-pact="copy-zh">译文</button><button type="button" data-pact="sent" title="逐句切分、译文对照与长难句结构分析">句译</button>' + (hIdxs.length ? '<button type="button" data-pact="note">解析 ' + hIdxs.length + '</button>' : "") + '</div>' +
           '<div class="lr-en" data-doc-id="' + esc(doc.id) + '" data-sec-index="' + si + '" data-para-index="' + pi + '"><span class="lr-p-tag-en">第 ' + (pi + 1) + ' 段 EN</span>' + tokenizeHTML(p.en) + badges + '</div>' +
           '<div class="lr-zh"><span class="lr-p-tag-zh">译文 · 第 ' + (pi + 1) + ' 段</span>' + esc(p.zh || "") + '</div></div>';
       });
@@ -1745,6 +1913,7 @@
     if (cur !== reader.secCur) {
       reader.secCur = cur;
       $$(".lr-toc-item", reader.rootEl).forEach(function (t) { t.classList.toggle("is-active", Number(t.getAttribute("data-sec-index")) === cur); });
+      scheduleDocProgress();
       if (reader.asideTab === "notes" && (reader.notesOnlyCur || !document.contains(document.activeElement))) {
         // 仅更新列表（保持右栏滚动若用户未主动切节）
         renderReaderAside(true);
@@ -1808,8 +1977,8 @@
     if (!reader || !reader.rootEl) return;
     var isCase = reader.doc && reader.doc.kind === "case";
     var tabs = isCase
-      ? [["brief", "Brief"], ["intro", "导读"], ["notes", "解析"], ["terms", "术语"], ["saved", "生词"]]
-      : [["intro", "导读"], ["notes", "本节解析"], ["terms", "核心术语"], ["saved", "生词"]];
+      ? [["brief", "Brief"], ["judicial", "司法表达"], ["briefquiz", "Brief 练习"], ["sent", "句译"], ["notes", "解析"], ["intro", "导读"], ["terms", "术语"], ["saved", "生词"]]
+      : [["notes", "本节解析"], ["sent", "句译"], ["intro", "导读"], ["terms", "核心术语"], ["saved", "生词"]];
     if (!tabs.some(function (t) { return t[0] === reader.asideTab; })) reader.asideTab = tabs[0][0];
     setHTML("[data-r='tabs']", tabs.map(function (t) {
       return '<button type="button" class="lr-tab' + (reader.asideTab === t[0] ? " active" : "") + '" data-atab="' + t[0] + '" aria-label="' + t[1] + '">' + t[1] + '</button>';
@@ -1849,7 +2018,14 @@
     var prevTop = ab.scrollTop;
     var html = "";
 
-    if (reader.asideTab === "brief") {
+    if (reader.asideTab === "sent") {
+      html += sentAsideHTML(doc);
+    } else if (reader.asideTab === "judicial") {
+      html += renderJudicialHTML(doc);
+    } else if (reader.asideTab === "briefquiz") {
+      html += briefClozeHTML(doc);
+    } else if (reader.asideTab === "brief") {
+      if (doc.kind === "case") { html += renderBriefV3HTML(doc); ab.innerHTML = html; return; }
       var bd = getCaseBriefData(doc);
       if (bd) {
         html += '<div class="lr-aside-pad" style="padding-bottom:4px">' + bd.metaHtml + '</div>';
@@ -2056,12 +2232,19 @@
   }
 
   // ---------- 03 合同条款比较台 .cmp-* ----------
-  var cmpFilter = { q: "", lang: "parallel", layout: "side", topicId: "", scope: "current", selected: {} }; // selected[topicId] = {docIdIdx: bool}
+  var cmpFilter = { q: "", lang: "parallel", layout: "side", topicId: "", scope: "current", selected: {}, diff: !!(state.readerPrefs && state.readerPrefs.cmpDiff) }; // selected[topicId] = {docIdIdx: bool}
   var cmpSeq = 0, cmpLoadedDocs = {};
 
   function defaultSelectedIdxs(topic) {
-    var n = (topic.items || []).length;
-    return n >= 2 ? [0, 1] : (n === 1 ? [0] : []);
+    var items = topic.items || [], n = items.length;
+    if (!n) return [];
+    var cIdxs = [], otherIdxs = [];
+    items.forEach(function (it, i) {
+      if (it && /^C/i.test(String(it.docId || ""))) cIdxs.push(i); else otherIdxs.push(i);
+    });
+    var picked = cIdxs.slice(0, 2);
+    for (var i = 0; i < otherIdxs.length && picked.length < Math.min(2, n); i++) picked.push(otherIdxs[i]);
+    return picked.sort(function (a, b) { return a - b; });
   }
   function getSelectedForTopic(t) {
     var key = t.id;
@@ -2093,6 +2276,8 @@
     $$("#clauseViewScope .seg-btn").forEach(function (b) { b.classList.toggle("active", b.getAttribute("data-scope") === cmpFilter.scope); });
     $$("#clauseLang .seg-btn").forEach(function (b) { b.classList.toggle("active", b.getAttribute("data-clang") === cmpFilter.lang); });
     $$("#clauseLayout .seg-btn").forEach(function (b) { b.classList.toggle("active", b.getAttribute("data-clayout") === cmpFilter.layout); });
+    var diffTg = $("#clauseDiffToggle"); if (diffTg) diffTg.checked = !!cmpFilter.diff;
+    var diffLg = $("#cmpDiffLegend"); if (diffLg) { diffLg.hidden = !cmpFilter.diff; var tn = $("#cmpDiffTruncNote"); if (tn) tn.remove(); }
 
     if (!cmpFilter.topicId && topics.length) cmpFilter.topicId = topics[0].id;
 
@@ -2142,7 +2327,7 @@
           '<p class="cmp-howto">勾选右侧公司标签可换入并排对比位（最多 3 份）。</p>' +
         '</details></aside>' +
         '<div class="cmp-stage"><div class="cmp-source-bar">' + optsHtml + '<select class="cmp-cols-sel select-field" data-cmp-colcount="' + esc(t.id) + '" title="每栏并排份数"><option value="2"' + (selIdxs.length <= 2 ? " selected" : "") + '>并排 2 份</option><option value="3"' + (selIdxs.length >= 3 ? " selected" : "") + '>并排 3 份</option></select></div>' +
-        '<div class="cmp-items-wrap" data-cmp-items-for="' + esc(t.id) + '"></div></div></div></section>';
+        '<div class="cmp-items-wrap" data-cmp-items-for="' + esc(t.id) + '"></div>' + renderClauseExtraHTML(t) + '</div></div></section>';
     }).join("");
 
     // 并发加载所需文档 bundle，完成后渲染完整条款列
@@ -2189,8 +2374,13 @@
     var layout = cmpFilter.layout;
     var cls = layout === "vertical" ? "cmp-items cmp-items--vertical" : (selIdxs.length >= 3 ? "cmp-items cmp-items--triple" : "cmp-items cmp-items--side");
     var modeClass = cmpFilter.lang === "parallel" ? "lr-mode-bi" : "lr-mode-" + cmpFilter.lang;
+    var diffData = cmpFilter.diff ? computeCmpDiffForSelection(topic, selIdxs) : null;
+    if (diffData && diffData.truncated) {
+      var lgEl = $("#cmpDiffLegend");
+      if (lgEl && !$("#cmpDiffTruncNote")) lgEl.insertAdjacentHTML("beforeend", '<span class="cmp-diff-trunc" id="cmpDiffTruncNote">部分样本总词数超过 1500 词，已截取前约 600 词参与比对。</span>');
+    }
 
-    var cards = selIdxs.map(function (ii) {
+    var cards = selIdxs.map(function (ii, cardPos) {
       var it = (topic.items || [])[ii]; if (!it) return "";
       var doc = docCache[it.docId] || cmpLoadedDocs[it.docId];
       var head = '<header class="cmp-item-head"><div class="cmp-item-party-row"><span class="cmp-item-party">' + esc(it.party || "—") + '</span>' +
@@ -2206,42 +2396,15 @@
       if (!sec) {
         return '<article class="cmp-item">' + head + '<div class="cmp-item-body"><p class="lr-aside-pad">未找到对应 Section（索引 ' + esc(it.secIndex) + '）。</p></div>' + cmpItemFootHTML(it, ii, true) + '</article>';
       }
-      var rawParas = sec.paragraphs || [];
-      var dispIdxs = [];
-      for (var xi = 0; xi < rawParas.length; xi++) {
-        var xEn = (rawParas[xi].en || "").trim();
-        if (/^(?:\[?\s*SIGNATURE PAGE FOLLOWS\s*\]?|IN WITNESS WHEREOF\b)/i.test(xEn)) {
-          if (xi > 0) break;
-        }
-        dispIdxs.push(xi);
-      }
-      function cmpLetter(txt) {
-        var mm = String(txt || "").match(/^\s*(?:\(([a-z])\)|([a-z])\s*\.)\s*/i);
-        return mm ? (mm[1] || mm[2]).toLowerCase() : "";
-      }
-      var cmMatch = String(it.clauseRef || "").match(/\(([a-z])\)(?:\s*[-–—]\s*\(?([a-z])\)?)?/i);
-      var rangeLabel = "";
-      if (cmMatch) {
-        var L1 = cmMatch[1].toLowerCase(), L2 = (cmMatch[2] || cmMatch[1]).toLowerCase();
-        var sPos = -1;
-        for (var di0 = 0; di0 < dispIdxs.length; di0++) {
-          if (cmpLetter(rawParas[dispIdxs[di0]].en) === L1) { sPos = di0; break; }
-        }
-        if (sPos >= 0) {
-          var ePos = dispIdxs.length;
-          for (var di1 = sPos + 1; di1 < dispIdxs.length; di1++) {
-            var ml = cmpLetter(rawParas[dispIdxs[di1]].en);
-            if (ml && ml !== "i" && ml !== "v" && ml.charCodeAt(0) > L2.charCodeAt(0)) { ePos = di1; break; }
-          }
-          dispIdxs = dispIdxs.slice(sPos, ePos);
-          rangeLabel = "（已定位至子款 " + cmMatch[0] + "，点击底部按钮查看完整本节）";
-        }
-      }
+      var dispInfo = getCmpDispIdxs(it, sec);
+      var dispIdxs = dispInfo.dispIdxs, rangeLabel = dispInfo.rangeLabel, rawParas = dispInfo.rawParas;
       var firstPi = dispIdxs.length ? dispIdxs[0] : 0;
-      var paras = dispIdxs.map(function (pi) {
+      var paras = dispIdxs.map(function (pi, localIdx) {
         var p = rawParas[pi];
+        var ordSet = (diffData && diffData.localSets[cardPos]) ? diffData.localSets[cardPos][localIdx] : null;
+        var diffCls = cardPos === 0 ? "cmp-diff-a" : "cmp-diff-b";
         return '<div class="lr-pair" data-doc-id="' + esc(it.docId) + '" data-sec-index="' + it.secIndex + '" data-para-index="' + pi + '">' +
-          '<div class="lr-en" data-doc-id="' + esc(it.docId) + '" data-sec-index="' + it.secIndex + '" data-para-index="' + pi + '">' + tokenizeHTML(p.en) + '</div>' +
+          '<div class="lr-en" data-doc-id="' + esc(it.docId) + '" data-sec-index="' + it.secIndex + '" data-para-index="' + pi + '">' + tokenizeHTML(p.en, ordSet, diffCls) + '</div>' +
           '<div class="lr-zh">' + esc(p.zh || "") + '</div></div>';
       }).join("");
       var secHead = '<div class="cmp-item-sec-head">' + esc(sec.num ? "Section " + sec.num + " · " : "") + esc(sec.headingEn || "") + (sec.headingZh ? ' <span style="color:var(--muted);font-weight:400">（' + esc(sec.headingZh) + '）</span>' : "") + '</div>' + (rangeLabel ? '<div style="font-size:11.5px;color:var(--muted);margin:2px 0 8px">' + esc(rangeLabel) + '</div>' : "");
@@ -2567,14 +2730,48 @@
   function removeConfirmPanel() { var p = $("#wbqPromptPanel"); if (p && p.parentNode) p.parentNode.removeChild(p); }
 
   // ---------- 实战训练（QUIZ_BANK） ----------
-  var trainFilter = { type: "mixed", cat: "", docKind: "", tagQ: "", onlyWrong: false };
+  var trainFilter = { type: "mixed", cat: "", docKind: "", tagQ: "", onlyWrong: false, track: "all" };
   var quiz = {
     queue: [], idx: 0, correct: 0, answered: false, current: null,
     modeSource: "normal", chosenMap: {}, runWrong: [], answeredAt: 0
   };
-  function bank() { return window.QUIZ_BANK || []; }
+  var _bankMergedCache = null, _bankMergedSig = "";
+  function bank() {
+    var a = window.QUIZ_BANK || [], b = window.V3_VOCAB_QUIZ || [];
+    if (!b.length) return a;
+    var sig = a.length + "|" + b.length + "|" + (b[0] && b[0].id) + "|" + (b[b.length - 1] && b[b.length - 1].id);
+    if (_bankMergedCache && _bankMergedSig === sig) return _bankMergedCache;
+    var seen = {}, out = [];
+    a.concat(b).forEach(function (q) {
+      if (!q) return;
+      var k = q.id || ("anon_" + out.length);
+      if (!seen[k]) { seen[k] = true; out.push(q); }
+    });
+    _bankMergedCache = out; _bankMergedSig = sig;
+    return out;
+  }
+
+  function errorCatFor(q) {
+    var cats = ["词汇", "句法", "法律概念", "逻辑推理"];
+    if (q && q.errorCat && cats.indexOf(q.errorCat) >= 0) return q.errorCat;
+    var t = q && q.type;
+    if (t === "zh_to_en" || t === "en_to_zh" || t === "context_meaning" || t === "synonym") return "词汇";
+    if (t === "connector_cloze" || t === "collocation") return "句法";
+    if (t === "logic") return "逻辑推理";
+    return "法律概念";
+  }
+
+  function trackMatches(q, track) {
+    if (!track || track === "all") return true;
+    if (track === "vocab") return q.quizTrack === "vocab" || q.type === "zh_to_en" || q.type === "en_to_zh";
+    var did = q.sourceRef && q.sourceRef.docId ? String(q.sourceRef.docId) : "";
+    if (track === "contract") return /^C\d{3}$/.test(did);
+    if (track === "case") return /^K\d{3}$/.test(did);
+    return true;
+  }
 
   function questionMatchesFilter(q, ignoreType) {
+    if (!trackMatches(q, trainFilter.track)) return false;
     if (!ignoreType && trainFilter.type !== "mixed" && q.type !== trainFilter.type) return false;
     if (trainFilter.cat && q.category !== trainFilter.cat) return false;
     if (trainFilter.docKind) {
@@ -2594,8 +2791,8 @@
   function wrongItemToQ(w) {
     if (w.sentence == null && w.q) return w.q;
     return {
-      id: w.qid || w.id, type: w.type, category: w.category, tags: w.tags || [],
-      prompt: w.prompt || "", sentence: w.sentence || "", target: w.target || "",
+      id: w.qid || w.id, type: w.type, category: w.category, tags: w.tags || [], errorCat: w.errorCat || errorCatFor(w),
+      prompt: w.prompt || "", sentence: w.sentence || "", target: w.target || "", blankText: w.blankText || "",
       options: w.options || [], answer: w.answer, explanations: w.explanations || [],
       summaryZh: w.summaryZh || "", sourceRef: w.sourceRef || null
     };
@@ -2611,9 +2808,10 @@
   function renderTrainSetup() {
     var b = bank();
     // 题型列表（含各题型在当前来源/文献类型筛选下的可用数）
-    var modeOrder = ["mixed", "context_meaning", "connector_cloze", "logic", "synonym", "collocation"];
+    var modeOrder = ["mixed", "context_meaning", "connector_cloze", "logic", "synonym", "collocation", "zh_to_en", "en_to_zh"];
     setHTML("#trainModeList", modeOrder.map(function (t) {
       var pool = b.filter(function (q) {
+        if (!trackMatches(q, trainFilter.track)) return false;
         if (t !== "mixed" && q.type !== t) return false;
         if (trainFilter.cat && q.category !== trainFilter.cat) return false;
         if (trainFilter.docKind) {
@@ -2644,6 +2842,11 @@
     var dk = $("#trainDocKind"); if (dk) dk.value = trainFilter.docKind;
     var tq = $("#trainTagQ"); if (tq && tq.value !== trainFilter.tagQ) tq.value = trainFilter.tagQ;
     var oc = $("#qzOnlyWrong"); if (oc) oc.checked = trainFilter.onlyWrong;
+    $$("#trainTrackBtns .qz-track-btn").forEach(function (b) {
+      var tr = b.getAttribute("data-qtrack");
+      b.classList.toggle("is-active", (trainFilter.track || "all") === tr);
+      b.setAttribute("aria-pressed", (trainFilter.track || "all") === tr ? "true" : "false");
+    });
     renderTrainPoolInfo();
   }
 
@@ -2705,7 +2908,10 @@
     if (st) st.hidden = true; if (res) res.hidden = true; if (ses) ses.hidden = false;
     setText("#qTotal", queue.length);
     var mp = $("#trainSessionMode");
-    if (mp) { mp.hidden = quiz.modeSource !== "wrong" && quiz.modeSource !== "wordbook"; mp.textContent = quiz.modeSource === "wordbook" ? "生词专项" : "错题重练"; }
+    if (mp) {
+      mp.hidden = !(quiz.modeSource && quiz.modeSource !== "normal");
+      mp.textContent = quiz.modeSource === "wordbook" ? "生词专项" : quiz.modeSource === "vocabtest" ? (quiz.vocabTestLabel || "词汇测试") : "错题重练";
+    }
     window.scrollTo(0, 0);
     renderQuestion();
     preloadQuizDocs();
@@ -2748,7 +2954,15 @@
     var spans = [];
     var re = /_{3,}/g, m;
     while ((m = re.exec(s)) !== null) spans.push({ s: m.index, e: m.index + m[0].length, type: "blank" });
-    if (q.type === "context_meaning" && q.target) {
+    if (q.type === "zh_to_en" && q.blankText) {
+      var bLen = String(q.blankText).length;
+      var bPos = s.indexOf(q.blankText);
+      if (bPos >= 0 && bLen > 0) {
+        var bOverlap = spans.some(function (b) { return bPos < b.e && bPos + bLen > b.s; });
+        if (!bOverlap) spans.push({ s: bPos, e: bPos + bLen, type: "blank" });
+      }
+    }
+    if ((q.type === "context_meaning" || q.type === "en_to_zh") && q.target) {
       var pos = s.indexOf(q.target);
       var tLen = String(q.target).length;
       if (pos < 0) { pos = s.toLowerCase().indexOf(String(q.target).toLowerCase()); }
@@ -2808,7 +3022,12 @@
   function answerWordForQuestion(q) {
     // ui_spec §8.4 收藏目标优先级：logic 中文选项取 tags[0]
     var t = "";
-    if (q.type === "context_meaning" && q.target) t = q.target;
+    if (q.type === "zh_to_en") {
+      var optZ = (q.options || [])[q.answer] || "";
+      t = /^[A-Za-z]/.test(optZ) ? optZ : ((q.tags || [])[0] || "");
+    } else if (q.type === "en_to_zh") {
+      t = q.target || ((q.tags || [])[0] || "");
+    } else if (q.type === "context_meaning" && q.target) t = q.target;
     else if (q.type === "collocation") {
       var optC = (q.options || [])[q.answer] || "";
       t = /^[A-Za-z]/.test(optC) ? optC : ((q.tags || [])[0] || "");
@@ -2826,6 +3045,19 @@
     return t && /[a-z]/.test(t) ? t : "";
   }
 
+  function citationPlainText(q) {
+    if (q.citation) return q.citation;
+    var sr = q.sourceRef || {}, docId = sr.docId || "";
+    if (!docId) return (q.__dynamic || q.quizTrack === "vocab") ? "词库来源（无原文跳转参数）" : "无标注出处";
+    var d = docIndexById(docId) || docCache[docId];
+    var title = d ? (d.titleZh || d.title || docId) : docId;
+    var sec = d && docCache[docId] && docCache[docId].sections ? docCache[docId].sections[sr.secIndex] : null;
+    var secLabel = "";
+    if (sec && sec.num != null) secLabel = docId.charAt(0).toUpperCase() === "T" ? ("Article " + sec.num) : ("Section " + sec.num);
+    else if (sr.secIndex != null) secLabel = "Section " + (Number(sr.secIndex) + 1);
+    return (title.length > 38 ? title.slice(0, 36) + "…" : title) + (secLabel ? " · " + secLabel : "");
+  }
+
   function fullSentenceAnswered(q) {
     return String(q.sentence || "").replace(/_{3,}/g, (q.options || [])[q.answer] || "");
   }
@@ -2837,6 +3069,8 @@
     quiz.chosenMap[quiz.idx] = i;
     var correct = i === q.answer;
     if (correct) quiz.correct++;
+    recordActivity("quizDone", 1);
+    if (correct) recordActivity("quizCorrect", 1);
 
     // quizStats 记录
     var qid = q.id || ("Q" + Math.random().toString(36).slice(2, 8));
@@ -2848,8 +3082,8 @@
     if (!correct) {
       var prevW = state.quizWrong[qid];
       state.quizWrong[qid] = {
-        qid: qid, id: qid, type: q.type, category: q.category, tags: q.tags || [], prompt: q.prompt || "",
-        sentence: q.sentence, target: q.target || "", options: q.options, answer: q.answer, chosen: i,
+        qid: qid, id: qid, type: q.type, category: q.category, tags: q.tags || [], errorCat: errorCatFor(q), prompt: q.prompt || "",
+        sentence: q.sentence, target: q.target || "", blankText: q.blankText || "", options: q.options, answer: q.answer, chosen: i,
         chosenText: (q.options || [])[i], answerText: (q.options || [])[q.answer],
         explanations: q.explanations || [], summaryZh: q.summaryZh || "", sourceRef: q.sourceRef || null,
         wrongCount: (prevW ? prevW.wrongCount || 1 : 0) + 1, streakRight: 0, lastAt: Date.now()
@@ -2875,7 +3109,7 @@
       else if (bi === chosen) b.classList.add("is-wrong");
     });
     $$("#quizQuestion .qz-blank").forEach(function (b) {
-      b.textContent = (q.options || [])[q.answer] || "";
+      b.textContent = (q.type === "zh_to_en" && q.blankText) ? q.blankText : ((q.options || [])[q.answer] || "");
       b.classList.add("is-filled");
     });
 
@@ -2890,8 +3124,14 @@
       else tag = '<span class="qz-exp-tag is-muted">排除</span>';
       return '<div class="qz-exp-row ' + cls + '"><span class="qz-exp-letter">' + ["A", "B", "C", "D"][oi] + '</span><div><div class="qz-exp-opt">' + tag + esc(opt) + '</div><div class="qz-exp-text">' + esc((q.explanations || [])[oi] || "") + '</div></div></div>';
     }).join("");
-    fb.innerHTML = banner + '<div class="qz-exp-list">' + rows + '</div>' +
+    var fullEn = fullSentenceAnswered(q).replace(/\s+/g, " ").trim();
+    var hasSrc = !!(q.sourceRef && q.sourceRef.docId);
+    var evHtml = '<div class="qz-evidence"><div class="qz-ev-head"><b>原文依据</b><span>' + esc(citationPlainText(q)) + '</span></div>' +
+      (fullEn ? '<div class="qz-ev-sent lr-en" data-dict-scope="1">' + tokenizeHTML(fullEn) + '</div>' : '<p class="qz-ev-fallback">本题无独立原句引用，考点依据见下方逐项解析与考点总结。</p>') +
+      (hasSrc ? '<button type="button" class="lr-link-btn qz-ev-goto" data-qb-goto="1">查看原文上下文 →</button>' : '<span class="qz-ev-note">（教学题，未绑定原文段落定位）</span>') + '</div>';
+    fb.innerHTML = banner + evHtml + '<div class="qz-exp-list">' + rows + '</div>' +
       (q.summaryZh ? '<div class="qz-summary"><b>考点总结</b>' + esc(q.summaryZh) + '</div>' : "");
+    on(fb.querySelector("[data-qb-goto]"), "click", goSourceFromQuiz);
     fb.hidden = false;
     var ac = $("#quizActions"); if (ac) ac.hidden = false;
     var nb = $("#nextQuestion"); if (nb) nb.textContent = quiz.idx + 1 >= quiz.queue.length ? "查看本轮结果 →" : "下一题 →";
@@ -2994,7 +3234,7 @@
   }
 
   // ---------- 错题本视图（双 Tab：实战错题 / 术语错题） ----------
-  var wrongTab = "quiz";
+  var wrongTab = "quiz", wrongErrCat = "all";
   function renderWrongbook() {
     updateBadges();
     $$(".wbk-tab").forEach(function (b) { b.classList.toggle("active", b.getAttribute("data-wbtab") === wrongTab); });
@@ -3004,11 +3244,20 @@
 
     if (wrongTab === "quiz") {
       var tf = ($("#wbkTypeFilter") || {}).value || "all";
-      var items = wrongItemsList().sort(function (a, b) { return (b.lastAt || 0) - (a.lastAt || 0); }).filter(function (w) { return tf === "all" || w.type === tf; });
+      var allItems = wrongItemsList();
+      var items = allItems.sort(function (a, b) { return (b.lastAt || 0) - (a.lastAt || 0); }).filter(function (w) {
+        return (tf === "all" || w.type === tf) && (wrongErrCat === "all" || errorCatFor(w) === wrongErrCat);
+      });
+      $$("#wbkErrorCatBtns .wbk-cat-btn").forEach(function (b) {
+        var c = b.getAttribute("data-wberrcat");
+        var n = c === "all" ? allItems.length : allItems.filter(function (w) { return errorCatFor(w) === c; }).length;
+        b.classList.toggle("is-active", wrongErrCat === c);
+        b.textContent = (c === "all" ? "全部" : c) + " (" + n + ")";
+      });
       setHTML("#wbkQuizList", items.map(function (w) {
-        var q = wrongItemToQ(w);
+        var ec = errorCatFor(w);
         return '<div class="qz-wrong-item" data-wqid="' + esc(w.qid) + '">' +
-          '<div class="qz-wr-meta"><span>' + esc(QTYPE_SHORT[w.type] || w.type || "题目") + (w.category ? " · " + esc(w.category) + " · 答错 " + (w.wrongCount || 1) + " 次 · 连续答对 " + (w.streakRight || 0) + "/2" : "") + '</span>' +
+          '<div class="qz-wr-meta"><span><span class="wbk-err-badge" data-errcat="' + esc(ec) + '">' + esc(ec) + '</span> ' + esc(QTYPE_SHORT[w.type] || w.type || "题目") + (w.category ? " · " + esc(w.category) + " · 答错 " + (w.wrongCount || 1) + " 次 · 连续答对 " + (w.streakRight || 0) + "/2" : "") + '</span>' +
           (w.sourceRef && w.sourceRef.docId ? '<button type="button" class="lr-link-btn" data-wrong-src="' + esc(w.qid) + '">' + esc(w.sourceRef.docId) + ' · 定位原条款 ↗</button>' : "") + '</div>' +
           '<div class="qz-wr-sent lr-en" data-dict-scope="1">' + tokenizeHTML(w.sentence || "") + '</div>' +
           '<dl class="qz-wr-ans-row"><dt>我的错选</dt><dd class="qz-wr-bad">' + ["A", "B", "C", "D"][w.chosen] + ' · ' + esc(w.chosenText || (w.options || [])[w.chosen] || "—") + '</dd></dl>' +
@@ -3021,7 +3270,10 @@
           '<button type="button" class="lr-link-btn danger" data-wrong-del="' + esc(w.qid) + '">移出错题本</button></div></div>';
       }).join(""));
       var we = $("#wbkQuizEmpty"); if (we) we.hidden = items.length > 0;
-      var rb = $("#wbkRetrainBtn"); if (rb) rb.disabled = !wrongItemsList().length;
+      if (we && !items.length && allItems.length) we.querySelector("span").textContent = "当前题型/归类筛选下没有错题（全部错题共 " + allItems.length + " 题，可切换上方归类按钮查看）。";
+      else if (we && we.querySelector("span") && !allItems.length) we.querySelector("span").textContent = "当前没有未攻克的实战错题。完成一轮实战训练后，答错的题目会自动记录在这里。";
+      var rb = $("#wbkRetrainBtn"); if (rb) rb.disabled = !items.length;
+      var rcb = $("#wbkRetrainCatBtn"); if (rcb) rcb.disabled = !items.length;
     } else {
       var list = vocab.filter(function (v) { return state.wrong.indexOf(v.id) >= 0; });
       setHTML("#legacyWrongList", list.map(termItemHTML).join(""));
@@ -3031,8 +3283,9 @@
     }
   }
 
-  function startWrongRetrain(onlyQid) {
-    var items = wrongItemsList().filter(function (w) { return !onlyQid || w.qid === onlyQid; });
+  function startWrongRetrain(onlyQid, forceErrCat) {
+    var catFilter = forceErrCat !== undefined ? forceErrCat : wrongErrCat;
+    var items = wrongItemsList().filter(function (w) { return (!onlyQid || w.qid === onlyQid) && (catFilter === "all" || errorCatFor(w) === catFilter); });
     var tf = ($("#wbkTypeFilter") || {}).value || "all";
     items = items.filter(function (w) { return tf === "all" || w.type === tf; }).sort(function (a, b) { return (b.lastAt || 0) - (a.lastAt || 0); });
     var countSel = ($("#wbkRetrainCount") || {}).value || "10";
@@ -3105,6 +3358,877 @@
     openPhrasePop(txt, { left: r.left, right: r.right, top: r.top, bottom: r.bottom }, ctx, "phrase");
   }
 
+
+  // ---------- v3.0 第一阶段：术语模块（近义词对比 / 词汇测试） ----------
+  var termsTab = "list", synSelectedId = null, vqMode = "zh_to_en";
+
+  function applyTermsTabVisibility() {
+    $$("#termsTabs .terms-tab").forEach(function (b) { b.classList.toggle("is-active", b.getAttribute("data-termtab") === termsTab); });
+    var lp = $("#termsListPanel"), sp = $("#termsSynPanel"), qp = $("#termsQuizPanel");
+    if (lp) lp.hidden = termsTab !== "list";
+    if (sp) sp.hidden = termsTab !== "syn";
+    if (qp) qp.hidden = termsTab !== "quiz";
+    var groups = window.V3_SYNONYM_GROUPS || [];
+    setText("#synGroupCount", groups.length ? String(groups.length) : "—");
+    if (termsTab === "syn") renderSynPanel();
+    else if (termsTab === "quiz") renderTermsQuizPanel();
+  }
+
+  function sourceKindLabel(sk) {
+    return sk === "case" ? "真实判决原句" : sk === "treaty" ? "条约官方文本" : sk === "contract" ? "真实合同原句" : "真实文书原句";
+  }
+
+  function renderSynPanel() {
+    var groups = window.V3_SYNONYM_GROUPS || [];
+    var nav = $("#synGroupNav"), body = $("#synGroupBody");
+    if (!nav || !body) return;
+    if (!groups.length) {
+      nav.innerHTML = '<div class="syn-nav-empty">词组列表加载中</div>';
+      body.innerHTML = '<div class="syn-empty-card"><b>近义法律术语辨析数据正在整理发布中</b><p>数据文件接入后，此处将自动列出全部近义词组的核心含义、法律语境、关键区别、常见搭配与真实文书例句对比。</p></div>';
+      return;
+    }
+    if (!groups.some(function (g) { return g.id === synSelectedId; })) synSelectedId = groups[0].id;
+    nav.innerHTML = groups.map(function (g, gi) {
+      var active = g.id === synSelectedId;
+      return '<button type="button" class="syn-nav-item' + (active ? " is-active" : "") + '" data-syn-id="' + esc(g.id) + '">' +
+        '<span class="syn-nav-idx">' + (gi + 1 < 10 ? "0" + (gi + 1) : String(gi + 1)) + '</span><span class="syn-nav-txt"><b>' + esc(g.titleZh || g.titleEn || g.id) + '</b><small>' + esc((g.members || []).join(" / ") || g.titleEn || "") + '</small></span></button>';
+    }).join("");
+    var g = groups.filter(function (x) { return x.id === synSelectedId; })[0] || groups[0];
+    renderSynGroupDetail(g);
+  }
+
+  function renderSynGroupDetail(g) {
+    var body = $("#synGroupBody"); if (!body) return;
+    var html = '<div class="syn-head"><div class="eyebrow">SYNONYM COMPARISON</div><h2>' + esc(g.titleZh || "") + '<span>' + esc(g.titleEn || "") + '</span></h2>' +
+      (g.members && g.members.length ? '<div class="syn-member-tags">' + g.members.map(function (m) { return '<span class="syn-member-pill">' + esc(m) + '</span>'; }).join("") + '</div>' : "") + '</div>' +
+      (g.noteZh ? '<div class="syn-note-box"><b>总述辨析</b><p>' + esc(g.noteZh) + '</p></div>' : "") +
+      (g.examTipZh ? '<div class="syn-tip-box"><b>易混提示</b><p>' + esc(g.examTipZh) + '</p></div>' : "");
+
+    var rows = Array.isArray(g.rows) ? g.rows : [];
+    if (rows.length) {
+      html += '<div class="syn-table-wrap"><table class="syn-table"><thead><tr><th>术语与操作</th><th>核心含义</th><th>法律语境</th><th>关键区别</th><th>常见搭配</th><th>真实例句</th></tr></thead><tbody>';
+      rows.forEach(function (r) {
+        var term = String(r.term || "");
+        var low = term.toLowerCase();
+        var inVocab = vocab.filter(function (v) { return (v.term || "").toLowerCase() === low; })[0];
+        var wb = state.wordbook[low] || state.wordbook[lookupWord(term).lemma];
+        var mst = isTermMastered(low);
+        var ex = r.example || {};
+        html += '<tr>' +
+          '<td data-label="术语">' + '<div class="syn-term-cell"><b class="syn-term-name">' + esc(term) + '</b>' + (mst ? '<span class="syn-mst-tag">已掌握</span>' : "") + '</div>' +
+            '<div class="syn-term-ops">' + (inVocab ? '<button type="button" class="btn-outline btn-xs" data-syn-view="' + esc(inVocab.id) + '">查看词条</button>' : "") +
+            '<button type="button" class="btn-outline btn-xs" data-syn-save="' + esc(low) + '">' + (wb ? "★ 移出生词本" : "☆ 加入生词本") + '</button></div></td>' +
+          '<td data-label="核心含义">' + esc(r.coreMeaningZh || "—") + '</td>' +
+          '<td data-label="法律语境">' + esc(r.legalContextZh || "—") + '</td>' +
+          '<td data-label="关键区别">' + esc(r.differenceZh || "—") + '</td>' +
+          '<td data-label="常见搭配">' + (arr(r.collocations).length ? arr(r.collocations).map(function (c) { return '<button type="button" class="kt-chip syn-kt-chip" data-kt="' + esc(c) + '">' + esc(c) + '</button>'; }).join(" ") : "—") + '</td>' +
+          '<td data-label="真实例句">' + (ex.en ? '<div class="syn-ex-box"><div class="lr-en syn-ex-en" data-dict-scope="1">' + tokenizeHTML(ex.en) + '</div>' +
+            (ex.zh ? '<div class="syn-ex-zh">' + esc(ex.zh) + '</div>' : "") +
+            '<div class="syn-ex-meta"><span class="lr-kind-tag ' + (ex.sourceKind === "case" ? "k-case" : ex.sourceKind === "treaty" ? "k-treaty" : "k-contract") + '">' + sourceKindLabel(ex.sourceKind) + '</span>' +
+            (ex.sourceLabel ? '<span class="syn-ex-src">' + esc(ex.sourceLabel) + '</span>' : "") + '</div>' +
+            '<div class="syn-ex-foot">' + (ex.zhLabel ? '<span class="syn-zhlabel">' + esc(ex.zhLabel) + '</span>' : "") +
+            (ex.docId ? '<button type="button" class="lr-link-btn" data-locate-real="1" data-doc="' + esc(ex.docId) + '" data-sec="' + (ex.secIndex != null ? ex.secIndex : 0) + '" data-para="' + (ex.paraIndex != null ? ex.paraIndex : 0) + '">定位文献原文 →</button>' : "") + '</div></div>' : '<span class="syn-no-ex">该词未在当前语料中逐字命中（详见本组辨析）</span>') + '</td>' +
+          '</tr>';
+      });
+      html += '</tbody></table></div>';
+    }
+    body.innerHTML = html;
+  }
+
+  function vocabQuizPoolFor(mode) {
+    return bank().filter(function (q) {
+      if (mode === "zh_to_en") return q.type === "zh_to_en";
+      if (mode === "en_to_zh") return q.type === "en_to_zh";
+      if (mode === "context_meaning") return q.type === "context_meaning" && q.quizTrack === "vocab";
+      return q.quizTrack === "vocab" || q.type === "zh_to_en" || q.type === "en_to_zh";
+    });
+  }
+
+  function renderTermsQuizPanel() {
+    var counts = {
+      zh_to_en: vocabQuizPoolFor("zh_to_en").length,
+      en_to_zh: vocabQuizPoolFor("en_to_zh").length,
+      context_meaning: vocabQuizPoolFor("context_meaning").length
+    };
+    setText("#vqN_zh_to_en", counts.zh_to_en + " 题");
+    setText("#vqN_en_to_zh", counts.en_to_zh + " 题");
+    setText("#vqN_context_meaning", counts.context_meaning + " 题");
+    setText("#vqN_mix", (counts.zh_to_en + counts.en_to_zh + counts.context_meaning) + " 题");
+    $$("#termsQuizModes .vq-mode-card").forEach(function (b) { b.classList.toggle("is-active", b.getAttribute("data-vqmode") === vqMode); });
+    var pool = vocabQuizPoolFor(vqMode);
+    var n = parseInt(($("#termsQuizCount") || {}).value || "5", 10) || 5;
+    setText("#termsQuizPoolInfo", pool.length ? ("当前模式可抽 " + pool.length + " 题，本轮抽取 " + Math.min(n, pool.length) + " 题") : "当前模式题库接入中（0 题可抽）；可先使用「词库例句自测（备用）」练习内置 110 词。");
+    var btn = $("#startTermsQuizBtn"); if (btn) btn.disabled = !pool.length;
+  }
+
+  function startTermsVocabTest(useBuiltin) {
+    var n = parseInt(($("#termsQuizCount") || {}).value || "5", 10) || 5;
+    var qs = [], label = "";
+    if (useBuiltin) {
+      var vs = shuffle(vocab).slice(0, n);
+      vs.forEach(function (v) { var q = makeVocabQuestion(v); if (q) qs.push(q); });
+      label = "词库例句自测";
+      if (!qs.length) { toast("当前词库暂未生成出符合结构的例句题"); return; }
+    } else {
+      var pool = vocabQuizPoolFor(vqMode);
+      if (!pool.length) { toast("当前模式词库题正在整理中，可先使用词库例句自测"); return; }
+      qs = pickQueueFromPool(pool, n);
+      label = vqMode === "zh_to_en" ? "词汇测试·中译英" : vqMode === "en_to_zh" ? "词汇测试·英译中" : vqMode === "context_meaning" ? "词汇测试·语境选词" : "词汇测试·混合";
+    }
+    state.practiceLog.vocabTests = (state.practiceLog.vocabTests || 0) + 1;
+    saveState();
+    quiz.vocabTestLabel = label;
+    go("train");
+    startQuiz(qs, "vocabtest");
+  }
+
+
+  // ---------- v3.0 阅览室增强：PDF / 收藏进度 / 句译与长难句 / 判例 Brief 扩展 ----------
+  var VERIFIED_PDF_URLS = {
+    K001: "https://tile.loc.gov/storage-services/service/ll/usrep/usrep563/usrep563333/usrep563333.pdf",
+    K002: "https://icsidfiles.worldbank.org/icsid/ICSIDBLOBS/OnlineAwards/C4/DC504_En.pdf",
+    K003: "https://www.wto.org/English/Tratop_E/dispu_e/58abr.pdf"
+  };
+  var pdfModalDoc = null, pdfTabCur = "online";
+
+  function getOfficialPdfUrl(doc) {
+    if (!doc) return "";
+    if (VERIFIED_PDF_URLS[doc.id]) return VERIFIED_PDF_URLS[doc.id];
+    var su = String(doc.sourceUrl || "");
+    if (safeUrl(su) && /\.pdf(?:$|[?#])/i.test(su)) return su;
+    return "";
+  }
+  function openPdfModal() {
+    var doc = (reader && reader.doc) || null;
+    if (!doc) { toast("全文尚未载入完成，请稍后再试"); return; }
+    pdfModalDoc = doc;
+    var m = $("#pdfModal"); if (!m) return;
+    setText("#pdfModalTitle", "PDF 原件与导出 · " + doc.id);
+    setText("#pdfModalSub", (doc.titleZh || "") + (doc.titleZh && doc.title ? " · " : "") + (doc.title || ""));
+    switchPdfTab("online");
+    m.hidden = false;
+    closeDictPop();
+  }
+  function closePdfModal() {
+    var m = $("#pdfModal"); if (m) m.hidden = true;
+    var op = $("#pdfOnlinePane"); if (op) op.innerHTML = "";
+  }
+  function switchPdfTab(tab) {
+    if (tab !== "print") tab = "online";
+    pdfTabCur = tab;
+    $$(".pdf-tab").forEach(function (b) { b.classList.toggle("is-active", b.getAttribute("data-pdftab") === tab); });
+    var op = $("#pdfOnlinePane"), pp = $("#pdfPrintPane");
+    if (tab === "online") {
+      if (op) { renderPdfOnlinePane(); op.hidden = false; }
+      if (pp) pp.hidden = true;
+    } else {
+      if (op) op.hidden = true;
+      if (pp) pp.hidden = false;
+    }
+  }
+  function renderPdfOnlinePane() {
+    var op = $("#pdfOnlinePane"); if (!op) return;
+    var doc = pdfModalDoc;
+    if (!doc) { op.innerHTML = '<p class="pdf-note">未找到当前文献。</p>'; return; }
+    var pdfUrl = getOfficialPdfUrl(doc);
+    if (pdfUrl) {
+      var isVerified = !!VERIFIED_PDF_URLS[doc.id];
+      op.innerHTML = '<div class="pdf-online-bar">' +
+        '<div class="pdf-online-meta"><b>官方 PDF 原件</b>（' + (isVerified ? "已核实官方直链" : "来源页官方 PDF") + '）<span>若内嵌预览被官网安全策略拦截或空白，请点击右侧新窗口打开。</span></div>' +
+        '<a class="btn-outline btn-sm" href="' + esc(pdfUrl) + '" target="_blank" rel="noopener noreferrer">在新窗口打开官方 PDF ↗</a></div>' +
+        '<iframe class="pdf-frame" src="' + esc(pdfUrl) + '" title="官方 PDF 原件预览" loading="lazy"></iframe>' +
+        '<p class="pdf-src-line">PDF 直链：<a href="' + esc(pdfUrl) + '" target="_blank" rel="noopener noreferrer">' + esc(pdfUrl) + '</a></p>';
+    } else {
+      var su = safeUrl(doc.sourceUrl) ? doc.sourceUrl : "";
+      op.innerHTML = '<div class="pdf-web-only">' +
+        '<div class="pdf-web-badge">官方发布格式说明</div>' +
+        '<h4>本文件官方发布格式为网页文本</h4>' +
+        '<p>该文献未提供已核实的官方 PDF 直链。为避免指向失效或非官方地址，本站不猜测、不拼接 PDF 链接。您可以直接前往官方网页原文查阅，或切换到「本页双语全文导出 PDF（打印版）」自行保存本页全文。</p>' +
+        '<div class="pdf-web-ops">' +
+          (su ? '<a class="btn-solid btn-sm" href="' + esc(su) + '" target="_blank" rel="noopener noreferrer">前往官方网页原文 ↗</a>' : '<span class="pdf-note">暂无可用来源链接</span>') +
+          '<button type="button" class="btn-outline btn-sm" data-pdftab="print">使用本页全文导出 PDF →</button>' +
+        '</div>' +
+        (su ? '<p class="pdf-src-line">官方来源：' + esc(su) + '</p>' : "") +
+      '</div>';
+    }
+  }
+  function buildPrintSheetHTML(doc, lang) {
+    var bi = lang !== "en";
+    var secs = doc.sections || [];
+    var html = '<div class="ps-cover"><div class="ps-kicker">LegalEase · 涉外法治学习平台（本页全文导出 · 仅供个人学习）</div>' +
+      '<h1 class="ps-title">' + esc(doc.title || doc.id) + '</h1>' +
+      (doc.titleZh ? '<div class="ps-title-zh">' + esc(doc.titleZh) + '</div>' : "") +
+      '<div class="ps-meta">文献编号：' + esc(doc.id) + ' · 类型：' + esc(KIND_ZH[doc.kind] || doc.kind || "文献") + ' · 法域：' + esc(doc.jurisdiction || "—") + ' · 年份：' + esc(doc.year || "—") + '</div>' +
+      '<div class="ps-meta">原文出处：' + esc(doc.source || "—") + (safeUrl(doc.sourceUrl) ? "（" + esc(doc.sourceUrl) + "）" : "") + '</div>' +
+      '<div class="ps-meta">中文译文来源说明：' + esc(doc.zhSource || "—") + ' · 内容范围：' + (bi ? "英中双语对照" : "纯英文") + ' · 共 ' + secs.length + ' 个 Section · 导出生成日期：' + esc(todayStr()) + '</div></div>';
+    secs.forEach(function (s, si) {
+      html += '<section class="ps-sec"><h2 class="ps-sec-h">' + esc(fmtSecNum(s.num, doc.kind)) + " " + esc(s.headingEn || "") + (bi && s.headingZh ? '<span class="ps-sec-hzh">（' + esc(s.headingZh) + '）</span>' : "") + '</h2>';
+      (s.paragraphs || []).forEach(function (p) {
+        html += '<div class="ps-pair"><p class="ps-en">' + esc(p.en || "") + '</p>' + (bi && p.zh ? '<p class="ps-zh">' + esc(p.zh) + '</p>' : "") + '</div>';
+      });
+      html += '</section>';
+    });
+    return html;
+  }
+  function doPdfPrint() {
+    var doc = pdfModalDoc || (reader && reader.doc);
+    if (!doc) { toast("请先打开一篇文献再导出"); return; }
+    var lang = ($("#pdfPrintLangSel") || {}).value || "bi";
+    var sheet = $("#printSheet"); if (!sheet) return;
+    sheet.innerHTML = buildPrintSheetHTML(doc, lang);
+    sheet.hidden = false;
+    closeDictPop();
+    var restored = false;
+    function restore() {
+      if (restored) return; restored = true;
+      sheet.hidden = true;
+      window.removeEventListener("afterprint", restore);
+    }
+    window.addEventListener("afterprint", restore);
+    try { window.print(); } catch (e) {}
+    setTimeout(restore, 1200);
+    toast("已生成打印版式：请在打印窗口选择「另存为 PDF」");
+  }
+
+  // ---------- 收藏与阅读进度 ----------
+  function toggleBookmarkDoc(docId) {
+    if (!docId) return;
+    state.bookmarkedDocs = state.bookmarkedDocs || {};
+    var onFlag = !state.bookmarkedDocs[docId];
+    if (onFlag) { state.bookmarkedDocs[docId] = Date.now(); toast("已收藏该文献"); }
+    else { delete state.bookmarkedDocs[docId]; toast("已取消收藏"); }
+    saveState();
+    syncReaderBookmarkBtn();
+    if (currentView === "reading" && !(reader && reader.docId && $("#readerHost") && !$("#readerHost").hidden)) renderShelf();
+  }
+  function syncReaderBookmarkBtn() {
+    if (!reader || !reader.rootEl || !reader.docId) return;
+    var b = reader.rootEl.querySelector("[data-r='bm-btn']");
+    if (!b) return;
+    var bm = !!(state.bookmarkedDocs && state.bookmarkedDocs[reader.docId]);
+    b.textContent = bm ? "★ 已收藏" : "☆ 收藏";
+    b.classList.toggle("is-bm", bm);
+    b.setAttribute("aria-pressed", bm ? "true" : "false");
+  }
+  function updateDocProgress() {
+    if (!reader || !reader.doc || !reader.rootEl || !document.contains(reader.rootEl)) return;
+    var sc = reader.rootEl.querySelector("[data-r='scroll']"); if (!sc) return;
+    var id = reader.docId;
+    var pct;
+    if (sc.scrollHeight <= sc.clientHeight + 8) pct = 100;
+    else if (sc.scrollTop + sc.clientHeight >= sc.scrollHeight - 24) pct = 100;
+    else pct = Math.min(99, Math.max(0, Math.round(((sc.scrollTop + sc.clientHeight * 0.5) / sc.scrollHeight) * 100)));
+    var prev = (state.docProgress && state.docProgress[id]) || {};
+    pct = Math.max(Number(prev.pct) || 0, pct);
+    var lastSec = reader.secCur || 0;
+    state.docProgress[id] = { pct: pct, lastSec: lastSec, updatedAt: Date.now() };
+
+    var act = ensureTodayActivity();
+    act._docs = act._docs || {};
+    if (!act._docs[id]) { act._docs[id] = 1; act.docsRead = (Number(act.docsRead) || 0) + 1; }
+    reader._countedSecs = reader._countedSecs || {};
+    if (!reader._countedSecs[lastSec]) {
+      reader._countedSecs[lastSec] = true;
+      act.pagesOrSecs = (Number(act.pagesOrSecs) || 0) + 1;
+    }
+    saveState();
+  }
+  function scheduleDocProgress() {
+    if (!reader || !reader.doc) return;
+    if (reader._progTimer) return;
+    reader._progTimer = setTimeout(function () {
+      if (reader) reader._progTimer = null;
+      updateDocProgress();
+    }, 300);
+  }
+
+  // ---------- 英文切句（保护缩写与小数点） ----------
+  function splitSentencesPlain(text) {
+    var s = String(text || "").replace(/\s+/g, " ").trim();
+    if (!s) return [];
+    var PROT = "\uE000";
+    s = s.replace(/\b(\d+)\.(\d+)\b/g, "$1" + PROT + "$2");
+    var abbrs = ["U.S.", "U.K.", "U.N.", "e.g.", "i.e.", "etc.", "Inc.", "Ltd.", "Corp.", "Co.", "LLC.", "LLP.", "L.L.C.", "L.L.P.", "v.", "vs.", "Art.", "Arts.", "Sec.", "Secs.", "No.", "Nos.", "Mr.", "Mrs.", "Ms.", "Dr.", "Prof.", "St.", "S.A.", "A.G.", "p.m.", "a.m.", "Jan.", "Feb.", "Mar.", "Apr.", "Jun.", "Jul.", "Aug.", "Sep.", "Sept.", "Oct.", "Nov.", "Dec."];
+    abbrs.forEach(function (ab) {
+      var pat = ab.split(".").map(function (x) { return escReg(x); }).join("\\.");
+      s = s.replace(new RegExp(pat, "g"), function (m) { return m.replace(/\./g, PROT); });
+    });
+    s = s.replace(/\b([A-Z])\./g, "$1" + PROT);
+    var out = [], start = 0;
+    for (var i = 0; i < s.length; i++) {
+      var ch = s.charAt(i);
+      if (ch !== "." && ch !== "!" && ch !== "?") continue;
+      if (ch === "." && s.charAt(i + 1) === ".") continue;
+      var j = i + 1;
+      while (j < s.length && s.charAt(j) === " ") j++;
+      if (j >= s.length) { var tail = s.slice(start, j).replace(new RegExp(PROT, "g"), ".").trim(); if (tail) out.push(tail); start = j; break; }
+      var nc = s.charAt(j);
+      if (/[A-Z"“‘'(\[]/.test(nc)) {
+        var seg = s.slice(start, i + 1).replace(new RegExp(PROT, "g"), ".").trim();
+        if (seg) out.push(seg);
+        start = j; i = j - 1;
+      }
+    }
+    if (start < s.length) { var last = s.slice(start).replace(new RegExp(PROT, "g"), ".").trim(); if (last) out.push(last); }
+    return out;
+  }
+  function splitZhSentences(zh) {
+    var m = String(zh || "").match(/[^。！？]+[。！？]?/g);
+    return m ? m.map(function (x) { return x.trim(); }).filter(Boolean) : [];
+  }
+  function normLS(s) { return String(s || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim(); }
+  function findLongSentenceMatch(docId, sentEn) {
+    var list = arr(window.V3_LONG_SENTENCES).filter(function (x) { return x && x.docId === docId && x.sentenceEn; });
+    if (!list.length) return null;
+    var ns = normLS(sentEn); if (!ns) return null;
+    for (var i = 0; i < list.length; i++) {
+      var nl = normLS(list[i].sentenceEn);
+      if (nl === ns || (nl.length >= 30 && ns.indexOf(nl) >= 0) || (ns.length >= 30 && nl.indexOf(ns) >= 0)) return list[i];
+    }
+    var wS = ns.split(" ");
+    var best = null, bestScore = 0;
+    list.forEach(function (item) {
+      var wL = normLS(item.sentenceEn).split(" ");
+      var map = {}, hit = 0;
+      wL.forEach(function (w) { map[w] = true; });
+      wS.forEach(function (w) { if (map[w]) hit++; });
+      var score = hit / Math.max(wS.length, wL.length, 1);
+      if (score >= 0.88 && score > bestScore) { bestScore = score; best = item; }
+    });
+    return best;
+  }
+  function buildLSHighlightRanges(sentEn, ls) {
+    var low = sentEn.toLowerCase(), cands = [];
+    // 空白归一化索引映射（处理原句与标注片段间多空格/换行差异）
+    var mapBack = [], compactChars = [], wroteSpace = false;
+    for (var i2 = 0; i2 < low.length; i2++) {
+      if (/\s/.test(low.charAt(i2))) {
+        if (!wroteSpace) { compactChars.push(" "); mapBack.push(i2); wroteSpace = true; }
+      } else { compactChars.push(low.charAt(i2)); mapBack.push(i2); wroteSpace = false; }
+    }
+    var compactLow = compactChars.join("");
+    function findNorm(subLow) {
+      var direct = low.indexOf(subLow);
+      if (direct >= 0) return { s: direct, e: direct + subLow.length };
+      var nSub = subLow.replace(/\s+/g, " ").trim();
+      if (!nSub) return null;
+      var idx = compactLow.indexOf(nSub);
+      if (idx < 0 || !mapBack.length) return null;
+      var s0 = mapBack[idx], lastI = Math.min(mapBack.length - 1, idx + nSub.length - 1);
+      var e0 = mapBack[lastI] + 1;
+      return { s: s0, e: e0 };
+    }
+    function pushRange(txt, kind) {
+      if (!txt) return;
+      var t = String(txt).trim(); if (t.length < 2) return;
+      var fp = findNorm(t.toLowerCase());
+      if (!fp) return;
+      var s = fp.s, e = fp.e;
+      while (s > 0 && /[A-Za-z]/.test(sentEn.charAt(s - 1))) s--;
+      while (e < sentEn.length && /[A-Za-z]/.test(sentEn.charAt(e))) e++;
+      cands.push({ s: s, e: e, kind: kind });
+    }
+    if (ls.mainClause && ls.mainClause.text) pushRange(ls.mainClause.text, "m");
+    arr(ls.clauses).forEach(function (c) { if (c && c.text) pushRange(c.text, "c"); });
+    arr(ls.modifiers).forEach(function (m) { if (m && m.text) pushRange(m.text, "d"); });
+    cands.sort(function (a, b) { return (b.e - b.s) - (a.e - a.s) || a.s - b.s; });
+    var picked = [];
+    cands.forEach(function (c) {
+      var overlap = picked.some(function (p) { return c.s < p.e && c.e > p.s; });
+      if (!overlap) picked.push(c);
+    });
+    picked.sort(function (a, b) { return a.s - b.s; });
+    return picked;
+  }
+  function tokenizeWithLSRanges(text, ranges) {
+    if (!ranges.length) return tokenizeHTML(text);
+    var out = "", cur = 0;
+    ranges.forEach(function (r) {
+      if (r.s < cur) return;
+      out += tokenizeHTML(text.slice(cur, r.s));
+      out += '<span class="ls-seg ls-seg-' + r.kind + '">' + tokenizeHTML(text.slice(r.s, r.e)) + "</span>";
+      cur = r.e;
+    });
+    out += tokenizeHTML(text.slice(cur));
+    return out;
+  }
+  function syntaxHintsHTML(sentEn) {
+    var s = String(sentEn || "");
+    var words = s.match(/[A-Za-z]+(?:[-'’][A-Za-z]+)*/g) || [];
+    var connRe = /\b(?:that|which|who|whom|whose|where|when|whereas|although|though|if|unless|because|while|since|until|before|after|provided that|insofar as|so that|such that)\b/gi;
+    var conns = (s.match(connRe) || []).map(function (x) { return x.toLowerCase(); }).filter(function (x, i, a) { return a.indexOf(x) === i; }).slice(0, 8);
+    var passives = s.match(/\b(?:is|are|was|were|be|been|being)\s+(?:not\s+|duly\s+|expressly\s+|hereby\s+)?[a-z]{3,}(?:ed|en)\b/gi) || [];
+    passives = passives.map(function (x) { return x.toLowerCase(); }).filter(function (x, i, a) { return a.indexOf(x) === i; }).slice(0, 4);
+    var andN = (s.match(/\band\b/gi) || []).length, orN = (s.match(/\bor\b/gi) || []).length, butN = (s.match(/\bbut\b/gi) || []).length, semiN = (s.split(";").length - 1);
+    var prepRe = /\b(?:in accordance with|pursuant to|subject to|without prejudice to|for the purposes of|in respect of|by virtue of|in relation to|with respect to|on behalf of|in the event of|under the provisions of)\b[^,.;]{0,95}/gi;
+    var preps = (s.match(prepRe) || []).map(function (x) { return x.trim(); }).slice(0, 3);
+    return '<div class="ls-auto-note"><b>自动句法线索（非人工精析）</b> · 本句未匹配到人工长难句精析条目，以下由本地规则即时提取，仅供拆解参考。</div>' +
+      '<ul class="ls-auto-list">' +
+        '<li><b>长度与标点：</b>约 ' + words.length + ' 个英文单词；分号 ' + semiN + ' 处（分号常连接并列款项或独立分句）。</li>' +
+        '<li><b>从属/关系连词：</b>' + (conns.length ? conns.map(function (c) { return "<code>" + esc(c) + "</code>"; }).join("、") + "（提示可能存在从句或关系修饰，需结合谓语动词判断边界）" : "未检出常见从属连词，可能是并列句或简单句。") + '</li>' +
+        '<li><b>被动语态线索：</b>' + (passives.length ? passives.map(function (p) { return "<code>" + esc(p) + "</code>"; }).join("、") : "未检出典型 be + 过去分词结构。") + '</li>' +
+        '<li><b>并列连词与转折：</b>and × ' + andN + '，or × ' + orN + '，but × ' + butN + '。</li>' +
+        (preps.length ? '<li><b>长介词短语（常为修饰成分）：</b>' + preps.map(function (p) { return "<code>" + esc(p) + "</code>"; }).join("<br>") + '</li>' : "") +
+      '</ul>';
+  }
+  function longSentenceBlocksHTML(ls, showHighlightSwitch, openKey) {
+    var html = '<div class="ls-detail">' + (ls.translationZh ? '<div class="ls-trans-zh" style="font-size:12px;color:var(--ink-2);margin-bottom:8px;line-height:1.7"><b>参考译文：</b>' + esc(ls.translationZh) + '</div>' : '');
+    if (showHighlightSwitch) {
+      html += '<div class="ls-hl-bar"><label class="chk-inline"><input type="checkbox" data-ls-hl-toggle="' + esc(openKey) + '"' + (reader.lsHlMap && reader.lsHlMap[openKey] ? " checked" : "") + '> 高亮原句成分</label>' +
+        '<span class="ls-lg"><i class="ls-sw-m"></i>主句</span><span class="ls-lg"><i class="ls-sw-c"></i>从句</span><span class="ls-lg"><i class="ls-sw-d"></i>修饰成分</span></div>';
+    }
+    html += '<div class="ls-parts">';
+    html += '<div class="ls-part ls-part-m"><div class="ls-part-h"><span class="ls-tag ls-tag-m">主句 Main Clause</span></div>' +
+      (ls.mainClause && ls.mainClause.text ? '<div class="ls-part-en lr-en" data-dict-scope="1">' + tokenizeHTML(ls.mainClause.text) + '</div>' + (ls.mainClause.explainZh ? '<div class="ls-part-zh">' + esc(ls.mainClause.explainZh) + '</div>' : "") : '<p class="ls-part-zh">未标注主句</p>') + '</div>';
+    var cls = arr(ls.clauses);
+    html += '<div class="ls-part ls-part-c"><div class="ls-part-h"><span class="ls-tag ls-tag-c">从句 Clauses（' + cls.length + '）</span></div>' +
+      (cls.length ? cls.map(function (c) {
+        return '<div class="ls-sub-item"><div class="ls-sub-en lr-en" data-dict-scope="1">' + tokenizeHTML(c.text || "") + '</div><div class="ls-sub-meta">' + (c.typeZh ? '<span class="ls-chip">' + esc(c.typeZh) + '</span>' : "") + (c.roleZh ? '<span>' + esc(c.roleZh) + '</span>' : "") + '</div></div>';
+      }).join("") : '<p class="ls-part-zh">未单列从句成分</p>') + '</div>';
+    var mods = arr(ls.modifiers);
+    html += '<div class="ls-part ls-part-d"><div class="ls-part-h"><span class="ls-tag ls-tag-d">修饰成分 Modifiers（' + mods.length + '）</span></div>' +
+      (mods.length ? mods.map(function (m) {
+        return '<div class="ls-sub-item"><div class="ls-sub-en lr-en" data-dict-scope="1">' + tokenizeHTML(m.text || "") + '</div><div class="ls-sub-meta">' + (m.kindZh ? '<span class="ls-chip">' + esc(m.kindZh) + '</span>' : "") + (m.modifyZh ? '<span>' + esc(m.modifyZh) + '</span>' : "") + '</div></div>';
+      }).join("") : '<p class="ls-part-zh">未单列修饰成分</p>') + '</div>';
+    html += '</div></div>';
+    return html;
+  }
+
+  function sentAsideHTML(doc) {
+    var secs = doc.sections || [];
+    if (!secs.length) return '<div class="lr-aside-pad">本篇暂无段落可供切句。</div>';
+    // 展平全部段落以支持上一段/下一段
+    var flat = [];
+    secs.forEach(function (s, si) { (s.paragraphs || []).forEach(function (p, pi) { flat.push({ si: si, pi: pi, p: p }); }); });
+    if (!flat.length) return '<div class="lr-aside-pad">本篇暂无段落可供切句。</div>';
+    if (reader.sentSecIdx == null || reader.sentParaIdx == null) {
+      reader.sentSecIdx = Math.min(reader.secCur || 0, secs.length - 1);
+      reader.sentParaIdx = 0;
+    }
+    var curFlatIdx = 0, found = false;
+    for (var f = 0; f < flat.length; f++) {
+      if (flat[f].si === Number(reader.sentSecIdx) && flat[f].pi === Number(reader.sentParaIdx)) { curFlatIdx = f; found = true; break; }
+    }
+    if (!found) { curFlatIdx = 0; reader.sentSecIdx = flat[0].si; reader.sentParaIdx = flat[0].pi; }
+    var item = flat[curFlatIdx], p = item.p, sec = secs[item.si] || {};
+    var enSents = splitSentencesPlain(p.en), zhSents = splitZhSentences(p.zh);
+    var paired = enSents.length > 0 && enSents.length === zhSents.length;
+    var pKeyBase = item.si + "_" + item.pi + "_";
+
+    var html = '<div class="sent-panel" data-sent-para="' + item.si + ':' + item.pi + '">';
+    html += '<div class="sent-cur-bar"><div class="sent-cur-txt"><b>句子精读 / 句译</b><span>Section ' + esc(sec.num || (item.si + 1)) + ' · 第 ' + (item.pi + 1) + ' 段</span></div>' +
+      '<div class="sent-nav-btns"><button type="button" class="lr-tool-btn" data-sent-nav="-1"' + (curFlatIdx <= 0 ? " disabled" : "") + '>‹ 上一段</button>' +
+      '<button type="button" class="lr-tool-btn" data-sent-nav="1"' + (curFlatIdx >= flat.length - 1 ? " disabled" : "") + '>下一段 ›</button></div></div>';
+
+    // 本篇长难句索引
+    var docLS = arr(window.V3_LONG_SENTENCES).filter(function (x) { return x && x.docId === doc.id; });
+    if (docLS.length) {
+      html += '<details class="sent-ls-idx"><summary>本篇人工长难句精析索引（' + docLS.length + ' 条）</summary><div class="sent-ls-idx-list">' +
+        docLS.map(function (ls, idx) {
+          var q = String(ls.sentenceEn || ""); if (q.length > 78) q = q.slice(0, 78) + "…";
+          return '<button type="button" class="sent-ls-idx-btn" data-ls-jump="' + idx + '" data-ls-doc="' + esc(doc.id) + '"><b>' + (idx + 1) + '.</b> ' + esc(q) + '</button>';
+        }).join("") + '</div></details>';
+    }
+
+    html += '<div class="sent-align-note">' + (paired
+      ? '本段英文 ' + enSents.length + ' 句，中文对应句数一致（' + zhSents.length + ' 句），已按 1:1 逐句对照。'
+      : '中/英文句子数不一致（英 ' + enSents.length + ' 句 / 中 ' + zhSents.length + ' 句），以下为英文逐句精练，中文采用<b>段译文对照</b>。') + '</div>';
+    if (!paired) {
+      html += '<div class="sent-zh-para"><span class="sent-tag-zh">段译文对照</span>' + esc(p.zh || "（本段暂无中文译文）") + '</div>';
+    }
+
+    reader._sentLsIndex = docLS.map(function (ls) {
+      var tSi = ls.secIndex != null ? Number(ls.secIndex) : item.si, tPi = ls.paraIndex != null ? Number(ls.paraIndex) : item.pi;
+      var tp = (secs[tSi] && (secs[tSi].paragraphs || [])[tPi]) || p;
+      var sents = splitSentencesPlain(tp.en), idxInP = 0;
+      for (var k = 0; k < sents.length; k++) { if (findLongSentenceMatch(doc.id, sents[k]) === ls || normLS(sents[k]) === normLS(ls.sentenceEn)) { idxInP = k; break; } }
+      return { ls: ls, si: tSi, pi: tPi, sentIdx: idxInP };
+    });
+
+    html += enSents.map(function (sen, i) {
+      var key = pKeyBase + i;
+      var open = !!(reader.sentOpenMap && reader.sentOpenMap[key]);
+      var ls = findLongSentenceMatch(doc.id, sen);
+      var hlOn = !!(reader.lsHlMap && reader.lsHlMap[key]);
+      var enHtml = (ls && hlOn) ? tokenizeWithLSRanges(sen, buildLSHighlightRanges(sen, ls)) : tokenizeHTML(sen);
+      return '<div class="sent-card' + (ls ? " has-ls" : "") + '" data-sent-key="' + key + '">' +
+        '<div class="sent-card-head"><span class="sent-num">句 ' + (i + 1) + '</span>' +
+          (ls ? '<span class="sent-ls-badge">人工长难句精析</span>' : "") +
+          '<button type="button" class="lr-link-btn sent-struct-btn" data-sent-struct="' + i + '" aria-expanded="' + (open ? "true" : "false") + '">' + (open ? "收起结构 ▴" : "结构分析 ▾") + '</button></div>' +
+        '<div class="sent-en lr-en" data-dict-scope="1">' + enHtml + '</div>' +
+        (paired ? '<div class="sent-zh"><span class="sent-tag-zh">译文</span>' + esc(zhSents[i]) + '</div>' : "") +
+        (open ? '<div class="ls-struct-box">' + (ls ? longSentenceBlocksHTML(ls, true, key) : syntaxHintsHTML(sen)) + '</div>' : "") +
+      '</div>';
+    }).join("");
+
+    html += '<div class="sent-foot"><button type="button" class="lr-link-btn" data-sent-jump="1" data-sec="' + item.si + '" data-para="' + item.pi + '">在正文中定位本段 →</button></div></div>';
+    return html;
+  }
+
+  // ---------- 判例 Brief / 司法表达 / Brief 填空 ----------
+  function briefAnchorBtnsHTML(anchors, key) {
+    var list = arr(anchors);
+    if (!list.length) return '<div class="brief-anchors brief-anchors-empty"><span>原文定位整理中，可结合左侧 Section 目录阅读</span></div>';
+    return '<div class="brief-anchors"><span class="ba-label">原文段落定位：</span>' + list.map(function (a, i) {
+      if (!a || a.secIndex == null) return "";
+      return '<button type="button" class="lr-tool-btn brief-anchor-btn" data-anchor-sec="' + Number(a.secIndex) + '" data-anchor-para="' + (a.paraIndex != null ? Number(a.paraIndex) : "") + '">' + (key === "reasoning" || key === "holding" ? "定位" : "原文") + ' ' + (i + 1) + '</button>';
+    }).join("") + '</div>';
+  }
+  function renderBriefV3HTML(doc) {
+    var bd = getCaseBriefData(doc);
+    var cm = (window.V3_CASE_META || {})[doc.id] || {};
+    var anchors = cm.briefAnchors || {};
+    if (!bd) {
+      return '<div class="lr-aside-pad"><p>本篇暂无结构化 Brief 摘要，可先阅读判决原文。</p></div>' + (doc.introZh ? '<div class="lr-aside-pad"><p>' + esc(doc.introZh) + '</p></div>' : "");
+    }
+    var cb = bd.raw || {};
+    var html = '<div class="lr-aside-pad brief-meta-top" style="padding-bottom:4px">' + bd.metaHtml + '</div>';
+    var cards = [
+      { key: "facts", title: "Facts 事实梳理", val: cb.factsZh || bd.steps[0] && bd.steps[0][1] },
+      { key: "issues", title: "Issues 争点提炼", val: cb.issuesZh || (bd.steps[1] && bd.steps[1][1]) },
+      { key: "holding", title: "Holding 裁判结果", val: cb.holdingZh || (bd.steps[2] && bd.steps[2][1]) },
+      { key: "reasoning", title: "Reasoning 裁判说理", val: cm.reasoningZh || cb.reasoningZh || "裁判说理中文精析整理中；请点击下方段落定位按钮对照判决书说理原文阅读。" },
+      { key: "rule", title: "Rule 法律规则（补充）", val: cb.ruleZh || (bd.steps[3] && bd.steps[3][1]), optional: true },
+      { key: "significance", title: "Significance 意义与启示（补充）", val: cb.significanceZh || (bd.steps[4] && bd.steps[4][1]), optional: true }
+    ];
+    html += '<div class="brief-v3-list">' + cards.map(function (c) {
+      var val = c.val;
+      var inner = Array.isArray(val) ? '<ul class="detail-list">' + val.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>" : "<p>" + esc(val || "暂无内容") + "</p>";
+      return '<div class="brief-card' + (c.optional ? " brief-card-supp" : "") + '" data-brief-part="' + c.key + '">' +
+        '<h4 class="brief-card-h">' + esc(c.title) + '</h4>' + inner +
+        (c.key === "reasoning" || c.key === "facts" || c.key === "issues" || c.key === "holding" || arr(anchors[c.key]).length ? briefAnchorBtnsHTML(anchors[c.key], c.key) : "") +
+      '</div>';
+    }).join("") + '</div>';
+    return html;
+  }
+  function renderJudicialHTML(doc) {
+    var cm = (window.V3_CASE_META || {})[doc.id] || {};
+    var list = arr(cm.judicialExpressions);
+    if (!list.length) return '<div class="lr-aside-pad"><p><b>司法表达</b></p><p>本篇高频司法表达正在整理发布中（依赖 V3_CASE_META.judicialExpressions 数据）。可先使用正文点词与划词翻译功能。</p></div>';
+    return '<div class="lr-aside-sec-head"><span>法院常用句式与法律表达（点击词查词，点按钮整句收藏）</span></div><div class="je-list">' + list.map(function (it, idx) {
+      var pKey = normPhrase(it.exprEn || "").replace(/^[^a-z0-9]+|[^a-z0-9]+$/gi, "");
+      var saved = !!state.wordbook[pKey];
+      return '<div class="je-card" data-je-idx="' + idx + '">' +
+        '<div class="je-en lr-en" data-dict-scope="1">' + tokenizeHTML(it.exprEn || "") + '</div>' +
+        (it.zh ? '<div class="je-zh">' + esc(it.zh) + '</div>' : "") +
+        (it.usageZh ? '<div class="je-usage"><b>用法说明：</b>' + esc(it.usageZh) + '</div>' : "") +
+        '<div class="je-ops">' +
+          '<button type="button" class="lr-link-btn" data-je-locate="' + idx + '">定位原文 →</button>' +
+          '<button type="button" class="btn-outline btn-sm' + (saved ? " is-saved" : "") + '" data-je-save="' + idx + '">' + (saved ? "★ 移出生词本" : "☆ 收藏表达") + '</button>' +
+        '</div></div>';
+    }).join("") + '</div>';
+  }
+  function bcHintText(item) {
+    var ans = String(item.answer || "").trim();
+    var words = ans ? ans.split(/\s+/) : [];
+    var initials = words.map(function (w) { return w.charAt(0).toUpperCase(); }).join(" · ");
+    return "共 " + words.length + " 个词；首字母提示：" + (initials || "—");
+  }
+  function briefClozeHTML(doc) {
+    var cm = (window.V3_CASE_META || {})[doc.id] || {};
+    var list = arr(cm.briefCloze);
+    if (!list.length) return '<div class="lr-aside-pad"><p><b>Brief 练习</b></p><p>本篇 Brief 挖空自测题正在整理发布中（依赖 V3_CASE_META.briefCloze 数据）。</p></div>';
+    if (!reader.bqState) reader.bqState = { draft: {}, per: {}, graded: false, score: null };
+    var st = reader.bqState;
+    var best = (state.practiceLog.briefClozeBest || {})[doc.id];
+    var html = '<div class="bc-top-bar"><div><b>Brief 要点回填自测（共 ' + list.length + ' 题）</b><div class="bc-best">历史最佳：' + (best != null ? best + " / " + list.length : "尚未完成") + '</div></div>' +
+      '<div class="bc-top-btns"><button type="button" class="btn-solid btn-sm" data-bc-submit="1">提交核对</button>' +
+      '<button type="button" class="btn-outline btn-sm" data-bc-reset="1">重置重做</button></div></div>';
+    if (st.graded) html += '<div class="bc-score-banner" data-bc-scoreline>本轮得分：<b>' + st.score + ' / ' + list.length + '</b>' + (st.score === list.length ? ' · 全部正确！' : ' · 错题下方已附正确答案与解析') + '</div>';
+    html += '<div class="bc-list">' + list.map(function (item, i) {
+      var qid = String(item.id != null ? item.id : i);
+      var parts = String(item.sentenceTemplate || "").split(/_{2,}/);
+      var res = st.per[qid];
+      var inpCls = "cb-blank-input" + (res ? (res.ok ? " is-ok" : " is-bad") : "");
+      var sentHtml = esc(parts[0]) + '<input type="text" class="' + inpCls + '" data-bc-input="' + esc(qid) + '" value="' + esc(st.draft[qid] || "") + '" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="第' + (i + 1) + '题填空">' + esc(parts.slice(1).join(" "));
+      return '<div class="bc-card" data-bc-qid="' + esc(qid) + '">' +
+        '<div class="bc-meta"><span class="bc-part">' + esc(item.part || "Brief") + '</span><span class="bc-idx">第 ' + (i + 1) + ' 题</span></div>' +
+        '<div class="bc-sentence lr-en">' + sentHtml + '</div>' +
+        '<div class="bc-hint-line">' + (item.optionsHint ? '<span class="bc-opt-hint">选项/范围提示：' + esc(item.optionsHint) + '</span>' : "") +
+          '<button type="button" class="lr-link-btn" data-bc-hint="' + esc(qid) + '">提示（词数+首字母）</button>' +
+          '<span class="bc-hint-pop" data-bc-hintbox="' + esc(qid) + '" hidden>' + esc(bcHintText(item)) + '</span></div>' +
+        (res ? '<div class="bc-fb ' + (res.ok ? "bc-fb-ok" : "bc-fb-bad") + '" data-bc-fb="' + esc(qid) + '">' +
+          (res.ok ? '<b>✓ 回答正确</b>' : '<b>✗ 未答对</b> · 正确答案：<b class="bc-ans">' + esc(item.answer) + '</b>' +
+            (item.explanationZh ? '<div class="bc-exp">' + esc(item.explanationZh) + '</div>' : "")) +
+          (item.secIndex != null ? '<div><button type="button" class="lr-link-btn" data-bc-locate="1" data-sec="' + Number(item.secIndex) + '" data-para="' + (item.paraIndex != null ? Number(item.paraIndex) : 0) + '">查看原文出处 →</button></div>' : "") +
+        '</div>' : "") +
+      '</div>';
+    }).join("") + '</div>';
+    return html;
+  }
+  function submitBriefCloze() {
+    if (!reader || !reader.doc) return;
+    var doc = reader.doc, cm = (window.V3_CASE_META || {})[doc.id] || {};
+    var list = arr(cm.briefCloze);
+    if (!list.length || !reader.bqState) return;
+    var st = reader.bqState, per = {}, score = 0;
+    function nrm(v) { return String(v || "").trim().replace(/\s+/g, " ").toLowerCase(); }
+    list.forEach(function (item, i) {
+      var qid = String(item.id != null ? item.id : i);
+      var inp = reader.rootEl.querySelector('[data-bc-input="' + cssSelEsc(qid) + '"]');
+      var val = inp ? inp.value : (st.draft[qid] || "");
+      st.draft[qid] = val;
+      var accept = [item.answer].concat(arr(item.accept)).map(nrm).filter(Boolean);
+      var ok = !!String(val || "").trim() && accept.indexOf(nrm(val)) >= 0;
+      if (ok) score++;
+      per[qid] = { ok: ok, val: val };
+    });
+    st.per = per; st.graded = true; st.score = score;
+    var bestObj = state.practiceLog.briefClozeBest || (state.practiceLog.briefClozeBest = {});
+    if (bestObj[doc.id] == null || score > bestObj[doc.id]) bestObj[doc.id] = score;
+    saveState();
+    recordActivity("practiceDone", 1);
+    renderReaderAside(true);
+    toast("Brief 练习已核对：" + score + " / " + list.length);
+  }
+
+  function saveJudicialExpr(idx) {
+    if (!reader || !reader.doc) return;
+    var cm = (window.V3_CASE_META || {})[reader.doc.id] || {};
+    var it = arr(cm.judicialExpressions)[Number(idx)];
+    if (!it || !it.exprEn) return;
+    var key = normPhrase(it.exprEn).replace(/^[^a-z0-9]+|[^a-z0-9]+$/gi, "");
+    if (!key) { toast("表达文本为空，无法收藏"); return; }
+    if (state.wordbook[key]) {
+      delete state.wordbook[key]; saveState(); afterWordbookChange(); toast("已移出生词本：" + key);
+    } else {
+      state.wordbook[key] = {
+        key: key, type: "phrase", surface: it.exprEn, lemma: key,
+        phonetic: "", pos: "司法表达", zhLegal: it.zh || "", zh: it.zh || "",
+        en: "", isLegal: true, category: "司法表达",
+        contextEn: it.exprEn, contextZh: it.zh || "",
+        docId: reader.doc.id, secIndex: it.secIndex != null ? it.secIndex : null,
+        paraIndex: it.paraIndex != null ? it.paraIndex : null,
+        docTitle: reader.doc.titleZh || reader.doc.title || reader.doc.id,
+        usageZh: it.usageZh || "",
+        addedAt: Date.now(), mastered: false, reviewCount: 0
+      };
+      recordActivity("wordsAdded", 1);
+      saveState(); afterWordbookChange();
+      toast("已收藏司法表达（可在生词本查看）");
+    }
+    renderReaderAside(true);
+  }
+
+  function locateInCurrentReader(si, pi) {
+    if (!reader || !reader.doc) return;
+    if (readerPrefsMode() === "zh") applyReaderMode("bi", true);
+    closeMobileReaderDrawers();
+    scrollReaderToPara(si, pi, true);
+  }
+
+
+  // ---------- v3.0 比较台：默认 C 合同 / 词级 LCS 措辞差异 / 深度解析 / 修改练习 ----------
+  var cmpDiffCache = {}, cmpDiffCacheOrder = [];
+  function cmpWordsOf(text) {
+    var m = String(text || "").match(/[A-Za-z]+(?:[-'’][A-Za-z]+)*/g) || [];
+    return m.map(function (w) { return cleanWord(w); });
+  }
+  function getCmpDispIdxs(it, sec) {
+    var rawParas = (sec && sec.paragraphs) || [];
+    var dispIdxs = [];
+    for (var xi = 0; xi < rawParas.length; xi++) {
+      var xEn = (rawParas[xi].en || "").trim();
+      if (/^(?:\[?\s*SIGNATURE PAGE FOLLOWS\s*\]?|IN WITNESS WHEREOF\b)/i.test(xEn)) {
+        if (xi > 0) break;
+      }
+      dispIdxs.push(xi);
+    }
+    function cmpLetter(txt) {
+      var mm = String(txt || "").match(/^\s*(?:\(([a-z])\)|([a-z])\s*\.)\s*/i);
+      return mm ? (mm[1] || mm[2]).toLowerCase() : "";
+    }
+    var cmMatch = String(it.clauseRef || "").match(/\(([a-z])\)(?:\s*[-–—]\s*\(?([a-z])\)?)?/i);
+    var rangeLabel = "";
+    if (cmMatch) {
+      var L1 = cmMatch[1].toLowerCase(), L2 = (cmMatch[2] || cmMatch[1]).toLowerCase();
+      var sPos = -1;
+      for (var di0 = 0; di0 < dispIdxs.length; di0++) {
+        if (cmpLetter(rawParas[dispIdxs[di0]].en) === L1) { sPos = di0; break; }
+      }
+      if (sPos >= 0) {
+        var ePos = dispIdxs.length;
+        for (var di1 = sPos + 1; di1 < dispIdxs.length; di1++) {
+          var ml = cmpLetter(rawParas[dispIdxs[di1]].en);
+          if (ml && ml !== "i" && ml !== "v" && ml.charCodeAt(0) > L2.charCodeAt(0)) { ePos = di1; break; }
+        }
+        dispIdxs = dispIdxs.slice(sPos, ePos);
+        rangeLabel = "（已定位至子款 " + cmMatch[0] + "，点击底部按钮查看完整本节）";
+      }
+    }
+    return { dispIdxs: dispIdxs, rangeLabel: rangeLabel, rawParas: rawParas };
+  }
+  function lcsDiffGlobal(aW, bW) {
+    var n = aW.length, m = bW.length, W = m + 1;
+    var dp = new Uint16Array((n + 1) * (m + 1));
+    for (var i = n - 1; i >= 0; i--) {
+      var base = i * W, nextBase = (i + 1) * W;
+      for (var j = m - 1; j >= 0; j--) {
+        dp[base + j] = aW[i] === bW[j] ? (dp[nextBase + j + 1] + 1) : (dp[nextBase + j] >= dp[base + j + 1] ? dp[nextBase + j] : dp[base + j + 1]);
+      }
+    }
+    var aSet = {}, bSet = {}, i0 = 0, j0 = 0;
+    while (i0 < n && j0 < m) {
+      if (aW[i0] === bW[j0]) { i0++; j0++; }
+      else if (dp[(i0 + 1) * W + j0] >= dp[i0 * W + j0 + 1]) { aSet[i0] = true; i0++; }
+      else { bSet[j0] = true; j0++; }
+    }
+    while (i0 < n) { aSet[i0] = true; i0++; }
+    while (j0 < m) { bSet[j0] = true; j0++; }
+    return { aSet: aSet, bSet: bSet };
+  }
+  function globalToLocalSets(globalSet, paraCounts) {
+    var local = [], off = 0;
+    paraCounts.forEach(function (cnt) {
+      var s = {};
+      for (var l = 0; l < cnt; l++) { if (globalSet[off + l]) s[l] = true; }
+      local.push(s); off += cnt;
+    });
+    return local;
+  }
+  function computeCmpDiffForSelection(topic, selIdxs) {
+    if (selIdxs.length < 2) return null;
+    var cards = selIdxs.map(function (ii) {
+      var it = (topic.items || [])[ii]; if (!it) return null;
+      var doc = docCache[it.docId] || cmpLoadedDocs[it.docId]; if (!doc) return null;
+      var sec = (doc.sections || [])[it.secIndex]; if (!sec) return null;
+      var d = getCmpDispIdxs(it, sec);
+      var paras = d.dispIdxs.map(function (pi) { return d.rawParas[pi]; });
+      var counts = paras.map(function (p) { return cmpWordsOf(p.en).length; });
+      return { it: it, secIndex: it.secIndex, dispIdxs: d.dispIdxs, counts: counts, total: counts.reduce(function (a, b) { return a + b; }, 0), fullEn: paras.map(function (p) { return p.en || ""; }).join(" ") };
+    });
+    if (!cards[0] || cards.slice(1).every(function (c) { return !c; })) return null;
+    var base = cards[0];
+    var baseWordsAll = cmpWordsOf(base.fullEn);
+    var truncated = base.total > 1500;
+    var limit = truncated ? 600 : base.total;
+    var aWords = baseWordsAll.slice(0, limit);
+    var baseOrdMap = base.counts.map(function (c) { return c; }); // paragraph offsets computed in globalToLocalSets
+    var mergedA = {}, localB = new Array(cards.length).fill(null), anyTrunc = truncated;
+
+    cards.forEach(function (c, k) {
+      if (k === 0 || !c) return;
+      var sigB = c.it.docId + ":" + c.secIndex + ":" + c.dispIdxs.join(",");
+      var sigA = base.it.docId + ":" + base.secIndex + ":" + base.dispIdxs.join(",");
+      var tB = c.total > 1500; if (tB) anyTrunc = true;
+      var bWords = cmpWordsOf(c.fullEn).slice(0, tB ? 600 : c.total);
+      var key = sigA + "||" + sigB + (anyTrunc ? ":t" : ":f");
+      var res = cmpDiffCache[key];
+      if (!res) {
+        res = lcsDiffGlobal(aWords, bWords);
+        cmpDiffCache[key] = res; cmpDiffCacheOrder.push(key);
+        if (cmpDiffCacheOrder.length > 50) { delete cmpDiffCache[cmpDiffCacheOrder.shift()]; }
+      }
+      Object.keys(res.aSet).forEach(function (g) { mergedA[g] = true; });
+      localB[k] = globalToLocalSets(res.bSet, c.counts);
+    });
+    var localA = globalToLocalSets(mergedA, baseOrdMap);
+    var localSets = [localA].concat(localB.slice(1));
+    return { localSets: localSets, truncated: anyTrunc };
+  }
+
+  function draftRubricMap(tid) {
+    var c = (state.practiceLog.clauseCompleted || {})[tid];
+    if (!c || typeof c !== "object") return {};
+    return c.items && typeof c.items === "object" ? c.items : c;
+  }
+  function renderClauseExtraHTML(t) {
+    var cm = (window.V3_CLAUSE_META || {})[t.id];
+    if (!cm || typeof cm !== "object") return "";
+    var html = "";
+    var hasDeep = cm.legalEffectZh || cm.partyInterestZh || arr(cm.sentenceNotes).length;
+    if (hasDeep) {
+      html += '<details class="cmp-deep"><summary><span>横向对比深度解析</span><em>法律效果 · 双方利益 · 关键句式精讲</em></summary><div class="cmp-deep-body">';
+      if (cm.legalEffectZh) html += '<div class="cmp-deep-sec"><h4>法律效果比较</h4><p>' + esc(cm.legalEffectZh) + '</p></div>';
+      if (cm.partyInterestZh) html += '<div class="cmp-deep-sec"><h4>双方利益分析</h4><p>' + esc(cm.partyInterestZh) + '</p></div>';
+      if (arr(cm.sentenceNotes).length) {
+        html += '<div class="cmp-deep-sec"><h4>关键句式逐句解释</h4><div class="cmp-snote-list">' + arr(cm.sentenceNotes).map(function (sn) {
+          return '<div class="cmp-snote"><div class="cmp-snote-en lr-en" data-dict-scope="1">' + tokenizeHTML(sn.quoteEn || "") + '</div>' + (sn.noteZh ? '<div class="cmp-snote-zh">' + esc(sn.noteZh) + '</div>' : "") + '</div>';
+        }).join("") + '</div></div>';
+      }
+      html += '</div></details>';
+    }
+
+    var de = cm.draftExercise;
+    if (de) {
+      var tid = t.id;
+      var draftVal = (state.practiceLog.clauseDrafts || {})[tid] || "";
+      var rubMap = draftRubricMap(tid), cMeta = (state.practiceLog.clauseCompleted || {})[tid] || {};
+      var doneCount = arr(de.rubric).filter(function (_, ri) { return !!rubMap[ri]; }).length;
+      var wc = draftVal.trim() ? draftVal.trim().split(/\s+/).length : 0;
+      html += '<div class="draft-box" data-draft-box="' + esc(tid) + '">' +
+        '<div class="draft-head"><h4>条款修改练习</h4><span class="draft-saved-tag">草稿自动保存在本机</span></div>' +
+        (de.baseQuoteEn ? '<div class="draft-base"><div class="draft-base-top"><span class="draft-base-tag">参考底稿 · ' + esc(de.baseDocId || "") + (de.baseSecIndex != null ? ' · Section ' + esc(((docCache[de.baseDocId] || {}).sections || [])[de.baseSecIndex] ? ((docCache[de.baseDocId].sections[de.baseSecIndex].num || de.baseSecIndex)) : (de.baseSecIndex + 1)) : "") + '</span>' +
+          (de.baseDocId ? '<button type="button" class="lr-link-btn" data-draft-locate="' + esc(de.baseDocId) + '" data-sec="' + (de.baseSecIndex != null ? de.baseSecIndex : 0) + '" data-para="' + (de.baseParaIndex != null ? de.baseParaIndex : 0) + '">查看原合同出处 →</button>' : "") +
+        '</div><div class="draft-base-en lr-en" data-dict-scope="1">' + tokenizeHTML(de.baseQuoteEn) + '</div></div>' : "") +
+        (de.taskZh ? '<p class="draft-task"><b>修改任务：</b>' + esc(de.taskZh) + '</p>' : "") +
+        (arr(de.hints).length ? '<div class="draft-hints"><span class="draft-hints-label">可用表达（点击插入光标处）：</span><div class="draft-hints-chips">' + arr(de.hints).map(function (h) {
+          return '<button type="button" class="kt-chip draft-hint-chip" data-draft-hint="' + esc(h) + '">+ ' + esc(h) + '</button>';
+        }).join("") + '</div></div>' : "") +
+        '<label class="draft-ta-label" for="draft-ta-' + esc(tid) + '">我的条款修改稿（英文）</label>' +
+        '<textarea class="draft-textarea" id="draft-ta-' + esc(tid) + '" rows="7" data-draft-input="' + esc(tid) + '" placeholder="在此输入或修改英文条款草稿…">' + esc(draftVal) + '</textarea>' +
+        '<div class="draft-ops"><span class="draft-wc" data-draft-wc>词数：' + wc + '</span><div class="draft-op-btns">' +
+          (de.baseQuoteEn ? '<button type="button" class="btn-outline btn-sm" data-draft-fillbase="1">以参考底稿起稿</button>' : "") +
+          '<button type="button" class="btn-outline btn-sm" data-draft-clear="1">清空草稿</button>' +
+          '<button type="button" class="btn-solid btn-sm" data-draft-check="' + esc(tid) + '">检查我的修改并看参考稿</button>' +
+        '</div></div>' +
+        '<div class="draft-result" data-draft-result="' + esc(tid) + '" hidden></div>' +
+        (arr(de.rubric).length ? '<div class="draft-rubric-permanent"><div class="draft-rubric-h">Rubric 自评清单（可边写边勾选，自动保存）</div><div class="draft-rubric-list">' +
+          arr(de.rubric).map(function (r, ri) { return '<label class="draft-rubric-item"><input type="checkbox" data-draft-rubric="' + ri + '" data-draft-rubric-topic="' + esc(tid) + '"' + (rubMap[ri] ? ' checked' : '') + '> <span>' + esc(r) + '</span></label>'; }).join("") +
+          '</div><div class="draft-rubric-status" data-draft-rubric-status="' + esc(tid) + '">已勾选 ' + doneCount + ' / ' + arr(de.rubric).length + ' 项' + (arr(de.rubric).length && doneCount === arr(de.rubric).length ? '（全部要素自评完成）' : '') + '</div></div>' : "") +
+      '</div>';
+    }
+    return html;
+  }
+
+  function runDraftCheck(tid) {
+    var cm = (window.V3_CLAUSE_META || {})[tid];
+    var de = cm && cm.draftExercise; if (!de) return;
+    var box = $('[data-draft-box="' + cssSelEsc(tid) + '"]'); if (!box) return;
+    var ta = box.querySelector('[data-draft-input="' + cssSelEsc(tid) + '"]');
+    var text = ta ? ta.value : "";
+    state.practiceLog.clauseDrafts[tid] = text;
+    var prevC = state.practiceLog.clauseCompleted[tid] || {};
+    var itemsMap = prevC.items && typeof prevC.items === "object" ? prevC.items : {};
+    state.practiceLog.clauseCompleted[tid] = { items: itemsMap, doneAt: Date.now() };
+    saveState();
+    recordActivity("practiceDone", 1);
+
+    var res = box.querySelector('[data-draft-result="' + cssSelEsc(tid) + '"]');
+    var rubMap = itemsMap;
+    var checksHtml = arr(de.keyChecks).map(function (c) {
+      var ok = false;
+      try { ok = new RegExp(c.pattern, "i").test(text); }
+      catch (e) { ok = text.toLowerCase().indexOf(String(c.pattern || "").toLowerCase()) >= 0; }
+      return '<li class="draft-chk-item ' + (ok ? "is-hit" : "is-miss") + '"><b>' + (ok ? "✓ 已覆盖" : "△ 未检出") + '</b> · ' + esc(c.label || c.pattern) + (ok ? "" : '<span class="draft-chk-sub">（请自查条款中是否明确写入了该要素；若用了同义表述可人工确认）</span>') + '</li>';
+    }).join("");
+    var mWords = String(de.modelEn || "").trim() ? String(de.modelEn || "").trim().split(/\s+/).length : 0;
+    res.innerHTML = '<div class="draft-res-sec"><h5>一、本地要素自检（自动正则匹配）</h5>' +
+        (checksHtml ? '<ul class="draft-chk-list">' + checksHtml + '</ul>' : '<p class="draft-muted">本题未配置自动关键词要素，请直接对照下方自评清单与参考修改稿。</p>') +
+        '<p class="draft-disclaimer">说明：本地关键词要素检查（不区分大小写），仅供核对参考，不构成完整法律审查或唯一标准答案。</p></div>' +
+
+      '<div class="draft-res-sec draft-model-box" style="margin-bottom:0"><div class="draft-model-head"><span class="draft-model-badge">教学参考修改稿（非合同原文）</span><span class="draft-model-wc">词数：' + mWords + '</span></div>' +
+        '<div class="draft-model-en lr-en" data-dict-scope="1">' + tokenizeHTML(de.modelEn || "") + '</div>' +
+        (de.modelZh ? '<div class="draft-model-zh"><b>中文参考意思：</b>' + esc(de.modelZh) + '</div>' : "") + '</div>';
+    res.hidden = false;
+    res.scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth", block: "nearest" });
+    toast("已完成本地要素自检并展开参考修改稿");
+  }
+
+  function insertAtCursor(ta, text) {
+    if (!ta) return;
+    var s = ta.selectionStart != null ? ta.selectionStart : ta.value.length;
+    var e = ta.selectionEnd != null ? ta.selectionEnd : ta.value.length;
+    var before = ta.value.slice(0, s), after = ta.value.slice(e);
+    var padB = before && !/\s$/.test(before) ? " " : "";
+    var padA = after && !/^\s/.test(after) && !/^[,.;:]/.test(after) ? " " : "";
+    var ins = padB + text + padA;
+    ta.value = before + ins + after;
+    var pos = before.length + ins.length;
+    try { ta.focus(); ta.setSelectionRange(pos, pos); } catch (err) {}
+  }
+  function draftWordCount(v) { var t = String(v || "").trim(); return t ? t.split(/\s+/).length : 0; }
+
   function setupEvents() {
     // 导航
     $$(".nav-item").forEach(function (a) {
@@ -3145,6 +4269,7 @@
       if (e.key === "Escape") {
         if (popOpen) { closeDictPop(); e.preventDefault(); return; }
         var gm = $("#gsModal"); if (gm && !gm.hidden) { closeGlobalSearch(); return; }
+        var pm = $("#pdfModal"); if (pm && !pm.hidden) { closePdfModal(); return; }
         closeContentDrawer(); closeMobileReaderDrawers();
         var sb = $("#sidebar"); if (sb) sb.classList.remove("open");
         return;
@@ -3176,11 +4301,145 @@
       var saveTermBtn = e.target.closest("[data-save-term]");
       if (saveTermBtn) {
         var st = saveTermBtn.getAttribute("data-save-term");
-        var wr = lookupWord(st);
-        if (state.wordbook[wr.lemma] || state.wordbook[wr.word]) { delete state.wordbook[wr.lemma]; delete state.wordbook[wr.word]; saveState(); afterWordbookChange(); toast("已移出生词本"); }
-        else toggleWordSaved(st, { contextEn: wr.enDef ? "" : "", docTitle: "法律词库" });
-        var nowS = !!(state.wordbook[wr.lemma] || state.wordbook[wr.word]);
-        saveTermBtn.textContent = nowS ? "★ 已在生词本（点击移除）" : "☆ 加入生词本";
+        toggleWordSaved(st, { contextEn: "", docTitle: "法律词库" });
+        syncTermActionButtons(st);
+        if (currentView === "terms" && termsTab === "list" && selectedId) showDetail(selectedId);
+        return;
+      }
+
+      var masterTermBtn = e.target.closest("[data-master-term]");
+      if (masterTermBtn) {
+        var mtLow = masterTermBtn.getAttribute("data-master-term").toLowerCase();
+        setTermMastered(mtLow, !isTermMastered(mtLow));
+        return;
+      }
+      var locateRealBtn = e.target.closest("[data-locate-real]");
+      if (locateRealBtn) {
+        openDocAt(locateRealBtn.getAttribute("data-doc"), Number(locateRealBtn.getAttribute("data-sec") || 0), Number(locateRealBtn.getAttribute("data-para") || 0), null);
+        return;
+      }
+      var bmDocBtn = e.target.closest("[data-bm-doc]");
+      if (bmDocBtn) { e.stopPropagation(); toggleBookmarkDoc(bmDocBtn.getAttribute("data-bm-doc")); return; }
+      var contDocBtn = e.target.closest("[data-cont-doc]");
+      if (contDocBtn) { e.stopPropagation(); openDocAt(contDocBtn.getAttribute("data-cont-doc"), Number(contDocBtn.getAttribute("data-sec") || 0), null, null, "reading"); return; }
+
+      // PDF 弹窗
+      if (e.target.closest("[data-pdf-close]")) { closePdfModal(); return; }
+      var pdfTabBtn = e.target.closest("[data-pdftab]");
+      if (pdfTabBtn) { switchPdfTab(pdfTabBtn.getAttribute("data-pdftab")); return; }
+      if (e.target.closest("#pdfPrintGoBtn")) { doPdfPrint(); return; }
+
+      // 题类赛道与错题归类
+      var qtrackBtn = e.target.closest("[data-qtrack]");
+      if (qtrackBtn) {
+        trainFilter.track = qtrackBtn.getAttribute("data-qtrack") || "all";
+        trainFilter.docKind = ""; var dks = $("#trainDocKind"); if (dks) dks.value = "";
+        renderTrainSetup(); return;
+      }
+      var wbCatBtn = e.target.closest("[data-wberrcat]");
+      if (wbCatBtn) { wrongErrCat = wbCatBtn.getAttribute("data-wberrcat") || "all"; renderWrongbook(); return; }
+      if (e.target.closest("#wbkRetrainCatBtn")) { startWrongRetrain(null, wrongErrCat); return; }
+
+      // 句译与长难句面板交互
+      var sentNavBtn = e.target.closest("[data-sent-nav]");
+      if (sentNavBtn && reader && reader.doc) {
+        var flatAll = [];
+        (reader.doc.sections || []).forEach(function (s2, si2) { (s2.paragraphs || []).forEach(function (p2, pi2) { flatAll.push({ si: si2, pi: pi2 }); }); });
+        var curF = 0;
+        for (var fi = 0; fi < flatAll.length; fi++) { if (flatAll[fi].si === Number(reader.sentSecIdx) && flatAll[fi].pi === Number(reader.sentParaIdx)) { curF = fi; break; } }
+        var nextF = Math.max(0, Math.min(flatAll.length - 1, curF + Number(sentNavBtn.getAttribute("data-sent-nav"))));
+        reader.sentSecIdx = flatAll[nextF].si; reader.sentParaIdx = flatAll[nextF].pi;
+        renderReaderAside(); scheduleDocProgress();
+        return;
+      }
+      var sentStructBtn = e.target.closest("[data-sent-struct]");
+      if (sentStructBtn && reader) {
+        var siIdx = reader.sentSecIdx, piIdx = reader.sentParaIdx;
+        var sKey = siIdx + "_" + piIdx + "_" + sentStructBtn.getAttribute("data-sent-struct");
+        reader.sentOpenMap = reader.sentOpenMap || {};
+        if (reader.sentOpenMap[sKey]) delete reader.sentOpenMap[sKey]; else reader.sentOpenMap[sKey] = true;
+        renderReaderAside(true); return;
+      }
+      var lsJumpBtn = e.target.closest("[data-ls-jump]");
+      if (lsJumpBtn && reader && reader._sentLsIndex) {
+        var lsi = reader._sentLsIndex[Number(lsJumpBtn.getAttribute("data-ls-jump"))];
+        if (lsi) {
+          reader.sentSecIdx = lsi.si; reader.sentParaIdx = lsi.pi;
+          var lkey = lsi.si + "_" + lsi.pi + "_" + lsi.sentIdx;
+          reader.sentOpenMap = reader.sentOpenMap || {}; reader.sentOpenMap[lkey] = true;
+          reader.lsHlMap = reader.lsHlMap || {}; reader.lsHlMap[lkey] = true;
+          renderReaderAside();
+          setTimeout(function () {
+            if (!reader || !reader.rootEl) return;
+            var card = reader.rootEl.querySelector('[data-sent-key="' + lkey + '"]');
+            var ab = reader.rootEl.querySelector("[data-r='aside-body']");
+            if (card && ab) ab.scrollTop = Math.max(0, card.getBoundingClientRect().top - ab.getBoundingClientRect().top + ab.scrollTop - 30);
+          }, 30);
+        }
+        return;
+      }
+      var lsHlChk = e.target.closest("[data-ls-hl-toggle]");
+      if (lsHlChk && reader) return; // change 事件处理
+
+      var sentJumpBtn = e.target.closest("[data-sent-jump]");
+      if (sentJumpBtn) { locateInCurrentReader(Number(sentJumpBtn.getAttribute("data-sec") || 0), Number(sentJumpBtn.getAttribute("data-para") || 0)); return; }
+
+      // Brief 定位 / 司法表达 / Brief 填空
+      var anchorBtn = e.target.closest("[data-anchor-sec]");
+      if (anchorBtn) {
+        var aSec = Number(anchorBtn.getAttribute("data-anchor-sec")), aParaAttr = anchorBtn.getAttribute("data-anchor-para");
+        locateInCurrentReader(aSec, aParaAttr !== "" && aParaAttr != null ? Number(aParaAttr) : null);
+        return;
+      }
+      var jeSaveBtn = e.target.closest("[data-je-save]");
+      if (jeSaveBtn) { saveJudicialExpr(jeSaveBtn.getAttribute("data-je-save")); return; }
+      var jeLocBtn = e.target.closest("[data-je-locate]");
+      if (jeLocBtn && reader && reader.doc) {
+        var cmJ = (window.V3_CASE_META || {})[reader.doc.id] || {};
+        var jeIt = arr(cmJ.judicialExpressions)[Number(jeLocBtn.getAttribute("data-je-locate"))];
+        if (jeIt) locateInCurrentReader(jeIt.secIndex != null ? jeIt.secIndex : 0, jeIt.paraIndex != null ? jeIt.paraIndex : null);
+        return;
+      }
+      var bcSubmitBtn = e.target.closest("[data-bc-submit]");
+      if (bcSubmitBtn) { submitBriefCloze(); return; }
+      var bcResetBtn = e.target.closest("[data-bc-reset]");
+      if (bcResetBtn) { if (reader) reader.bqState = null; renderReaderAside(true); toast("已重置，可重新作答（历史最佳成绩保留）"); return; }
+      var bcHintBtn = e.target.closest("[data-bc-hint]");
+      if (bcHintBtn) {
+        var hb = $('[data-bc-hintbox="' + cssSelEsc(bcHintBtn.getAttribute("data-bc-hint")) + '"]');
+        if (hb) hb.hidden = !hb.hidden;
+        return;
+      }
+      var bcLocBtn = e.target.closest("[data-bc-locate]");
+      if (bcLocBtn) { locateInCurrentReader(Number(bcLocBtn.getAttribute("data-sec") || 0), bcLocBtn.getAttribute("data-para") !== "" ? Number(bcLocBtn.getAttribute("data-para")) : null); return; }
+
+      // 条款修改练习
+      var draftHintBtn = e.target.closest("[data-draft-hint]");
+      if (draftHintBtn) {
+        var dBox = draftHintBtn.closest(".draft-box"), taH = dBox && dBox.querySelector(".draft-textarea");
+        if (taH) {
+          insertAtCursor(taH, draftHintBtn.getAttribute("data-draft-hint") || "");
+          state.practiceLog.clauseDrafts[dBox.getAttribute("data-draft-box")] = taH.value;
+          var wcH = dBox.querySelector("[data-draft-wc]"); if (wcH) wcH.textContent = "词数：" + draftWordCount(taH.value);
+          saveState();
+        }
+        return;
+      }
+      if (e.target.closest("[data-draft-fillbase]")) {
+        var dBox2 = e.target.closest(".draft-box"), taB = dBox2 && dBox2.querySelector(".draft-textarea"), cmB = (window.V3_CLAUSE_META || {})[dBox2.getAttribute("data-draft-box")];
+        if (taB && cmB && cmB.draftExercise) { taB.value = cmB.draftExercise.baseQuoteEn || ""; state.practiceLog.clauseDrafts[dBox2.getAttribute("data-draft-box")] = taB.value; saveState(); var wcB = dBox2.querySelector("[data-draft-wc]"); if (wcB) wcB.textContent = "词数：" + draftWordCount(taB.value); }
+        return;
+      }
+      if (e.target.closest("[data-draft-clear]")) {
+        var dBox3 = e.target.closest(".draft-box"), taC = dBox3 && dBox3.querySelector(".draft-textarea"), dResC = dBox3 && dBox3.querySelector(".draft-result");
+        if (taC) { taC.value = ""; state.practiceLog.clauseDrafts[dBox3.getAttribute("data-draft-box")] = ""; saveState(); var wcC = dBox3.querySelector("[data-draft-wc]"); if (wcC) wcC.textContent = "词数：0"; if (dResC) { dResC.hidden = true; dResC.innerHTML = ""; } }
+        return;
+      }
+      var draftCheckBtn = e.target.closest("[data-draft-check]");
+      if (draftCheckBtn) { runDraftCheck(draftCheckBtn.getAttribute("data-draft-check")); return; }
+      var draftLocateBtn = e.target.closest("[data-draft-locate]");
+      if (draftLocateBtn) {
+        openDocAt(draftLocateBtn.getAttribute("data-draft-locate"), Number(draftLocateBtn.getAttribute("data-sec") || 0), Number(draftLocateBtn.getAttribute("data-para") || 0), { view: "clauses", topicId: cmpFilter.topicId, label: "← 返回合同条款比较" });
         return;
       }
 
@@ -3429,6 +4688,45 @@
         var k = t.getAttribute("data-wb-chk");
         if (t.checked) wbChecked[k] = true; else delete wbChecked[k];
         renderWordbook();
+      } else if (t.hasAttribute("data-ls-hl-toggle")) {
+        if (reader) { reader.lsHlMap = reader.lsHlMap || {}; reader.lsHlMap[t.getAttribute("data-ls-hl-toggle")] = !!t.checked; renderReaderAside(true); }
+      } else if (t.hasAttribute("data-draft-rubric")) {
+        var tidR = t.getAttribute("data-draft-rubric-topic"), riR = Number(t.getAttribute("data-draft-rubric"));
+        var stR = state.practiceLog.clauseCompleted[tidR] || {};
+        var imR = (stR.items && typeof stR.items === "object") ? stR.items : {};
+        if (t.checked) imR[riR] = true; else delete imR[riR];
+        state.practiceLog.clauseCompleted[tidR] = { items: imR, doneAt: Date.now() };
+        saveState();
+        var cmR = (window.V3_CLAUSE_META || {})[tidR], totR = cmR && cmR.draftExercise ? arr(cmR.draftExercise.rubric).length : 0;
+        var cntR = Object.keys(imR).filter(function (k2) { return imR[k2]; }).length;
+        var stTxt = boxStatusText(tidR, cntR, totR);
+        var elS = $('[data-draft-rubric-status="' + cssSelEsc(tidR) + '"]'); if (elS) elS.textContent = stTxt;
+      } else if (t.id === "shelfOnlyBookmarked") {
+        shelf.onlyBm = !!t.checked; renderShelf();
+      } else if (t.id === "clauseDiffToggle") {
+        cmpFilter.diff = !!t.checked;
+        state.readerPrefs.cmpDiff = !!t.checked; saveState();
+        var lg2 = $("#cmpDiffLegend"); if (lg2) { lg2.hidden = !cmpFilter.diff; var tn2 = $("#cmpDiffTruncNote"); if (tn2) tn2.remove(); }
+        $$("[data-cmp-items-for]").forEach(function (h) {
+          var tidC = h.getAttribute("data-cmp-items-for");
+          var tpC = (window.CLAUSE_TOPICS || []).filter(function (x) { return x.id === tidC; })[0];
+          if (tpC) drawCmpStage(tpC);
+        });
+      }
+    });
+    function boxStatusText(tid, cnt, tot) { return "已勾选 " + cnt + " / " + tot + " 项" + (tot && cnt === tot ? "（全部要素自评完成）" : ""); }
+
+    document.addEventListener("input", function (e) {
+      var t = e.target; if (!t) return;
+      if (t.hasAttribute("data-draft-input")) {
+        var tidD = t.getAttribute("data-draft-input");
+        state.practiceLog.clauseDrafts[tidD] = t.value;
+        var boxD = t.closest(".draft-box"), wcD = boxD && boxD.querySelector("[data-draft-wc]");
+        if (wcD) wcD.textContent = "词数：" + draftWordCount(t.value);
+        clearTimeout(state._draftSaveTimer);
+        state._draftSaveTimer = setTimeout(function () { saveState(); }, 250);
+      } else if (t.hasAttribute("data-bc-input")) {
+        if (reader && reader.bqState) reader.bqState.draft[t.getAttribute("data-bc-input")] = t.value;
       }
     });
 
@@ -3437,6 +4735,31 @@
     on("#termSearchClear", "click", function () { var i = $("#termSearch"); if (i) i.value = ""; searchTerm = ""; this.classList.remove("show"); renderTerms(); });
     on("#termSort", "change", function () { sortMode = this.value; renderTerms(); });
     on("#goTrainFromTerms", "click", function () { go("train"); });
+    $$("#termsTabs .terms-tab").forEach(function (b) {
+      b.addEventListener("click", function () { termsTab = b.getAttribute("data-termtab"); applyTermsTabVisibility(); });
+    });
+    on("#termsQuizModes", "click", function (e) {
+      var c = e.target.closest("[data-vqmode]"); if (!c) return;
+      vqMode = c.getAttribute("data-vqmode"); renderTermsQuizPanel();
+    });
+    on("#termsQuizCount", "change", renderTermsQuizPanel);
+    on("#startTermsQuizBtn", "click", function () { startTermsVocabTest(false); });
+    on("#startBuiltinVocabQuizBtn", "click", function () { startTermsVocabTest(true); });
+    on("#synGroupNav", "click", function (e) {
+      var b = e.target.closest("[data-syn-id]"); if (!b) return;
+      synSelectedId = b.getAttribute("data-syn-id"); renderSynPanel();
+    });
+    on("#synGroupBody", "click", function (e) {
+      var vb = e.target.closest("[data-syn-view]");
+      if (vb) { e.stopPropagation(); selectTerm(vb.getAttribute("data-syn-view")); var td = $("#termDetail"); if (td) td.scrollIntoView({ block: "nearest", behavior: reducedMotion() ? "auto" : "smooth" }); return; }
+      var sb = e.target.closest("[data-syn-save]");
+      if (sb) {
+        e.stopPropagation();
+        var term = sb.getAttribute("data-syn-save");
+        toggleWordSaved(term, { contextEn: "", docTitle: "近义词辨析" });
+        renderSynPanel();
+      }
+    });
 
     // 02 书目筛选
     $$("#shelfKindTabs .seg").forEach(function (b) { b.addEventListener("click", function () { shelf.kind = b.getAttribute("data-kind"); renderShelf(); }); });
@@ -3545,7 +4868,7 @@
     on("#trainTagQ", "input", function () { trainFilter.tagQ = this.value.trim(); renderTrainPoolInfo(); });
     on("#qzOnlyWrong", "change", function () { trainFilter.onlyWrong = this.checked; renderTrainPoolInfo(); });
     on("#resetTrainFilter", "click", function () {
-      trainFilter = { type: "mixed", cat: "", docKind: "", tagQ: "", onlyWrong: false };
+      trainFilter = { type: "mixed", cat: "", docKind: "", tagQ: "", onlyWrong: false, track: "all" };
       renderTrainSetup();
     });
     on("#startTrain", "click", function () { startQuiz(null, trainFilter.onlyWrong ? "wrong" : "normal"); });
