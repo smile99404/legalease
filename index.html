@@ -7,6 +7,7 @@
 <title>涉外法治能力构建平台 · LegalEase</title>
 <meta name="description" content="面向法学生的法律英语阅读与训练平台：法律术语、合同与条约全文对照阅读、判例研读、跨合同条款比较与实战训练。">
 <link rel="stylesheet" href="style.css">
+<script src="data/theme.js"></script>
 </head>
 <body>
 <div class="app-shell" id="appShell">
@@ -83,6 +84,7 @@
       <div class="side-foot-sub">雏雁计划 · 阶段性成果</div>
     </div>
   </aside>
+  <div class="sidebar-backdrop" id="sidebarBackdrop" aria-hidden="true"></div>
 
   <!-- ============ 主框架 ============ -->
   <div class="main-frame">
@@ -101,6 +103,7 @@
           <span class="ts-icon">⌕</span><span>搜索文献、条款或术语…</span>
           <kbd>/</kbd>
         </button>
+        <button class="account-btn" id="accountBtn" title="账号与跨设备同步"><span class="account-dot"></span><span id="accountLabel">登录同步</span></button>
         <div class="top-meta">
           <span class="term-badge">2026 · 秋季学期</span>
         </div>
@@ -413,11 +416,16 @@
             <p class="lr-shelf-desc" id="wbSummary">共 0 词 / 短语</p>
           </div>
         </div>
+        <div class="wb-tabs" id="wbTabs" role="tablist" aria-label="生词本分组">
+          <button type="button" class="wb-tab active" data-wbtab="unmastered">待复习生词 (<span id="wbUnmasteredN">0</span>)</button>
+          <button type="button" class="wb-tab" data-wbtab="mastered">✓ 已掌握 (<span id="wbMasteredN">0</span>)</button>
+          <button type="button" class="wb-tab" data-wbtab="all">全部</button>
+        </div>
         <div class="wb-toolbar">
           <div class="wb-filters-row">
             <div class="search-field"><span>⌕</span><input type="text" id="wbSearch" placeholder="搜索词、原形、释义或语境原句…" autocomplete="off"></div>
             <select class="select-field" id="wbTypeFilter" aria-label="类型筛选"><option value="all">全部类型</option><option value="word">单词</option><option value="phrase">短语</option></select>
-            <select class="select-field" id="wbStatusFilter" aria-label="状态筛选"><option value="all" selected>全部状态</option><option value="unmastered">未掌握</option><option value="mastered">已掌握</option></select>
+            <select class="select-field" id="wbStatusFilter" aria-label="状态筛选" hidden><option value="all" selected>全部状态</option><option value="unmastered">未掌握</option><option value="mastered">已掌握</option></select>
             <select class="select-field" id="wbDocFilter" aria-label="来源文献"><option value="all">全部来源文献</option></select>
             <select class="select-field" id="wbSort" aria-label="排序"><option value="recent">最近收藏</option><option value="az">A–Z</option><option value="unmastered">未掌握优先</option></select>
           </div>
@@ -521,6 +529,13 @@
               <label class="qz-f-label">题目数量<select id="trainCount" class="select-field"><option value="5">5 题</option><option value="10" selected>10 题</option><option value="15">15 题</option><option value="20">20 题</option></select></label>
               <label class="qz-f-label">标签关键词<input type="text" id="trainTagQ" class="text-field" placeholder="按英文术语筛选（可选）" autocomplete="off"></label>
             </div>
+            <div class="qz-exam-row">
+              <span class="qz-track-label">训练模式：</span>
+              <div class="qz-exam-btns" id="trainExamBtns" role="group" aria-label="训练模式">
+                <button type="button" class="qz-exam-btn is-active" data-exam="0">练习模式 <small>可查词、查原文</small></button>
+                <button type="button" class="qz-exam-btn" data-exam="1">测验模式 <small>答题时不可查词</small></button>
+              </div>
+            </div>
             <p class="qz-pool-info" id="trainPoolInfo">当前条件下可抽 0 题</p>
             <label class="qz-only-wrong"><input type="checkbox" id="qzOnlyWrong"> <span id="qzOnlyWrongText">只练错题（当前筛选下 0 道未攻克错题）</span></label>
             <div class="qz-start-row">
@@ -530,6 +545,10 @@
             <div class="qz-start-row qz-sub-start">
               <button type="button" class="text-action" id="startSavedQuiz">针对生词本出题 →</button>
             </div>
+            <details class="qz-history" id="trainHistoryBox">
+              <summary>训练历史与回顾 <span id="trainHistoryCount"></span></summary>
+              <div id="trainHistoryList" class="qz-history-list"></div>
+            </details>
           </div>
         </div>
 
@@ -552,6 +571,8 @@
           <div class="qz-options" id="quizOptions"></div>
           <div class="qz-feedback" id="quizFeedback" hidden></div>
           <div class="qz-actions" id="quizActions" hidden>
+            <button type="button" class="btn-outline btn-sm" id="prevQuestion">← 上一题</button>
+            <span class="qz-actions-spacer"></span>
             <button type="button" class="btn-outline btn-sm" id="quizGoSource">查看原文上下文 →</button>
             <button type="button" class="btn-outline btn-sm" id="quizSpeak">重听发音</button>
             <button type="button" class="btn-outline btn-sm" id="quizSaveWord">☆ 加入生词本</button>
@@ -567,7 +588,9 @@
           <div id="resultWrongList" class="qz-wrong-list"></div>
           <div class="result-actions">
             <button type="button" class="btn-solid" id="retryRunWrong">再练本轮错题</button>
+            <button type="button" class="btn-outline" id="reviewAllQuestions">回顾本轮全部题目</button>
             <button type="button" class="btn-outline" id="againTrain">再来一轮</button>
+            <button type="button" class="btn-outline" id="returnWrongbook" hidden>← 返回错题本</button>
             <button type="button" class="btn-outline" id="backSetup">返回训练设置</button>
           </div>
         </div>
@@ -745,6 +768,15 @@
 <!-- 全局单实例点词词典气泡 -->
 <div id="dictPop" class="dict-pop" role="dialog" aria-label="词语释义" hidden></div>
 
+<div class="account-modal" id="accountModal" hidden>
+  <div class="account-backdrop" data-acc-close></div>
+  <div class="account-panel" role="dialog" aria-modal="true" aria-label="账号与跨设备同步">
+    <div class="account-head"><h2 id="accountTitle">账号与学习同步</h2><button type="button" class="drawer-close" data-acc-close aria-label="关闭">×</button></div>
+    <div class="account-body" id="accountBody"></div>
+  </div>
+</div>
+
+<div class="route-progress" id="routeProgress"></div>
 <div class="toast" id="toast" hidden></div>
 
 <script src="data/vocab.js"></script>
@@ -763,5 +795,6 @@
 <script src="data/topics.js"></script>
 <script src="data/quiz_bank.js"></script>
 <script src="app.js"></script>
+<script src="sync.js"></script>
 </body>
 </html>

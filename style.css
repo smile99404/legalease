@@ -1922,3 +1922,143 @@ mark.lr-hit.is-current{background:var(--lr-hit-current);outline:1px solid rgba(3
   .rs-links-row{gap:7px}
   .rs-links-row .btn-solid,.rs-links-row .btn-outline{white-space:normal}
 }
+
+/* ============================================================
+   v3.1 交互修复、移动端体验与页面切换动效
+   ============================================================ */
+@keyframes leViewIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes leFadeIn{from{opacity:0}to{opacity:1}}
+@keyframes leSlideIn{from{opacity:0;transform:translateX(14px)}to{opacity:1;transform:none}}
+.view.active{animation:leViewIn .24s ease-out}
+.qz-feedback,.qz-result,.qz-session:not([hidden]){animation:leFadeIn .2s ease-out}
+.account-panel{animation:leSlideIn .2s ease-out}
+.btn-solid,.btn-outline,.btn-sm,.qz-opt,.term-item,.wbk-tab,.wb-tab{transition:background .16s ease,border-color .16s ease,color .16s ease,opacity .16s ease}
+
+/* ---- 页面切换过渡 v3.2：可感知的顺滑入场 + 顶部进度线 ---- */
+@keyframes lePageIn{
+  from{opacity:0;transform:translateY(14px);filter:blur(3px)}
+  60%{filter:blur(0)}
+  to{opacity:1;transform:none;filter:none}
+}
+@keyframes leSubIn{
+  from{opacity:0;transform:translateY(10px)}
+  to{opacity:1;transform:none}
+}
+@keyframes leRouteBar{
+  0%{transform:scaleX(0);opacity:1}
+  70%{transform:scaleX(.85);opacity:1}
+  100%{transform:scaleX(1);opacity:0}
+}
+.route-progress{
+  position:fixed;top:0;left:0;right:0;height:2px;z-index:900;
+  background:var(--green,#1f4d3a);transform-origin:left center;
+  transform:scaleX(0);opacity:0;pointer-events:none;
+}
+.route-progress.run{animation:leRouteBar .46s cubic-bezier(.22,.61,.36,1) forwards}
+
+.view.active.le-enter{
+  animation:lePageIn .38s cubic-bezier(.22,.61,.36,1) backwards;
+  will-change:opacity,transform;
+}
+.view.active.le-enter .page-intro{animation:leSubIn .36s .05s cubic-bezier(.22,.61,.36,1) backwards}
+.view.active.le-enter .wb-toolbar,
+.view.active.le-enter .qz-card,
+.view.active.le-enter .term-workbench,
+.view.active.le-enter .rs-filter-bar,
+.view.active.le-enter .wbk-tabs{animation:leSubIn .36s .1s cubic-bezier(.22,.61,.36,1) backwards}
+
+.nav-item{transition:background .2s ease,color .2s ease,border-color .2s ease}
+.nav-item .nav-label{transition:transform .2s ease}
+.nav-item:hover .nav-label{transform:translateX(2px)}
+.crumb-current{transition:opacity .2s ease}
+.crumb-current.le-crumb{animation:leFadeIn .3s ease backwards}
+
+.qz-opt{transition:background .2s ease,border-color .2s ease,color .2s ease,transform .2s ease}
+.qz-opt:not(:disabled):hover{transform:translateY(-1px)}
+.qz-question{animation:leSubIn .26s ease-out backwards}
+.wb-tab.active,.wbk-tab.active{transition:background .2s ease,color .2s ease,border-color .2s ease}
+
+.btn-solid:active,.btn-outline:active,.qz-opt:active{transform:translateY(1px)}
+@media (prefers-reduced-motion:reduce){
+  .view.active,.view.active.le-enter,.qz-feedback,.qz-result,.qz-session:not([hidden]),.account-panel,
+  .view.active.le-enter .page-intro,.view.active.le-enter .wb-toolbar,.view.active.le-enter .qz-card,
+  .view.active.le-enter .term-workbench,.view.active.le-enter .rs-filter-bar,.view.active.le-enter .wbk-tabs,
+  .qz-question,.route-progress.run,.crumb-current.le-crumb{animation:none!important}
+  .btn-solid,.btn-outline,.btn-sm,.qz-opt,.term-item,.wbk-tab,.wb-tab,.nav-item{transition:none}
+}
+
+/* 移动端侧栏遮罩：点击空白处只收起导航，不触发下层按钮 */
+.sidebar-backdrop{display:none}
+@media (max-width:980px){
+  .sidebar-backdrop.show{display:block;position:fixed;inset:0;background:rgba(22,34,46,.46);z-index:190;animation:leFadeIn .2s ease-out}
+  .sidebar{z-index:200}
+}
+
+/* 术语列表手机端：点开详情后完整覆盖，且列表显示已掌握标识 */
+@media (max-width:980px){
+  .term-workbench.detail-open .term-list-pane,
+  .term-workbench.detail-open .term-cats,
+  #termsListPanel.detail-open #termsToolbar{display:none}
+  .term-workbench.detail-open{min-height:calc(100vh - 200px)}
+  .term-workbench.detail-open .term-detail{display:block;position:absolute;inset:0;left:0;right:0;z-index:5;background:var(--surface);min-height:calc(100vh - 200px);overflow-y:auto;padding:16px;box-sizing:border-box;animation:leFadeIn .18s ease-out}
+}
+.term-item.is-mastered{background:#f3f7f4}
+.term-item.is-mastered .ti-term{color:var(--green)}
+.ti-meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.ti-mastered{font-size:10.5px;color:var(--green);border:1px solid #c7dacd;background:#eaf3ec;padding:1px 5px;border-radius:2px;white-space:nowrap}
+
+/* 生词本分组与已掌握标识 */
+.wb-tabs{display:flex;gap:0;border-bottom:1px solid var(--line);margin-bottom:14px;flex-wrap:wrap}
+.wb-tab{background:none;border:0;border-bottom:2px solid transparent;padding:9px 18px 9px 2px;margin-right:20px;font-size:13.5px;color:var(--muted);cursor:pointer}
+.wb-tab.active{color:var(--green);font-weight:600;border-bottom-color:var(--green)}
+.wb-table tr.is-mastered{background:#f7f9f7}
+.wb-table tr.is-mastered .wb-term-btn{color:var(--muted)}
+.wb-mastered-tag{display:inline-block;margin-left:6px;font-size:10.5px;color:var(--green);border:1px solid #c7dacd;background:#eaf3ec;padding:1px 5px;border-radius:2px;vertical-align:middle;white-space:nowrap}
+
+/* 训练模式、上一题、历史回顾 */
+.qz-exam-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:14px 0 8px}
+.qz-exam-btns{display:flex;gap:8px;flex-wrap:wrap}
+.qz-exam-btn{background:var(--surface);border:1px solid var(--line-2);color:var(--ink-2);padding:6px 12px;font:inherit;font-size:12.5px;cursor:pointer;border-radius:2px}
+.qz-exam-btn small{display:block;font-size:10.5px;color:var(--muted);margin-top:1px}
+.qz-exam-btn.is-active{border-color:var(--green);background:#eef5f0;color:var(--green);font-weight:600}
+.qz-exam-btn.is-active small{color:var(--green)}
+.qz-history{margin-top:16px;border-top:1px solid var(--line);padding-top:12px}
+.qz-history summary{cursor:pointer;font-size:12.5px;font-weight:600;color:var(--ink-2)}
+.qz-history-list{margin-top:10px;display:flex;flex-direction:column;gap:6px}
+.qz-history-item{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:8px 10px;border:1px solid var(--line);background:var(--surface);font-size:12px}
+.qz-history-meta{color:var(--muted)}
+.qz-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:14px}
+.qz-actions-spacer{flex:1 1 auto}
+.qz-actions [hidden]{display:none}
+.qz-session.exam-mode .qz-sentence .w,.qz-session.review-mode .qz-sentence .w{cursor:default}
+.qz-session.exam-locked .qz-cite{display:none}
+.qz-review-note{font-size:12px;color:var(--green);background:#eef5f0;border:1px solid #c7dacd;padding:5px 10px;margin-bottom:10px}
+
+/* 顶栏账号入口与弹窗 */
+.account-btn{display:inline-flex;align-items:center;gap:6px;background:transparent;border:1px solid var(--line-2);color:var(--ink-2);font:inherit;font-size:12px;padding:5px 10px;cursor:pointer;border-radius:2px;white-space:nowrap}
+.account-btn:hover{border-color:var(--green);color:var(--green)}
+.account-dot{width:7px;height:7px;border-radius:50%;background:var(--faint);display:inline-block}
+.account-btn.is-online .account-dot{background:var(--ok)}
+.account-modal{position:fixed;inset:0;z-index:260;display:flex;align-items:center;justify-content:center;padding:16px}
+.account-modal[hidden]{display:none}
+.account-backdrop{position:absolute;inset:0;background:rgba(22,34,46,.45)}
+.account-panel{position:relative;width:min(400px,100%);background:var(--surface);border:1px solid var(--line-2);box-shadow:0 10px 30px rgba(22,34,46,.16);max-height:90vh;overflow:auto}
+.account-head{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--line)}
+.account-head h2{margin:0;font-family:var(--serif);font-size:17px;font-weight:600}
+.account-body{padding:18px}
+.account-body .field{margin-bottom:12px}
+.account-body label{display:block;font-size:12px;color:var(--ink-2);margin-bottom:4px;font-weight:600}
+.account-body input[type=text],.account-body input[type=password]{width:100%;font:inherit;font-size:13px;padding:7px 9px;border:1px solid var(--line-2);background:var(--surface);color:var(--ink);border-radius:2px;outline:none}
+.account-body input:focus{border-color:var(--green)}
+.account-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.account-note{font-size:11.5px;color:var(--muted);line-height:1.7;margin:12px 0 0}
+.account-status{font-size:12px;color:var(--green);background:#eef5f0;border:1px solid #c7dacd;padding:8px 10px;margin-bottom:12px}
+
+@media (max-width:720px){
+  .account-btn{padding:5px 8px}
+  .wb-tabs{gap:0}
+  .wb-tab{margin-right:14px;padding:8px 8px 8px 0;font-size:12.5px}
+  .qz-exam-row{align-items:flex-start}
+  .qz-actions .btn-sm{padding:6px 9px;font-size:12px}
+  .result-actions{display:flex;flex-wrap:wrap;gap:8px}
+}

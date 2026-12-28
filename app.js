@@ -12,6 +12,7 @@
   var CATEGORIES = VD.categories || [];
   var LEGACY_CASES = (window.CONTENT && window.CONTENT.cases) || [];
   var STORE_KEY = "legalease_state_v2";
+  var account = { user: null, available: false, applying: false, syncTimer: null, es: null };
 
   var VOCAB_MAP = {};
   ALL.forEach(function (v) { if (v.term) VOCAB_MAP[v.term.toLowerCase().trim()] = v; });
@@ -194,6 +195,7 @@
       readerPrefs: { mode: "bi", fontSize: 16, tocOpen: true, asideOpen: true },
       lastDocId: "", lastDocView: "reading",
       masteredTerms: {}, docProgress: {}, bookmarkedDocs: {}, activity: {}, draftingDrafts: {}, researchBookmarks: {},
+      quizHistory: [],
       practiceLog: { clauseDrafts: {}, clauseCompleted: {}, briefClozeBest: {}, drafting: {}, vocabTests: 0 }
     };
     try {
@@ -209,6 +211,7 @@
     if (!base.quizWrong || typeof base.quizWrong !== "object" || Array.isArray(base.quizWrong)) base.quizWrong = {};
     if (!Array.isArray(base.wrong)) base.wrong = [];
     if (!Array.isArray(base.custom)) base.custom = [];
+    if (!Array.isArray(base.quizHistory)) base.quizHistory = [];
     if (!base.wordHighlight) base.wordHighlight = { enabled: true, hideMastered: true };
     if (!base.readerPrefs) base.readerPrefs = { mode: "bi", fontSize: 16, tocOpen: true, asideOpen: true };
     if (base.readerPrefs.mode === "parallel") base.readerPrefs.mode = "bi";
@@ -251,6 +254,18 @@
     syncDerivedState();
     try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); }
     catch (e) { toast("保存失败：浏览器本地存储不可用"); }
+    if (account.user && !account.applying) scheduleAccountSync();
+  }
+  function scheduleAccountSync() {
+    clearTimeout(account.syncTimer);
+    account.syncTimer = setTimeout(uploadAccountState, 600);
+  }
+  function uploadAccountState() {
+    if (!account.user || account.applying) return;
+    fetch("/api/account/state", {
+      method: "PUT", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ state: state })
+    }).catch(function () {});
   }
   function todayStr() {
     var d = new Date();
@@ -301,6 +316,7 @@
       }
     });
     afterWordbookChange();
+    if (currentView === "terms" && termsTab === "list" && typeof renderTerms === "function") renderTerms();
   }
 
   function updateBadges() {
@@ -695,6 +711,7 @@
   }
 
   function openWordPop(raw, rect, ctxInfo, trigger) {
+    if (typeof examDictLocked === "function" && examDictLocked()) return;
     clearTimeout(popCloseTimer); clearTimeout(bridgeTimer); clearTimeout(hoverTimer);
     var prevWordEl = activeWordSpan;
     if (prevWordEl && document.contains(prevWordEl)) prevWordEl.classList.remove("lr-w-active");
@@ -735,6 +752,7 @@
   }
 
   function openPhrasePop(text, rect, ctxInfo, trigger) {
+    if (typeof examDictLocked === "function" && examDictLocked()) return;
     clearTimeout(popCloseTimer); clearTimeout(hoverTimer);
     var p = lookupPhrase(text);
     popType = "phrase"; popData = p; popRect = rect || null; popCtx = ctxInfo || {};
@@ -1021,12 +1039,20 @@
   }
   window.openDocAt = openDocAt;
 
+  function setSidebarOpen(open) {
+    var sb = $("#sidebar"), bd = $("#sidebarBackdrop");
+    if (sb) sb.classList.toggle("open", !!open);
+    if (bd) bd.classList.toggle("show", !!open);
+  }
+  window.__setSidebarOpen = setSidebarOpen;
+
   function applyRoute(view, opts) {
     opts = opts || {};
     if (view === "drafting") view = "writing";
     closeDictPop();
     closeGlobalSearch();
     closeContentDrawer();
+    var prevView = currentView;
     currentView = view;
 
     var shell = $("#appShell");
@@ -1043,11 +1069,15 @@
     if (target) target.classList.add("active");
     $$(".nav-item").forEach(function (a) { a.classList.toggle("active", a.getAttribute("data-nav") === view); });
     setText("#crumbCurrent", TITLES[view] || view);
-    var sb = $("#sidebar"); if (sb) sb.classList.remove("open");
+    setSidebarOpen(false);
 
     if (view === "cover") renderCover();
     else if (view === "dashboard") renderDashboard();
-    else if (view === "terms") renderTerms();
+    else if (view === "terms") {
+      var tw0 = $("#termWorkbench"); if (tw0) tw0.classList.remove("detail-open");
+      var tlp0 = $("#termsListPanel"); if (tlp0) tlp0.classList.remove("detail-open");
+      renderTerms();
+    }
     else if (view === "reading") {
       var sv = $("#shelfView"), rh = $("#readerHost");
       if (opts.docId) {
@@ -1103,6 +1133,26 @@
     if (crumb) {
       if (inReader && reader && reader.doc) crumb.textContent = "法律文献阅览室 / " + (reader.doc.titleZh || reader.doc.title || opts.docId);
       else crumb.textContent = TITLES[view] || view;
+    }
+
+    // 页面切换动效：切换板块时播放完整入场，并带顶部细进度线
+    var bar = $("#routeProgress");
+    if (bar) {
+      bar.classList.remove("run");
+      void bar.offsetWidth;
+      bar.classList.add("run");
+    }
+    if (target) {
+      target.classList.remove("le-enter");
+      void target.offsetWidth;
+      target.classList.add("le-enter");
+      clearTimeout(target.__leEnterTimer);
+      target.__leEnterTimer = setTimeout(function () { target.classList.remove("le-enter"); }, 520);
+    }
+    if (crumb && prevView !== view) {
+      crumb.classList.remove("le-crumb");
+      void crumb.offsetWidth;
+      crumb.classList.add("le-crumb");
     }
   }
 
@@ -1967,9 +2017,11 @@
     return list;
   }
   function termItemHTML(v) {
-    return '<button class="term-item' + (selectedId === v.id ? " active" : "") + '" data-id="' + esc(v.id) + '">' +
+    var mastered = isTermMastered(v.term || "");
+    return '<button class="term-item' + (selectedId === v.id ? " active" : "") + (mastered ? " is-mastered" : "") + '" data-id="' + esc(v.id) + '">' +
       '<div class="ti-term">' + esc(v.term) + '</div><div class="ti-zh">' + esc(v.zh) + '</div>' +
-      '<div class="ti-meta"><span class="ti-cat">' + esc(v.category || catName((v.id || "").slice(0, 2))) + "</span></div></button>";
+      '<div class="ti-meta"><span class="ti-cat">' + esc(v.category || catName((v.id || "").slice(0, 2))) + '</span>' +
+      (mastered ? '<span class="ti-mastered">✓ 已掌握</span>' : "") + '</div></button>';
   }
   function renderTerms() {
     applyTermsTabVisibility();
@@ -1987,6 +2039,7 @@
     $$("#termList .term-item").forEach(function (b) { b.classList.toggle("active", b.getAttribute("data-id") === id); });
     showDetail(id);
     var tw = $("#termWorkbench"); if (tw && window.innerWidth <= 980) tw.classList.add("detail-open");
+    var tlp = $("#termsListPanel"); if (tlp && window.innerWidth <= 980) tlp.classList.add("detail-open");
   }
   function detailInnerHTML(v, inDrawer) {
     var low = String(v.term || "").toLowerCase();
@@ -2073,7 +2126,10 @@
   function showDetail(id) {
     var v = vocab.filter(function (x) { return x.id === id; })[0]; if (!v) return;
     setHTML("#termDetail", detailInnerHTML(v, false));
-    on("#detailBack", "click", function () { var tw = $("#termWorkbench"); if (tw) tw.classList.remove("detail-open"); });
+    on("#detailBack", "click", function () {
+      var tw = $("#termWorkbench"); if (tw) tw.classList.remove("detail-open");
+      var tlp = $("#termsListPanel"); if (tlp) tlp.classList.remove("detail-open");
+    });
   }
   function openDrawer(id) {
     var v = vocab.filter(function (x) { return x.id === id; })[0]; if (!v) return;
@@ -3278,7 +3334,7 @@
   }
 
   // ---------- 生词本视图（state.wordbook） ----------
-  var wbFilter = { q: "", type: "all", status: "all", docId: "all", sort: "recent" };
+  var wbFilter = { q: "", type: "all", status: "unmastered", docId: "all", sort: "recent" };
   var wbChecked = {}; // key -> true
 
   function wordbookEntries() {
@@ -3320,7 +3376,11 @@
     updateBadges();
     var all = wordbookEntries();
     var unMasteredCount = all.filter(function (e) { return !e.mastered; }).length;
-    setText("#wbSummary", "共 " + all.length + " 词 / 短语 · 未掌握 " + unMasteredCount);
+    var masteredCount = all.length - unMasteredCount;
+    setText("#wbSummary", "共 " + all.length + " 词 / 短语 · 待复习 " + unMasteredCount + " · 已掌握 " + masteredCount);
+    setText("#wbUnmasteredN", unMasteredCount);
+    setText("#wbMasteredN", masteredCount);
+    $$(".wb-tab").forEach(function (b) { b.classList.toggle("active", b.getAttribute("data-wbtab") === wbFilter.status); });
 
     // 来源文献下拉
     var docsSeen = {}, docsList = [];
@@ -3356,9 +3416,9 @@
         if (idx >= 0) ctxEn = ctxEn.slice(0, idx) + "<strong>" + ctxEn.slice(idx, idx + low.length) + "</strong>" + esc(ctxEn.slice(idx + low.length)); else ctxEn = esc(ctxEn);
       } else ctxEn = esc(ctxEn);
       var canGoDoc = e.docId && (docIndexById(e.docId) || docCache[e.docId]);
-      return '<tr data-wb-key="' + esc(k) + '">' +
+      return '<tr data-wb-key="' + esc(k) + '"' + (e.mastered ? ' class="is-mastered"' : "") + '>' +
         '<td class="wb-cb-col"><input type="checkbox" data-wb-chk="' + esc(k) + '"' + (wbChecked[k] ? " checked" : "") + ' aria-label="选择 ' + esc(k) + '"></td>' +
-        '<td><button type="button" class="wb-term-btn" data-wb-open="' + esc(k) + '">' + esc(e.type === "phrase" ? (e.surface || k) : (e.surface || k)) + '</button>' +
+        '<td><button type="button" class="wb-term-btn" data-wb-open="' + esc(k) + '">' + esc(e.surface || k) + '</button>' + (e.mastered ? '<span class="wb-mastered-tag">✓ 已掌握</span>' : "") +
           (e.surface && e.surface !== e.lemma ? '<div class="wb-phon">原形 ' + esc(e.lemma || k) + '</div>' : "") +
           (phon ? '<div class="wb-phon">' + esc(phon) + '</div>' : "") +
           '<button type="button" class="wb-mini-speak" data-wb-speak="' + esc(e.surface || k) + '">🔊 发音</button></td>' +
@@ -3371,6 +3431,11 @@
           '<button type="button" class="wb-remove" data-wb-del="' + esc(k) + '">移除</button></div></td></tr>';
     }).join(""));
     var empty = $("#wbEmpty"); if (empty) empty.hidden = list.length > 0;
+    if (empty && empty.querySelector("span")) {
+      empty.querySelector("span").textContent = wbFilter.status === "mastered"
+        ? "已掌握模块暂无词条。在待复习生词表中点「标为已掌握」后，词条会归到这里。"
+        : "当前分组下没有生词。在阅览室、比较台或训练原句里单击英文单词并点「加入生词本」，或切换到「已掌握」查看已攻克词条。";
+    }
     var wtw = $(".wb-table-wrap"); if (wtw) wtw.hidden = list.length === 0;
     var checkAll = $("#wbCheckAll");
     if (checkAll) {
@@ -3497,11 +3562,16 @@
   function removeConfirmPanel() { var p = $("#wbqPromptPanel"); if (p && p.parentNode) p.parentNode.removeChild(p); }
 
   // ---------- 实战训练（QUIZ_BANK） ----------
-  var trainFilter = { type: "mixed", cat: "", docKind: "", tagQ: "", onlyWrong: false, track: "all" };
+  var trainFilter = { type: "mixed", cat: "", docKind: "", tagQ: "", onlyWrong: false, track: "all", examMode: false };
   var quiz = {
     queue: [], idx: 0, correct: 0, answered: false, current: null,
-    modeSource: "normal", chosenMap: {}, runWrong: [], answeredAt: 0
+    modeSource: "normal", chosenMap: {}, runWrong: [], answeredAt: 0,
+    examMode: false, examRevealed: false, returnTo: "", review: false, historyIdx: -1
   };
+  function examDictLocked() {
+    return currentView === "train" && quiz.examMode && !quiz.review && !quiz.examRevealed &&
+      $("#trainSession") && !$("#trainSession").hidden;
+  }
   var _bankMergedCache = null, _bankMergedSig = "";
   function bank() {
     var a = window.QUIZ_BANK || [], b = window.V3_VOCAB_QUIZ || [];
@@ -3614,7 +3684,13 @@
       b.classList.toggle("is-active", (trainFilter.track || "all") === tr);
       b.setAttribute("aria-pressed", (trainFilter.track || "all") === tr ? "true" : "false");
     });
+    $$("#trainExamBtns .qz-exam-btn").forEach(function (b) {
+      var isOn = (b.getAttribute("data-exam") === "1") === !!trainFilter.examMode;
+      b.classList.toggle("is-active", isOn);
+      b.setAttribute("aria-pressed", isOn ? "true" : "false");
+    });
     renderTrainPoolInfo();
+    renderTrainHistory();
   }
 
   function renderTrainPoolInfo() {
@@ -3635,6 +3711,46 @@
     setText("#qzOnlyWrongText", "只练错题（当前筛选下 " + wpool.length + " 道未攻克错题）");
     var ow = $("#qzOnlyWrong"); if (ow) ow.disabled = false;
     void take;
+  }
+
+  function fmtShortTime(ts) {
+    var d = new Date(ts || Date.now());
+    function p2(x) { return x < 10 ? "0" + x : String(x); }
+    return (d.getMonth() + 1) + "-" + d.getDate() + " " + p2(d.getHours()) + ":" + p2(d.getMinutes());
+  }
+  function renderTrainHistory() {
+    var box = $("#trainHistoryList"); if (!box) return;
+    var hist = state.quizHistory || [];
+    setText("#trainHistoryCount", hist.length ? "（最近 " + hist.length + " 轮）" : "");
+    if (!hist.length) {
+      box.innerHTML = '<p class="qz-pool-info" style="margin:0">暂无训练记录。完成一轮训练后，可在这里回顾全部题目与逐项解析（包括蒙对但拿不准的题）。</p>';
+      return;
+    }
+    box.innerHTML = hist.map(function (h, i) {
+      var pct = h.total ? Math.round((h.correct || 0) / h.total * 100) : 0;
+      var done = Object.keys(h.chosenMap || {}).length;
+      return '<div class="qz-history-item"><span class="qz-history-meta">' + esc(fmtShortTime(h.at)) +
+        ' · ' + (h.examMode ? "测验模式" : "练习模式") + ' · 已答 ' + done + '/' + h.total +
+        ' · 答对 ' + (h.correct || 0) + '（' + pct + '%）</span>' +
+        '<button type="button" class="btn-outline btn-sm" data-history-review="' + i + '">回顾本轮</button></div>';
+    }).join("");
+    $$("[data-history-review]", box).forEach(function (b) {
+      b.addEventListener("click", function () { reviewQuizRun(Number(b.getAttribute("data-history-review"))); });
+    });
+  }
+  function reviewQuizRun(idx) {
+    var h = (state.quizHistory || [])[idx]; if (!h) return;
+    quiz.queue = h.queue.slice(); quiz.idx = 0; quiz.correct = h.correct || 0;
+    quiz.chosenMap = Object.assign({}, h.chosenMap || {});
+    quiz.runWrong = []; quiz.examMode = false; quiz.examRevealed = true; quiz.review = true;
+    quiz.returnTo = ""; quiz.historyIdx = idx; quiz.modeSource = h.modeSource || "normal";
+    quiz.current = null; quiz.answered = false;
+    var st = $("#trainSetup"), ses = $("#trainSession"), res = $("#trainResult");
+    if (st) st.hidden = true; if (res) res.hidden = true; if (ses) ses.hidden = false;
+    if (ses) { ses.classList.remove("exam-mode", "exam-locked"); ses.classList.add("review-mode"); }
+    var mp = $("#trainSessionMode"); if (mp) { mp.textContent = "历史回顾 · " + fmtShortTime(h.at); mp.hidden = false; }
+    window.scrollTo(0, 0);
+    renderQuestion();
   }
 
   function pickQueueFromPool(pool, n) {
@@ -3658,7 +3774,8 @@
     return out;
   }
 
-  function startQuiz(forcedQueue, modeSource) {
+  function startQuiz(forcedQueue, modeSource, opts) {
+    opts = opts || {};
     var pool = currentFilteredPool();
     var n = parseInt(($("#trainCount") || {}).value || "10", 10) || 10;
     var queue;
@@ -3670,9 +3787,19 @@
     quiz.queue = queue; quiz.idx = 0; quiz.correct = 0; quiz.answered = false; quiz.current = null;
     quiz.modeSource = modeSource || (trainFilter.onlyWrong ? "wrong" : "normal");
     quiz.chosenMap = {}; quiz.runWrong = []; quiz.answeredAt = 0;
+    quiz.examMode = !!trainFilter.examMode && !opts.review;
+    quiz.examRevealed = false;
+    quiz.returnTo = opts.returnTo || "";
+    quiz.review = !!opts.review;
+    quiz.historyIdx = -1;
 
     var st = $("#trainSetup"), ses = $("#trainSession"), res = $("#trainResult");
     if (st) st.hidden = true; if (res) res.hidden = true; if (ses) ses.hidden = false;
+    if (ses) {
+      ses.classList.toggle("exam-mode", quiz.examMode);
+      ses.classList.toggle("exam-locked", quiz.examMode && !quiz.examRevealed);
+      ses.classList.toggle("review-mode", quiz.review);
+    }
     setText("#qTotal", queue.length);
     var mp = $("#trainSessionMode");
     if (mp) {
@@ -3781,9 +3908,37 @@
       b.addEventListener("click", function () { answerQuestion(Number(b.getAttribute("data-i"))); });
     });
 
+    var sesEl = $("#trainSession");
+    if (sesEl) sesEl.classList.toggle("exam-locked", quiz.examMode && !quiz.examRevealed && !quiz.review);
     var fb = $("#quizFeedback"), ac = $("#quizActions");
+    var locked = quiz.examMode && !quiz.examRevealed && !quiz.review;
+    var prevB = $("#prevQuestion"); if (prevB) prevB.hidden = quiz.idx === 0;
+    var goSrc = $("#quizGoSource"); if (goSrc) goSrc.hidden = locked;
+    var saveW = $("#quizSaveWord"); if (saveW) saveW.hidden = locked;
+    var nextB = $("#nextQuestion");
+    if (quiz.review) {
+      $$("#quizOptions .qz-opt").forEach(function (b) { b.disabled = true; });
+      $$("#quizQuestion .qz-blank").forEach(function (b) {
+        b.textContent = (q.type === "zh_to_en" && q.blankText) ? q.blankText : ((q.options || [])[q.answer] || "");
+      });
+      var fbNote = $("#quizFeedback");
+      renderFeedbackUI(q, chosen == null ? q.answer : chosen, false);
+      if (fbNote) fbNote.insertAdjacentHTML("afterbegin", '<p class="qz-review-note">历史回顾（只读）· 可点词查义、查看原文依据</p>');
+      if (nextB) nextB.textContent = quiz.idx + 1 >= quiz.queue.length ? "结束回顾 →" : "下一题 →";
+      return;
+    }
+    if (locked && quiz.answered) {
+      var ok = chosen === q.answer;
+      if (fb) {
+        fb.innerHTML = '<div class="qz-fb-banner ' + (ok ? "ok" : "no") + '">' + (ok ? "✓ 回答正确" : "✗ 回答错误") + '</div><p class="qz-review-note">测验模式：交卷后可统一查看逐题解析与原文依据。</p>';
+        fb.hidden = false;
+      }
+      if (ac) ac.hidden = false;
+      if (nextB) nextB.textContent = quiz.idx + 1 >= quiz.queue.length ? "查看本轮结果 →" : "下一题 →";
+      return;
+    }
     if (quiz.answered) renderFeedbackUI(q, chosen, false);
-    else { if (fb) fb.hidden = true; if (ac) ac.hidden = true; }
+    else { if (fb) fb.hidden = true; if (ac) ac.hidden = false; }
   }
 
   function answerWordForQuestion(q) {
@@ -3830,7 +3985,7 @@
   }
 
   function answerQuestion(i) {
-    if (quiz.answered) return;
+    if (quiz.answered || quiz.review) return;
     var q = quiz.current; if (!q) return;
     quiz.answered = true; quiz.answeredAt = Date.now();
     quiz.chosenMap[quiz.idx] = i;
@@ -3912,6 +4067,7 @@
   function updateQuizSaveWordBtn() {
     var q = quiz.current; if (!q) return;
     var btn = $("#quizSaveWord"); if (!btn) return;
+    if (quiz.examMode && !quiz.examRevealed && !quiz.review) { btn.hidden = true; return; }
     var w = answerWordForQuestion(q);
     if (!w) { btn.hidden = true; return; }
     btn.hidden = false;
@@ -3921,6 +4077,7 @@
   }
 
   function goSourceFromQuiz() {
+    if (examDictLocked()) { toast("测验模式不可查询原文，交卷后可查看"); return; }
     var q = quiz.current; if (!q) return;
     var sr = q.sourceRef;
     if (!sr || !sr.docId) { toast("该题未标注可跳转的原文出处"); return; }
@@ -3934,6 +4091,19 @@
 
   function showQuizResult() {
     var ses = $("#trainSession"), res = $("#trainResult");
+    if (!quiz.review && quiz.queue.length) {
+      state.quizHistory = state.quizHistory || [];
+      state.quizHistory.unshift({
+        at: Date.now(), total: quiz.queue.length, correct: quiz.correct,
+        modeSource: quiz.modeSource, examMode: quiz.examMode, returnTo: quiz.returnTo,
+        queue: quiz.queue, chosenMap: quiz.chosenMap
+      });
+      if (state.quizHistory.length > 20) state.quizHistory.length = 20;
+      saveState();
+    }
+    quiz.examRevealed = true;
+    if (ses) ses.classList.remove("exam-locked");
+    var rbw = $("#returnWrongbook"); if (rbw) rbw.hidden = quiz.returnTo !== "wrongbook";
     if (ses) ses.hidden = true; if (res) res.hidden = false;
     var total = quiz.queue.length, pct = total ? Math.round(quiz.correct / total * 100) : 0;
     setText("#resultScore", quiz.correct); setText("#resultTotal", total); setText("#resultPct", pct);
@@ -4060,7 +4230,7 @@
     var qs = shuffle(items.map(wrongItemToQ));
     if (!qs.length) { toast("当前筛选下没有可重练的错题"); return; }
     go("train");
-    startQuiz(qs, "wrong");
+    startQuiz(qs, "wrong", { returnTo: "wrongbook" });
   }
 
   // ---------- CSV 导入 ----------
@@ -5015,9 +5185,11 @@
       if (shell && (shell.classList.contains("mode-reader") || shell.classList.contains("mode-compare")) && window.innerWidth >= 980) {
         shell.classList.toggle("nav-expanded");
       } else {
-        var sb = $("#sidebar"); if (sb) sb.classList.toggle("open");
+        var sb = $("#sidebar");
+        setSidebarOpen(!(sb && sb.classList.contains("open")));
       }
     });
+    on("#sidebarBackdrop", "click", function () { setSidebarOpen(false); });
 
     on("#topSearch", "click", openGlobalSearch);
     on("#gsInput", "input", function () { renderGlobalSearch(this.value); });
@@ -5037,8 +5209,9 @@
         if (popOpen) { closeDictPop(); e.preventDefault(); return; }
         var gm = $("#gsModal"); if (gm && !gm.hidden) { closeGlobalSearch(); return; }
         var pm = $("#pdfModal"); if (pm && !pm.hidden) { closePdfModal(); return; }
+        var am = $("#accountModal"); if (am && !am.hidden) { closeAccountModal(); return; }
         closeContentDrawer(); closeMobileReaderDrawers();
-        var sb = $("#sidebar"); if (sb) sb.classList.remove("open");
+        setSidebarOpen(false);
         return;
       }
       if (e.key === "/" && !/INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName || "")) {
@@ -5580,6 +5753,9 @@
     on("#caseYear", "change", function () { caseFilter.year = this.value; renderCases(); });
 
     // 生词本筛选与操作
+    $$(".wb-tab").forEach(function (b) {
+      b.addEventListener("click", function () { wbFilter.status = b.getAttribute("data-wbtab"); renderWordbook(); });
+    });
     on("#wbSearch", "input", function () { wbFilter.q = this.value.trim(); renderWordbook(); });
     on("#wbTypeFilter", "change", function () { wbFilter.type = this.value; renderWordbook(); });
     on("#wbStatusFilter", "change", function () { wbFilter.status = this.value; renderWordbook(); });
@@ -5603,7 +5779,7 @@
       var selKeys = Object.keys(wbChecked);
       if (selKeys.length) startWordbookQuiz(selKeys);
       else {
-        var unM = filteredWordbook().filter(function (e) { return !e.mastered; }).map(function (e) { return e.key; });
+        var unM = wordbookEntries().filter(function (e) { return !e.mastered; }).map(function (e) { return e.key; });
         startWordbookQuiz(unM.length ? unM : null);
       }
     });
@@ -5634,22 +5810,44 @@
     on("#trainCount", "change", renderTrainPoolInfo);
     on("#trainTagQ", "input", function () { trainFilter.tagQ = this.value.trim(); renderTrainPoolInfo(); });
     on("#qzOnlyWrong", "change", function () { trainFilter.onlyWrong = this.checked; renderTrainPoolInfo(); });
+    on("#trainExamBtns", "click", function (e) {
+      var b = e.target.closest("[data-exam]"); if (!b) return;
+      trainFilter.examMode = b.getAttribute("data-exam") === "1";
+      renderTrainSetup();
+    });
     on("#resetTrainFilter", "click", function () {
-      trainFilter = { type: "mixed", cat: "", docKind: "", tagQ: "", onlyWrong: false, track: "all" };
+      trainFilter = { type: "mixed", cat: "", docKind: "", tagQ: "", onlyWrong: false, track: "all", examMode: false };
       renderTrainSetup();
     });
     on("#startTrain", "click", function () { startQuiz(null, trainFilter.onlyWrong ? "wrong" : "normal"); });
     on("#startSavedQuiz", "click", function () { startWordbookQuiz(null); });
-    on("#quitTrain", "click", function () {
+    function leaveTrainSession() {
+      if (quiz.returnTo === "wrongbook") { go("wrongbook"); return; }
       var ses = $("#trainSession"); if (ses) ses.hidden = true;
+      var res = $("#trainResult"); if (res) res.hidden = true;
       var st = $("#trainSetup"); if (st) st.hidden = false;
       renderTrainSetup();
-    });
+    }
+    on("#quitTrain", "click", leaveTrainSession);
     function nextStepQuiz() {
+      if (quiz.review && quiz.idx + 1 >= quiz.queue.length) { leaveTrainSession(); return; }
       quiz.idx++;
       if (quiz.idx >= quiz.queue.length) showQuizResult(); else renderQuestion();
     }
     on("#nextQuestion", "click", nextStepQuiz);
+    on("#prevQuestion", "click", function () {
+      if (quiz.idx > 0) { quiz.idx--; renderQuestion(); }
+    });
+    on("#reviewAllQuestions", "click", function () {
+      quiz.review = true; quiz.examMode = false; quiz.examRevealed = true; quiz.idx = 0; quiz.returnTo = "";
+      var ses = $("#trainSession"), res = $("#trainResult"), st = $("#trainSetup");
+      if (st) st.hidden = true; if (res) res.hidden = true; if (ses) ses.hidden = false;
+      if (ses) { ses.classList.remove("exam-mode", "exam-locked"); ses.classList.add("review-mode"); }
+      var mp = $("#trainSessionMode"); if (mp) { mp.textContent = "本轮回顾"; mp.hidden = false; }
+      window.scrollTo(0, 0);
+      renderQuestion();
+    });
+    on("#returnWrongbook", "click", function () { go("wrongbook"); });
     on("#quizCitation", "click", goSourceFromQuiz);
     on("#quizGoSource", "click", goSourceFromQuiz);
     function speakCurrentSentence() {
@@ -5660,6 +5858,7 @@
     on("#quizSpeak", "click", speakCurrentSentence);
     on("#quizTopSpeak", "click", speakCurrentSentence);
     on("#quizSaveWord", "click", function () {
+      if (examDictLocked()) { toast("测验模式不可收藏单词，交卷后可操作"); return; }
       var w = answerWordForQuestion(quiz.current || {}); if (!w) { toast("本题无可收藏的英文考点词"); return; }
       var q = quiz.current || {};
       var fullS = fullSentenceAnswered(q), sr = q.sourceRef || {};
@@ -5669,18 +5868,15 @@
     });
     on("#retryRunWrong", "click", function () {
       var qs = quiz.runWrong.map(function (x) { return x.q; });
-      if (qs.length) startQuiz(shuffle(qs), "wrong");
+      if (qs.length) startQuiz(shuffle(qs), "wrong", { returnTo: quiz.returnTo });
     });
     on("#againTrain", "click", function () {
+      var ret = quiz.returnTo;
       if (quiz.modeSource === "wrong" && Object.keys(state.quizWrong).length) {
-        var qz = wrongItemsList().slice(0, 20).map(wrongItemToQ); startQuiz(shuffle(qz), "wrong");
-      } else startQuiz(null, quiz.modeSource === "wordbook" ? "normal" : "normal");
+        var qz = wrongItemsList().slice(0, 20).map(wrongItemToQ); startQuiz(shuffle(qz), "wrong", { returnTo: ret });
+      } else startQuiz(null, "normal", { returnTo: ret });
     });
-    on("#backSetup", "click", function () {
-      var r = $("#trainResult"); if (r) r.hidden = true;
-      var st = $("#trainSetup"); if (st) st.hidden = false;
-      renderTrainSetup();
-    });
+    on("#backSetup", "click", leaveTrainSession);
 
     // 第二阶段：写作实验室与个人学习中心（委托事件绑定一次，重绘不丢监听）
     var viewWriting = $("#view-writing");
@@ -5730,6 +5926,120 @@
     });
   }
 
+  // ---------- 账号与跨设备同步 ----------
+  function updateAccountUI() {
+    var b = $("#accountBtn"), l = $("#accountLabel");
+    if (!b) return;
+    b.classList.toggle("is-online", !!account.user);
+    if (l) l.textContent = account.user || "登录同步";
+  }
+  function applyRemoteState(remote) {
+    if (!remote || typeof remote !== "object") return;
+    account.applying = true;
+    try {
+      Object.keys(remote).forEach(function (k) { state[k] = remote[k]; });
+      syncDerivedState();
+      try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {}
+      vocab = ALL.concat(state.custom || []);
+      vocab.forEach(function (v) { if (v.term) VOCAB_ALL_MAP[v.term.toLowerCase().trim()] = v; });
+      updateBadges();
+      if (currentView === "wordbook") renderWordbook();
+      else if (currentView === "wrongbook") renderWrongbook();
+      else if (currentView === "dashboard") renderDashboard();
+      else if (currentView === "terms") renderTerms();
+      else if (currentView === "train") renderTrainSetup();
+    } catch (e) {} finally { account.applying = false; }
+  }
+  function pullAccountState() {
+    if (!account.user) return;
+    fetch("/api/account/state", { cache: "no-store" }).then(function (r) {
+      return r.ok ? r.json() : null;
+    }).then(function (d) {
+      if (d && d.user === account.user) applyRemoteState(d.state);
+    }).catch(function () {});
+  }
+  function connectAccountSync() {
+    if (!account.available || account.es || typeof EventSource === "undefined") return;
+    try {
+      var es = new EventSource("/api/events");
+      account.es = es;
+      es.addEventListener("account", function (e) {
+        try {
+          var d = JSON.parse(e.data);
+          if (d.user === account.user) pullAccountState();
+        } catch (err) {}
+      });
+      es.onerror = function () { es.close(); account.es = null; };
+    } catch (e) {}
+  }
+  function closeAccountModal() { var m = $("#accountModal"); if (m) m.hidden = true; }
+  function openAccountModal() {
+    var m = $("#accountModal"), body = $("#accountBody"); if (!m || !body) return;
+    m.hidden = false;
+    if (account.user) {
+      body.innerHTML = '<div class="account-status">已登录：<b>' + esc(account.user) + '</b> · 学习进度自动同步到服务端</div>' +
+        '<p class="account-note">在手机或另一台电脑打开同一地址，登录同一账号，即可看到相同的生词本、错题本、已掌握词条与训练历史。</p>' +
+        '<div class="account-actions"><button type="button" class="btn-solid btn-sm" id="accSyncNow">立即同步</button>' +
+        '<button type="button" class="btn-outline btn-sm" id="accLogout">退出登录</button></div>';
+      on("#accSyncNow", "click", function () { uploadAccountState(); toast("已上传当前学习进度"); });
+      on("#accLogout", "click", function () {
+        fetch("/api/account/logout", { method: "POST" }).then(function () {
+          account.user = null; updateAccountUI(); closeAccountModal(); toast("已退出，当前仅保存在本机");
+        }).catch(function () { toast("退出失败"); });
+      });
+    } else {
+      body.innerHTML = '<p class="account-note" style="margin-top:0">注册或登录后，生词本、错题本、已掌握标记与训练历史保存在服务端；手机与电脑登录同一账号即可共享。</p>' +
+        '<div class="field"><label>用户名</label><input type="text" id="accUser" placeholder="例如：smile" autocomplete="username"></div>' +
+        '<div class="field"><label>密码（可留空）</label><input type="password" id="accPass" placeholder="留空则免密登录，仅用于可信网络" autocomplete="current-password"></div>' +
+        '<div class="account-actions"><button type="button" class="btn-solid btn-sm" id="accLogin">登录</button>' +
+        '<button type="button" class="btn-outline btn-sm" id="accRegister">注册并登录</button></div>' +
+        '<p class="account-note">手机访问：与电脑连同一 WiFi，打开命令行显示的局域网地址（如 http://192.168.x.x:8765/），再登录同一账号。</p>';
+      function auth(action) {
+        var u = ($("#accUser") || {}).value.trim(), p = ($("#accPass") || {}).value || "";
+        if (!u) { toast("请输入用户名"); return; }
+        fetch("/api/account/" + action, {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ username: u, password: p })
+        }).then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
+          .then(function (res) {
+            if (!res.ok) { toast(res.d.error || "操作失败"); return; }
+            account.user = res.d.user;
+            updateAccountUI();
+            var remote = res.d.state || {};
+            if (Object.keys(remote).length) applyRemoteState(remote);
+            else uploadAccountState();
+            connectAccountSync();
+            closeAccountModal();
+            toast("已登录：" + res.d.user + "，学习进度同步中");
+          }).catch(function () { toast("连接失败，请确认后台服务已开启"); });
+      }
+      on("#accLogin", "click", function () { auth("login"); });
+      on("#accRegister", "click", function () { auth("register"); });
+    }
+  }
+  function initAccount() {
+    on("#accountBtn", "click", openAccountModal);
+    $$("[data-acc-close]").forEach(function (el) { el.addEventListener("click", closeAccountModal); });
+    document.addEventListener("visibilitychange", function () {
+      if (!document.hidden && account.user) pullAccountState();
+    });
+    setInterval(function () { if (account.user && !document.hidden) pullAccountState(); }, 45000);
+    fetch("/api/account", { cache: "no-store" }).then(function (r) {
+      if (!r.ok) throw new Error("no backend");
+      return r.json();
+    }).then(function (d) {
+      account.available = true;
+      if (d.user) {
+        account.user = d.user;
+        updateAccountUI();
+        pullAccountState();
+        connectAccountSync();
+      } else updateAccountUI();
+    }).catch(function () {
+      var b = $("#accountBtn"); if (b) b.hidden = true; // 纯静态托管下隐藏账号入口
+    });
+  }
+
   function init() {
     setupEvents();
     syncDerivedState();
@@ -5738,6 +6048,7 @@
     updateBadges();
     var r = parseLocation();
     applyRoute(r.view, r);
+    initAccount();
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
   else init();
