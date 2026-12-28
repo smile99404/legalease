@@ -1146,8 +1146,6 @@
       target.classList.remove("le-enter");
       void target.offsetWidth;
       target.classList.add("le-enter");
-      clearTimeout(target.__leEnterTimer);
-      target.__leEnterTimer = setTimeout(function () { target.classList.remove("le-enter"); }, 520);
     }
     if (crumb && prevView !== view) {
       crumb.classList.remove("le-crumb");

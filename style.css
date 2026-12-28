@@ -1929,24 +1929,22 @@ mark.lr-hit.is-current{background:var(--lr-hit-current);outline:1px solid rgba(3
 @keyframes leViewIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @keyframes leFadeIn{from{opacity:0}to{opacity:1}}
 @keyframes leSlideIn{from{opacity:0;transform:translateX(14px)}to{opacity:1;transform:none}}
-.view.active{animation:leViewIn .24s ease-out}
 .qz-feedback,.qz-result,.qz-session:not([hidden]){animation:leFadeIn .2s ease-out}
 .account-panel{animation:leSlideIn .2s ease-out}
 .btn-solid,.btn-outline,.btn-sm,.qz-opt,.term-item,.wbk-tab,.wb-tab{transition:background .16s ease,border-color .16s ease,color .16s ease,opacity .16s ease}
 
-/* ---- 页面切换过渡 v3.2：可感知的顺滑入场 + 顶部进度线 ---- */
+/* ---- 页面切换过渡 v3.3：单次干净淡入，只播一次不叠播 ---- */
 @keyframes lePageIn{
-  from{opacity:0;transform:translateY(14px);filter:blur(3px)}
-  60%{filter:blur(0)}
-  to{opacity:1;transform:none;filter:none}
+  from{opacity:0;transform:translateY(8px)}
+  to{opacity:1;transform:none}
 }
 @keyframes leSubIn{
   from{opacity:0;transform:translateY(10px)}
   to{opacity:1;transform:none}
 }
 @keyframes leRouteBar{
-  0%{transform:scaleX(0);opacity:1}
-  70%{transform:scaleX(.85);opacity:1}
+  0%{transform:scaleX(0);opacity:.9}
+  75%{transform:scaleX(.88);opacity:.9}
   100%{transform:scaleX(1);opacity:0}
 }
 .route-progress{
@@ -1954,18 +1952,10 @@ mark.lr-hit.is-current{background:var(--lr-hit-current);outline:1px solid rgba(3
   background:var(--green,#1f4d3a);transform-origin:left center;
   transform:scaleX(0);opacity:0;pointer-events:none;
 }
-.route-progress.run{animation:leRouteBar .46s cubic-bezier(.22,.61,.36,1) forwards}
+.route-progress.run{animation:leRouteBar .32s ease-out forwards}
 
-.view.active.le-enter{
-  animation:lePageIn .38s cubic-bezier(.22,.61,.36,1) backwards;
-  will-change:opacity,transform;
-}
-.view.active.le-enter .page-intro{animation:leSubIn .36s .05s cubic-bezier(.22,.61,.36,1) backwards}
-.view.active.le-enter .wb-toolbar,
-.view.active.le-enter .qz-card,
-.view.active.le-enter .term-workbench,
-.view.active.le-enter .rs-filter-bar,
-.view.active.le-enter .wbk-tabs{animation:leSubIn .36s .1s cubic-bezier(.22,.61,.36,1) backwards}
+.view.active{animation:none}
+.view.active.le-enter{animation:lePageIn .26s ease-out backwards}
 
 .nav-item{transition:background .2s ease,color .2s ease,border-color .2s ease}
 .nav-item .nav-label{transition:transform .2s ease}
