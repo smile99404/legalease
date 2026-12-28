@@ -1933,11 +1933,30 @@ mark.lr-hit.is-current{background:var(--lr-hit-current);outline:1px solid rgba(3
 .account-panel{animation:leSlideIn .2s ease-out}
 .btn-solid,.btn-outline,.btn-sm,.qz-opt,.term-item,.wbk-tab,.wb-tab{transition:background .16s ease,border-color .16s ease,color .16s ease,opacity .16s ease}
 
-/* ---- 页面切换过渡 v3.3：单次干净淡入，只播一次不叠播 ---- */
+/* ---- 页面切换过渡 v3.4：单次干净淡入 + 全局柔和交互过渡 ---- */
 @keyframes lePageIn{
   from{opacity:0;transform:translateY(8px)}
   to{opacity:1;transform:none}
 }
+@keyframes leSoftPop{
+  from{opacity:0;transform:translateY(4px)}
+  to{opacity:1;transform:none}
+}
+/* 按钮、词条、行、Tab、选项：只过渡颜色与背景，不做位移，杜绝闪烁 */
+.btn-solid,.btn-outline,.btn-sm,.btn-link,button:not(.w),
+.term-item,.wb-table tbody tr,.terms-tab,.wb-tab,.wbk-tab,.wb-term-btn,
+.nav-item,.qp-item,.mode-row,.rs-card,.dash-act-card{
+  transition:background-color .18s ease,color .18s ease,border-color .18s ease,opacity .18s ease,box-shadow .18s ease;
+}
+/* 正文与题面英文单词：悬停与点选高亮平滑变色，不闪 */
+.w,.tok-word,[data-w]{
+  transition:background-color .2s ease,color .2s ease;
+}
+/* 查词气泡与弹层：单次轻淡入 */
+#dictPop:not([hidden]){
+  animation:leSoftPop .2s ease-out backwards;
+}
+
 @keyframes leSubIn{
   from{opacity:0;transform:translateY(10px)}
   to{opacity:1;transform:none}
