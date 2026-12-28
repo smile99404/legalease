@@ -12,7 +12,11 @@
   var CATEGORIES = VD.categories || [];
   var LEGACY_CASES = (window.CONTENT && window.CONTENT.cases) || [];
   var STORE_KEY = "legalease_state_v2";
-  var account = { user: null, available: false, applying: false, syncTimer: null, es: null };
+  var account = {
+    user: null, available: false, applying: false, syncTimer: null, es: null,
+    baseVersion: 0, dirty: false, dirtySeq: 0, inflight: false,
+    uploadChain: Promise.resolve()
+  };
 
   var VOCAB_MAP = {};
   ALL.forEach(function (v) { if (v.term) VOCAB_MAP[v.term.toLowerCase().trim()] = v; });
@@ -185,8 +189,8 @@
   }
 
   // ---------- 状态（兼容 wordbook/quizWrong 对象与 savedWords/wrongLog 数组） ----------
-  function loadState() {
-    var base = {
+  function defaultState() {
+    return {
       progress: {}, wrong: [], custom: [], drafts: {},
       wordbook: {}, quizWrong: {},
       savedWords: [], masteredWords: [], wrongLog: [],
@@ -198,6 +202,9 @@
       quizHistory: [],
       practiceLog: { clauseDrafts: {}, clauseCompleted: {}, briefClozeBest: {}, drafting: {}, vocabTests: 0 }
     };
+  }
+  function loadState() {
+    var base = defaultState();
     try {
       var raw = localStorage.getItem(STORE_KEY);
       if (raw) {
@@ -254,18 +261,188 @@
     syncDerivedState();
     try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); }
     catch (e) { toast("保存失败：浏览器本地存储不可用"); }
-    if (account.user && !account.applying) scheduleAccountSync();
+    if (account.user && !account.applying) {
+      account.dirty = true;
+      account.dirtySeq++;
+      scheduleAccountSync();
+    }
   }
   function scheduleAccountSync() {
     clearTimeout(account.syncTimer);
-    account.syncTimer = setTimeout(uploadAccountState, 600);
+    account.syncTimer = setTimeout(function () {
+      uploadAccountState(false).catch(function () { /* 自动同步失败保持 dirty，稍后重试 */ });
+    }, 600);
   }
-  function uploadAccountState() {
-    if (!account.user || account.applying) return;
-    fetch("/api/account/state", {
+
+  // ---------- 跨设备字段级安全合并（不静默丢弃本地未上传数据） ----------
+  function _ts(o, keys) {
+    if (!o || typeof o !== "object") return 0;
+    for (var i = 0; i < keys.length; i++) { if (o[keys[i]]) return Number(o[keys[i]]) || 0; }
+    return 0;
+  }
+  function _mergeByKey(a, b, tsKeys, preferHigherPct) {
+    a = a && typeof a === "object" && !Array.isArray(a) ? a : {};
+    b = b && typeof b === "object" && !Array.isArray(b) ? b : {};
+    var out = {}, k;
+    for (k in b) if (Object.prototype.hasOwnProperty.call(b, k)) out[k] = b[k];
+    for (k in a) {
+      if (!Object.prototype.hasOwnProperty.call(a, k)) continue;
+      if (!(k in out)) { out[k] = a[k]; continue; }
+      if (preferHigherPct) {
+        var pa = Number((a[k] || {}).pct || 0), pb = Number((out[k] || {}).pct || 0);
+        out[k] = pa > pb ? a[k] : (pa < pb ? out[k] : (_ts(a[k], tsKeys) >= _ts(out[k], tsKeys) ? a[k] : out[k]));
+      } else {
+        out[k] = _ts(a[k], tsKeys) >= _ts(out[k], tsKeys) ? a[k] : out[k];
+      }
+    }
+    return out;
+  }
+  function mergeStates(local, remote) {
+    local = local && typeof local === "object" ? local : {};
+    remote = remote && typeof remote === "object" ? remote : {};
+    var def = defaultState(), out = {};
+    Object.keys(def).forEach(function (k) {
+      out[k] = local[k] !== undefined ? local[k] : (remote[k] !== undefined ? remote[k] : def[k]);
+    });
+    out.wordbook = _mergeByKey(local.wordbook, remote.wordbook, ["updatedAt", "addedAt", "ts"]);
+    out.quizWrong = _mergeByKey(local.quizWrong, remote.quizWrong, ["lastAt", "ts", "addedAt"]);
+    out.docProgress = _mergeByKey(local.docProgress, remote.docProgress, ["updatedAt"], true);
+    // 布尔型掌握/收藏集合取并集，避免一端已标记被另一端旧状态覆盖
+    ["masteredTerms", "bookmarkedDocs", "researchBookmarks"].forEach(function (k) {
+      var m = {}, la = local[k] || {}, ra = remote[k] || {}, key;
+      for (key in ra) if (ra[key]) m[key] = ra[key];
+      for (key in la) if (la[key]) m[key] = (m[key] && typeof m[key] === "number" && typeof la[key] === "number") ? Math.max(m[key], la[key]) : la[key];
+      out[k] = m;
+    });
+    // 每日活动计数按字段取最大值（单调不减，避免两台设备重复累加）
+    var act = {}, ad = {};
+    [remote.activity || {}, local.activity || {}].forEach(function (src) {
+      for (var d in src) {
+        if (!src[d]) continue;
+        ad[d] = ad[d] || {};
+        for (var f in src[d]) {
+          if (f === "date") { ad[d].date = src[d].date; continue; }
+          var n = Number(src[d][f]) || 0;
+          ad[d][f] = Math.max(Number(ad[d][f]) || 0, n);
+        }
+      }
+    });
+    out.activity = ad;
+    // 历史记录按时间戳去重保留最近 20 轮
+    var seen = {}, hist = [];
+    (Array.isArray(local.quizHistory) ? local.quizHistory : []).concat(Array.isArray(remote.quizHistory) ? remote.quizHistory : [])
+      .forEach(function (h) {
+        if (!h) return;
+        var key = String(h.at || 0) + "_" + (h.total || 0) + "_" + (h.correct || 0);
+        if (!seen[key]) { seen[key] = true; hist.push(h); }
+      });
+    hist.sort(function (a, b) { return (b.at || 0) - (a.at || 0); });
+    out.quizHistory = hist.slice(0, 20);
+    // 自定义导入词条按 id 合并
+    var cmap = {}, clist = [];
+    (Array.isArray(remote.custom) ? remote.custom : []).concat(Array.isArray(local.custom) ? local.custom : [])
+      .forEach(function (it) { if (it && it.id && !cmap[it.id]) { cmap[it.id] = true; clist.push(it); } });
+    out.custom = clist;
+    // 其余对象型记录做键并集（本地子键优先，保留远端独有子键）
+    ["progress", "quizStats", "drafts", "draftingDrafts"].forEach(function (k) {
+      var la = local[k], ra = remote[k];
+      out[k] = Object.assign({}, (ra && typeof ra === "object") ? ra : {}, (la && typeof la === "object") ? la : {});
+    });
+    // practiceLog 内层按任务 ID 合并，最佳分数取两侧较高值，避免一端写作记录被另一端覆盖
+    var plr = remote.practiceLog || {}, pll = local.practiceLog || {}, plOut = {};
+    ["clauseDrafts", "clauseCompleted", "briefClozeBest", "drafting"].forEach(function (sub) {
+      var m = {}, ra = plr[sub] || {}, la = pll[sub] || {}, key;
+      for (key in ra) m[key] = ra[key];
+      for (key in la) {
+        if (!(key in m)) { m[key] = la[key]; continue; }
+        if (sub === "clauseDrafts") m[key] = la[key]; // 草稿文本保留本机当前编辑版本
+        else if (typeof la[key] === "number" && typeof m[key] === "number") m[key] = Math.max(la[key], m[key]);
+        else if (la[key] && typeof la[key] === "object" && m[key] && typeof m[key] === "object") {
+          var mergedObj = Object.assign({}, m[key], la[key]);
+          if (typeof m[key].bestScore === "number") mergedObj.bestScore = Math.max(m[key].bestScore, Number(la[key].bestScore) || 0);
+          m[key] = mergedObj;
+        }
+      }
+      plOut[sub] = m;
+    });
+    plOut.vocabTests = Math.max(Number(plr.vocabTests) || 0, Number(pll.vocabTests) || 0);
+    out.practiceLog = plOut;
+    // 设备相关阅读偏好优先使用当前设备的本地设置
+    out.readerPrefs = Object.assign({}, def.readerPrefs, remote.readerPrefs || {}, local.readerPrefs || {});
+    out.wordHighlight = Object.assign({}, def.wordHighlight, remote.wordHighlight || {}, local.wordHighlight || {});
+    syncDerivedFor(out);
+    return out;
+  }
+  function syncDerivedFor(obj) {
+    obj.savedWords = Object.keys(obj.wordbook || {});
+    obj.masteredWords = Object.keys(obj.wordbook || {}).filter(function (k) { return obj.wordbook[k] && obj.wordbook[k].mastered; });
+    obj.wrongLog = Object.keys(obj.quizWrong || {}).map(function (k) {
+      var w = obj.quizWrong[k] || {};
+      return { q: wrongItemToQ(w), chosen: w.chosen, ts: w.lastAt };
+    }).sort(function (a, b) { return (b.ts || 0) - (a.ts || 0); });
+  }
+
+  function uploadAccountState(manual) {
+    if (!account.user) return Promise.reject(new Error("尚未登录账号"));
+    var userAtStart = account.user;
+    var run = function () {
+      if (!account.user || account.user !== userAtStart) return Promise.reject(new Error("登录状态已变更"));
+      return _putStateWithRetry(userAtStart, 0);
+    };
+    var p = account.uploadChain.then(run, run);
+    account.uploadChain = p.catch(function () {});
+    return p;
+  }
+  function _putStateWithRetry(userAtStart, attempt) {
+    var bodyStr = JSON.stringify({ state: state, baseVersion: account.baseVersion });
+    var seqAtStart = account.dirtySeq;
+    account.inflight = true;
+    return fetch("/api/account/state", {
       method: "PUT", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ state: state })
-    }).catch(function () {});
+      body: bodyStr
+    }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (d) { return { status: r.status, ok: r.ok, d: d }; });
+    }).then(function (res) {
+      account.inflight = false;
+      if (!account.user || account.user !== userAtStart) throw new Error("登录状态已变更");
+      var d = res.d || {};
+      if (res.status === 409 && d.conflict) {
+        if (attempt >= 3) throw new Error("多端数据持续冲突，请点击「立即同步」重试");
+        // 云端版本领先：本地与云端做并集合并后，用最新版本号重试
+        applyMergedState(mergeStates(state, d.state || {}));
+        account.baseVersion = Number(d.stateVersion || 0);
+        account.dirty = true;
+        return _putStateWithRetry(userAtStart, attempt + 1);
+      }
+      if (!res.ok || !d.ok) {
+        if (res.status === 401) { account.user = null; updateAccountUI(); }
+        throw new Error(d.error || ("HTTP " + res.status));
+      }
+      account.baseVersion = Number(d.stateVersion || 0);
+      account.dirty = account.dirtySeq !== seqAtStart;
+      account.lastSyncAt = Date.now();
+      return d;
+    }, function (err) {
+      account.inflight = false;
+      throw err instanceof Error ? err : new Error("网络连接失败，未能同步到服务端");
+    });
+  }
+
+  function applyMergedState(merged) {
+    account.applying = true;
+    try {
+      Object.keys(state).forEach(function (k) { if (merged[k] !== undefined) state[k] = merged[k]; });
+      syncDerivedState();
+      try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {}
+      vocab = ALL.concat(state.custom || []);
+      vocab.forEach(function (v) { if (v.term) VOCAB_ALL_MAP[v.term.toLowerCase().trim()] = v; });
+      updateBadges();
+      if (currentView === "wordbook") renderWordbook();
+      else if (currentView === "wrongbook") renderWrongbook();
+      else if (currentView === "dashboard") renderDashboard();
+      else if (currentView === "terms") renderTerms();
+      else if (currentView === "train") renderTrainSetup();
+    } catch (e) {} finally { account.applying = false; }
   }
   function todayStr() {
     var d = new Date();
@@ -1159,12 +1336,12 @@
     var di = docsIndex(), ct = window.CLAUSE_TOPICS || [];
     var nc = di.filter(function (d) { return d.kind === "case"; }).length;
     return [
-      { idx: "01", zh: "术语学习", en: "Legal Terminology", desc: "110 条核心法律术语检索、法律义项、搭配与来源例句学习。", live: vocab.length > 0, nav: "terms" },
+      { idx: "01", zh: "术语学习", en: "Legal Terminology", desc: vocab.length + " 条核心法律术语检索、法律义项、搭配与来源例句学习。", live: vocab.length > 0, nav: "terms" },
       { idx: "02", zh: "法律文献阅览室", en: "Library & Reader", desc: "完整英文合同与官方条约全文对照阅读，点词查义与旁注解析。", live: di.length > 0, nav: "reading" },
       { idx: "03", zh: "合同条款比较台", en: "Clause Comparison", desc: "同一法律问题下横向对比不同真实合同的完整条款与起草差异。", live: ct.length > 0, nav: "clauses" },
       { idx: "04", zh: "判例研读", en: "Case Law Reading", desc: "判决长文与五步 Brief 导读结合，通读法院裁判论证原文。", live: nc > 0, nav: "cases" },
       { idx: "05", zh: "写作实验室", en: "Legal Drafting Lab", desc: "合同条款、法律邮件与 Legal Memo 起草练习，配结构化模板、参考范文与本地四维量规评分。", live: true, nav: "writing" },
-      { idx: "06", zh: "涉外法律检索", en: "Legal Research Catalog", desc: "按法域与类型检索 42 项真实法规、判例与国际条约规则，附官方逐字摘录、术语查词与原文联动。", live: true, nav: "research" },
+      { idx: "06", zh: "涉外法律检索", en: "Legal Research Catalog", desc: "按法域与类型检索 " + ((window.RESEARCH_CATALOG || []).length) + " 项真实法规、判例与国际条约规则，附官方摘录、术语查词与原文联动。", live: true, nav: "research" },
       { idx: "07", zh: "实战训练与生词错题", en: "Practice & Review", desc: "取自真实原句的语境词义、逻辑连接词与条款逻辑题库训练。", live: true, nav: "train" }
     ];
   }
@@ -2135,6 +2312,17 @@
     var p = $("#wordDrawer .drawer-panel"); if (p) p.classList.remove("is-content");
     var wd = $("#wordDrawer"); if (wd) wd.hidden = false;
   }
+  function reviewStateZh(st) {
+    return st === "verified" ? "已核验" : (st === "update_required" ? "需要更新" : "待核验");
+  }
+  function docVerifyText(doc) {
+    if (!doc || !doc.review_state) return "";
+    var en = doc.english_review_state || doc.review_state;
+    var zh = doc.translation_review_state;
+    var txt = (doc.kind === "case" ? "判决原文" : doc.kind === "contract" ? "合同原文" : "原文文本") + reviewStateZh(en);
+    if (zh === "pending_review") txt += " · 中文译文待审校";
+    return txt + (doc.last_verified_at ? "（核验日期 " + String(doc.last_verified_at).slice(0, 10) + "）" : "");
+  }
   function openLegacyCaseDrawer(id) {
     var c = LEGACY_CASES.filter(function (x) { return String(x.id) === String(id); })[0]; if (!c) return;
     var tpl = c.analysisTemplate || {};
@@ -2142,10 +2330,13 @@
       var val = tpl[s[0]];
       return '<div class="di-sec"><h4>' + s[1] + '</h4>' + (Array.isArray(val) ? '<ul class="detail-list">' + val.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>" : "<p class='cd-text'>" + esc(val) + "</p>") + "</div>";
     }).join("");
-    setHTML("#drawerBody", '<div class="detail-inner content-detail"><div class="di-cat">历史案例研读摘要（非判决全文）</div>' +
+    var drawerLabel = (c.kind || "case") === "case" ? "历史案例研读摘要（团队教学摘要，非判决全文）" : "法律文件研读摘要（非判决全文）";
+    var verifyHtml = c.verification_note ? '<p class="cd-src">' + esc(reviewStateZh(c.review_state)) + ' · ' + esc(c.verification_note) + '</p>' : "";
+    var decHtml = (c.official_decision_url && safeUrl(c.official_decision_url)) ? ' ' + urlHTML(c.official_decision_url, "rm-url", "查看裁决报告原件 ↗") : "";
+    setHTML("#drawerBody", '<div class="detail-inner content-detail"><div class="di-cat">' + esc(drawerLabel) + '</div>' +
       '<div class="cd-title">' + esc(c.nameZh || "") + '</div><div class="cd-title-en">' + esc(c.name || "") + '</div>' +
       '<p class="cd-text">' + esc(c.factsZh || c.facts || "") + '</p><h4>裁判要旨</h4><p class="cd-text">' + esc(c.holdingZh || c.holding || "") + '</p>' +
-      steps + '<div class="di-sec"><h4>来源</h4><p class="cd-src">' + esc(c.source || "") + '</p>' + urlHTML(c.sourceUrl, "rm-url", "查看来源 ↗") + "</div></div>");
+      steps + '<div class="di-sec"><h4>来源</h4><p class="cd-src">' + esc(c.source || "") + '</p>' + verifyHtml + urlHTML(c.sourceUrl, "rm-url", "查看来源 ↗") + decHtml + "</div></div>");
     var p = $("#wordDrawer .drawer-panel"); if (p) p.classList.add("is-content");
     var wd = $("#wordDrawer"); if (wd) wd.hidden = false;
   }
@@ -2647,7 +2838,7 @@
       '<h1 class="lr-title-en">' + esc(doc.title) + '</h1>' +
       (doc.titleZh ? '<div class="lr-title-zh">' + esc(doc.titleZh) + '</div>' : "") +
       '<div class="lrh-meta-grid">' +
-        '<div class="lrh-meta-cell"><span class="lrh-mk">原文出处</span><span class="lrh-mv">' + (safeUrl(doc.sourceUrl) ? urlHTML(doc.sourceUrl, "lr-url", "官方来源 ↗") : esc(doc.source || "—")) + (doc.source && safeUrl(doc.sourceUrl) ? '<em class="lrh-src-name">' + esc(String(doc.source).slice(0, 60)) + '</em>' : "") + '</span></div>' +
+        '<div class="lrh-meta-cell"><span class="lrh-mk">原文出处</span><span class="lrh-mv">' + (safeUrl(doc.sourceUrl) ? urlHTML(doc.sourceUrl, "lr-url", "官方来源 ↗") : esc(doc.source || "—")) + (docVerifyText(doc) ? '<em class="lrh-src-name">' + esc(docVerifyText(doc)) + '</em>' : (doc.source && safeUrl(doc.sourceUrl) ? '<em class="lrh-src-name">' + esc(String(doc.source).slice(0, 60)) + '</em>' : "")) + '</span></div>' +
         '<div class="lrh-meta-cell"><span class="lrh-mk">法域</span><span class="lrh-mv">' + esc(doc.jurisdiction || "—") + '</span></div>' +
         '<div class="lrh-meta-cell"><span class="lrh-mk">文献类型</span><span class="lrh-mv">' + esc(KIND_ZH[doc.kind] || doc.kind || "文献") + (doc.category ? " · " + esc(doc.category) : "") + '</span></div>' +
         '<div class="lrh-meta-cell"><span class="lrh-mk">年份 / 篇幅</span><span class="lrh-mv">' + esc(doc.year || "—") + (doc.subtitle ? ' · <span class="lrh-sub-mini">' + esc(String(doc.subtitle).slice(0, 40)) + '</span>' : "") + '</span></div>' +
@@ -2861,7 +3052,7 @@
       }
     } else if (reader.asideTab === "intro") {
       html += '<div class="lr-aside-pad">' + (doc.introZh ? '<p>' + esc(doc.introZh) + '</p>' : '<p>本篇暂无导读。</p>') +
-        '<dl class="lr-meta-dl"><dt>法域/准据法</dt><dd>' + esc(doc.jurisdiction || "—") + '</dd><dt>年份</dt><dd>' + esc(doc.year || "—") + '</dd><dt>当事人/机构</dt><dd>' + esc(doc.subtitle || "—") + '</dd><dt>难度</dt><dd>' + esc(doc.level || "—") + '</dd><dt>篇幅</dt><dd>' + fmtNum(doc.wordCount) + ' 词 · ' + (doc.sections || []).length + ' 节</dd><dt>中文文本</dt><dd>' + esc(doc.zhSource || "—") + '</dd><dt>来源</dt><dd>' + esc(doc.source || "—") + ' ' + (safeUrl(doc.sourceUrl) ? urlHTML(doc.sourceUrl, "lr-url", "官方原文 ↗") : "") + '</dd></dl>' +
+        '<dl class="lr-meta-dl"><dt>法域/准据法</dt><dd>' + esc(doc.jurisdiction || "—") + '</dd><dt>年份</dt><dd>' + esc(doc.year || "—") + '</dd><dt>当事人/机构</dt><dd>' + esc(doc.subtitle || "—") + '</dd><dt>难度</dt><dd>' + esc(doc.level || "—") + '</dd><dt>篇幅</dt><dd>' + fmtNum(doc.wordCount) + ' 词 · ' + (doc.sections || []).length + ' 节</dd><dt>中文文本</dt><dd>' + esc(doc.zhSource || "—") + '</dd>' + (docVerifyText(doc) ? '<dt>核验状态</dt><dd>' + esc(docVerifyText(doc)) + '</dd>' : "") + '<dt>来源</dt><dd>' + esc(doc.source || "—") + ' ' + (safeUrl(doc.sourceUrl) ? urlHTML(doc.sourceUrl, "lr-url", "官方原文 ↗") : "") + '</dd></dl>' +
         '</div>';
 
       html += '<div class="lr-aside-pad" style="padding-top:0" data-topics-mount="1"></div>';
@@ -5931,30 +6122,28 @@
     b.classList.toggle("is-online", !!account.user);
     if (l) l.textContent = account.user || "登录同步";
   }
-  function applyRemoteState(remote) {
-    if (!remote || typeof remote !== "object") return;
-    account.applying = true;
-    try {
-      Object.keys(remote).forEach(function (k) { state[k] = remote[k]; });
-      syncDerivedState();
-      try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {}
-      vocab = ALL.concat(state.custom || []);
-      vocab.forEach(function (v) { if (v.term) VOCAB_ALL_MAP[v.term.toLowerCase().trim()] = v; });
-      updateBadges();
-      if (currentView === "wordbook") renderWordbook();
-      else if (currentView === "wrongbook") renderWrongbook();
-      else if (currentView === "dashboard") renderDashboard();
-      else if (currentView === "terms") renderTerms();
-      else if (currentView === "train") renderTrainSetup();
-    } catch (e) {} finally { account.applying = false; }
-  }
   function pullAccountState() {
-    if (!account.user) return;
-    fetch("/api/account/state", { cache: "no-store" }).then(function (r) {
-      return r.ok ? r.json() : null;
+    if (!account.user) return Promise.resolve(null);
+    var uAtStart = account.user;
+    return fetch("/api/account/state", { cache: "no-store" }).then(function (r) {
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      return r.json();
     }).then(function (d) {
-      if (d && d.user === account.user) applyRemoteState(d.state);
-    }).catch(function () {});
+      if (!d || !account.user || d.user !== uAtStart || account.user !== d.user) return null;
+      var remoteSt = d.state || {};
+      var remoteVer = Number(d.stateVersion || 0);
+      var merged = mergeStates(state, remoteSt);
+      applyMergedState(merged);
+      account.baseVersion = remoteVer;
+      // 若本地合入后还有云端没有的增量，安排上传收敛；否则保持干净不空转上传
+      if (JSON.stringify(merged) !== JSON.stringify(remoteSt)) {
+        account.dirty = true; account.dirtySeq++;
+        scheduleAccountSync();
+      } else {
+        account.dirty = false;
+      }
+      return d;
+    }).catch(function () { return null; });
   }
   function connectAccountSync() {
     if (!account.available || account.es || typeof EventSource === "undefined") return;
@@ -5964,7 +6153,7 @@
       es.addEventListener("account", function (e) {
         try {
           var d = JSON.parse(e.data);
-          if (d.user === account.user) pullAccountState();
+          if (d.user === account.user && Number(d.version || 0) !== Number(account.baseVersion || 0)) pullAccountState();
         } catch (err) {}
       });
       es.onerror = function () { es.close(); account.es = null; };
@@ -5975,41 +6164,96 @@
     var m = $("#accountModal"), body = $("#accountBody"); if (!m || !body) return;
     m.hidden = false;
     if (account.user) {
-      body.innerHTML = '<div class="account-status">已登录：<b>' + esc(account.user) + '</b> · 学习进度自动同步到服务端</div>' +
-        '<p class="account-note">在手机或另一台电脑打开同一地址，登录同一账号，即可看到相同的生词本、错题本、已掌握词条与训练历史。</p>' +
+      var syncInfo = account.lastSyncAt ? ("上次确认同步 " + new Date(account.lastSyncAt).toLocaleTimeString()) : "尚未完成本轮同步确认";
+      body.innerHTML = '<div class="account-status">已登录：<b>' + esc(account.user) + '</b> · <span id="accSyncStateTxt">' + esc(syncInfo) + '</span></div>' +
+        '<p class="account-note">在手机或另一台电脑打开同一地址，登录同一账号，学习进度会按字段合并同步（不静默覆盖新数据）。</p>' +
         '<div class="account-actions"><button type="button" class="btn-solid btn-sm" id="accSyncNow">立即同步</button>' +
-        '<button type="button" class="btn-outline btn-sm" id="accLogout">退出登录</button></div>';
-      on("#accSyncNow", "click", function () { uploadAccountState(); toast("已上传当前学习进度"); });
+        '<button type="button" class="btn-outline btn-sm" id="accLogout">退出登录</button></div>' +
+        '<details class="account-pw-box" style="margin-top:12px"><summary class="text-action" style="cursor:pointer">修改账号密码</summary>' +
+        '<div class="field" style="margin-top:8px"><input type="password" id="accOldPw" placeholder="当前密码" autocomplete="current-password"></div>' +
+        '<div class="field"><input type="password" id="accNewPw" placeholder="新密码（至少 6 位）" autocomplete="new-password"></div>' +
+        '<button type="button" class="btn-outline btn-sm" id="accChgPwBtn">确认修改密码</button></details>';
+      on("#accSyncNow", "click", function () {
+        var btn = $("#accSyncNow"); if (!btn || btn.disabled) return;
+        btn.disabled = true; btn.textContent = "同步中…";
+        uploadAccountState(true).then(function () {
+          var el = $("#accSyncStateTxt"); if (el) el.textContent = "刚刚已确认同步到服务端";
+          toast("已上传并获服务端确认（版本 v" + account.baseVersion + "）");
+        }).catch(function (e) {
+          toast("同步未完成：" + (e && e.message ? e.message : "网络错误"), true);
+        }).then(function () {
+          btn.disabled = false; btn.textContent = "立即同步";
+        });
+      });
+      on("#accChgPwBtn", "click", function () {
+        var oldPw = ($("#accOldPw") || {}).value || "", newPw = ($("#accNewPw") || {}).value || "";
+        fetch("/api/account/password", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ oldPassword: oldPw, newPassword: newPw })
+        }).then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
+          .then(function (res) {
+            if (!res.ok) { toast(res.d.error || "修改失败", true); return; }
+            toast("账号密码已修改（其它设备的旧登录已失效）");
+          }).catch(function () { toast("网络错误，密码未修改", true); });
+      });
       on("#accLogout", "click", function () {
-        fetch("/api/account/logout", { method: "POST" }).then(function () {
-          account.user = null; updateAccountUI(); closeAccountModal(); toast("已退出，当前仅保存在本机");
-        }).catch(function () { toast("退出失败"); });
+        clearTimeout(account.syncTimer);
+        fetch("/api/account/logout", { method: "POST", body: "{}" }).then(function (r) {
+          if (!r.ok) { toast("退出失败，请重试", true); return; }
+          if (account.es) { try { account.es.close(); } catch (e) {} account.es = null; }
+          account.user = null; account.baseVersion = 0; account.dirty = false;
+          updateAccountUI(); closeAccountModal();
+          toast("已退出，当前进度保留在本机浏览器");
+        }).catch(function () { toast("退出失败：网络连接异常", true); });
       });
     } else {
-      body.innerHTML = '<p class="account-note" style="margin-top:0">注册或登录后，生词本、错题本、已掌握标记与训练历史保存在服务端；手机与电脑登录同一账号即可共享。</p>' +
-        '<div class="field"><label>用户名</label><input type="text" id="accUser" placeholder="例如：smile" autocomplete="username"></div>' +
-        '<div class="field"><label>密码（可留空）</label><input type="password" id="accPass" placeholder="留空则免密登录，仅用于可信网络" autocomplete="current-password"></div>' +
+      body.innerHTML = '<p class="account-note" style="margin-top:0">注册或登录后，生词本、错题本、已掌握标记与训练历史保存在服务端；手机与电脑登录同一账号即可共享。密码至少 6 位。</p>' +
+        '<div class="field"><label>用户名</label><input type="text" id="accUser" placeholder="请输入用户名" autocomplete="username"></div>' +
+        '<div class="field"><label>密码</label><input type="password" id="accPass" placeholder="至少 6 位密码" autocomplete="current-password"></div>' +
         '<div class="account-actions"><button type="button" class="btn-solid btn-sm" id="accLogin">登录</button>' +
         '<button type="button" class="btn-outline btn-sm" id="accRegister">注册并登录</button></div>' +
-        '<p class="account-note">手机访问：与电脑连同一 WiFi，打开命令行显示的局域网地址（如 http://192.168.x.x:8765/），再登录同一账号。</p>';
+        '<p class="account-note">手机访问：直接打开公网地址即可登录同一账号（无需与电脑同一 WiFi）。</p>';
       function auth(action) {
         var u = ($("#accUser") || {}).value.trim(), p = ($("#accPass") || {}).value || "";
         if (!u) { toast("请输入用户名"); return; }
+        if (p.length < 6) { toast("密码不能为空且至少 6 位"); return; }
+        var btnL = $("#accLogin"), btnR = $("#accRegister");
+        btnL.disabled = true; btnR.disabled = true;
+        var prevLocalUser = "";
+        try { prevLocalUser = localStorage.getItem("legalease_last_user") || ""; } catch (e) {}
         fetch("/api/account/" + action, {
           method: "POST", headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ username: u, password: p })
-        }).then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
+        }).then(function (r) { return r.json().then(function (d) { return { ok: r.ok, status: r.status, d: d }; }); })
           .then(function (res) {
-            if (!res.ok) { toast(res.d.error || "操作失败"); return; }
+            if (!res.ok) { toast(res.d.error || "操作失败"); btnL.disabled = false; btnR.disabled = false; return; }
+            // 服务端已确认身份；处理本地与云端状态合并（切换账号时隔离上一账号数据）
             account.user = res.d.user;
+            account.available = true;
+            account.baseVersion = Number(res.d.stateVersion || 0);
+            account.dirty = false;
             updateAccountUI();
+            try { localStorage.setItem("legalease_last_user", account.user); } catch (e) {}
             var remote = res.d.state || {};
-            if (Object.keys(remote).length) applyRemoteState(remote);
-            else uploadAccountState();
+            var merged;
+            if (prevLocalUser && prevLocalUser !== account.user) {
+              // 不同账号共用同一浏览器：不合并上一账号本地缓存，仅采用本账号云端数据
+              merged = mergeStates(defaultState(), remote);
+            } else {
+              merged = mergeStates(state, remote);
+            }
+            applyMergedState(merged);
             connectAccountSync();
-            closeAccountModal();
-            toast("已登录：" + res.d.user + "，学习进度同步中");
-          }).catch(function () { toast("连接失败，请确认后台服务已开启"); });
+            return uploadAccountState(true).then(function (upRes) {
+              closeAccountModal();
+              toast(action === "register" ? "注册成功，进度已保存到服务端" : ("已登录：" + res.d.user + "，学习进度已合并并获服务端确认"));
+            }).catch(function (upErr) {
+              closeAccountModal();
+              toast("身份已登录，但进度上传未获服务端确认：" + (upErr && upErr.message ? upErr.message : "网络错误"), true);
+            });
+          }).catch(function () {
+            toast("连接失败，请确认后台服务已开启或检查网络"); btnL.disabled = false; btnR.disabled = false;
+          });
       }
       on("#accLogin", "click", function () { auth("login"); });
       on("#accRegister", "click", function () { auth("register"); });
@@ -6030,11 +6274,11 @@
       if (d.user) {
         account.user = d.user;
         updateAccountUI();
-        pullAccountState();
-        connectAccountSync();
+        try { localStorage.setItem("legalease_last_user", account.user); } catch (e) {}
+        pullAccountState().then(function () { connectAccountSync(); });
       } else updateAccountUI();
     }).catch(function () {
-      var b = $("#accountBtn"); if (b) b.hidden = true; // 纯静态托管下隐藏账号入口
+      var b = $("#accountBtn"); if (b) b.hidden = true; // 纯静态托管（如 GitHub Pages）下隐藏账号入口
     });
   }
 

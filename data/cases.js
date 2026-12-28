@@ -56,7 +56,17 @@ window.CONTENT.cases = [
       ],
       "step4_reasoning": "先排除间接征收（投资者仍控制投资、未实质剥夺）→ 以条约序言的稳定性目标认定 FET 客观违反 → 以许可稳定条款认定保护伞违反 → 必要性累积要件未满足且第XI条非自裁 → 判赔1.332亿美元。",
       "step5_chineseStudentTakeaway": "中国法学生应重点掌握：合同违约与条约违约的分层、稳定条款在中东欧/拉美投资争议中的作用、以及「自裁条款须明示」的解释方法；同时注意本裁决保护伞部分已被2007年撤销决定部分撤销。"
-    }
+    },
+    "legal_instrument_type": "case",
+    "summary_disclaimer": "团队教学研读摘要（非判决原文或官方裁判摘要）",
+    "decision_date": "2005-05-12",
+    "official_citation": "ICSID Case No. ARB/01/8",
+    "official_decision_url": "https://icsidfiles.worldbank.org/icsid/ICSIDBLOBS/OnlineAwards/C4/DC504_En.pdf",
+    "source_metadata_review_state": "verified",
+    "review_state": "pending_review",
+    "verification_status": "Pending review",
+    "verification_note": "案件名称、案号/日期、来源链接等来源元数据已与官方页面核对一致（已核对官方日期与文号）；facts/holding/reasoning 等为团队教学研读摘要，未作为判决逐字原文核验，故标记为待核验。",
+    "last_verified_at": "2026-12-28T18:40:45+08:00"
   },
   {
     "id": "CA002",
@@ -105,7 +115,17 @@ window.CONTENT.cases = [
       ],
       "step4_reasoning": "确认许可义务相对人为 TGN，CMS 无阿根廷法履行请求权→指出仲裁庭对第II(2)(c)条赋予少数股东地位的推理缺漏→依第52(1)(e)条仅撤销该认定→其余部分依第52(3)条存续。",
       "step5_chineseStudentTakeaway": "学习区分「撤销审查」与「上诉复审」，理解 lacuna、dispositif、severable 三个术语在仲裁文书中的精确含义；引用 CMS 实体裁决保护伞结论时必须同步注明后续部分撤销。"
-    }
+    },
+    "legal_instrument_type": "case",
+    "summary_disclaimer": "团队教学研读摘要（非判决原文或官方裁判摘要）",
+    "decision_date": "2007-09-25",
+    "official_citation": "ICSID Case No. ARB/01/8 (Annulment Proceeding)",
+    "official_decision_url": "https://icsidfiles.worldbank.org/icsid/ICSIDBLOBS/OnlineAwards/C4/DC687_En.pdf",
+    "source_metadata_review_state": "verified",
+    "review_state": "pending_review",
+    "verification_status": "Pending review",
+    "verification_note": "案件名称、案号/日期、来源链接等来源元数据已与官方页面核对一致（已核对官方日期与文号）；facts/holding/reasoning 等为团队教学研读摘要，未作为判决逐字原文核验，故标记为待核验。",
+    "last_verified_at": "2026-12-28T18:40:45+08:00"
   },
   {
     "id": "CA003",
@@ -156,7 +176,17 @@ window.CONTENT.cases = [
       ],
       "step4_reasoning": "确认违反第XI条→认定与海龟保护相关、落入第XX(g)条→因强制性、僵化与程序不公未通过引言→推翻专家组步骤顺序，确立两步法。",
       "step5_chineseStudentTakeaway": "掌握 chapeau 与「任意/不合理歧视」的双层标准，以及「先例外、后引言」的论证顺序；注意区分 WTO 秘书处官方摘要与上诉机构报告原文的来源层级。"
-    }
+    },
+    "legal_instrument_type": "case",
+    "summary_disclaimer": "团队教学研读摘要（非判决原文或官方裁判摘要）",
+    "decision_date": "1998-10-12",
+    "official_citation": "WT/DS58/AB/R, AB-1998-4",
+    "official_decision_url": "https://www.wto.org/English/Tratop_E/dispu_e/58abr.pdf",
+    "source_metadata_review_state": "verified",
+    "review_state": "pending_review",
+    "verification_status": "Pending review",
+    "verification_note": "案件名称、案号/日期、来源链接等来源元数据已与官方页面核对一致（已核对官方日期与文号）；facts/holding/reasoning 等为团队教学研读摘要，未作为判决逐字原文核验，故标记为待核验。当前 sourceUrl 指向 WTO 官方《Dispute Settlement: One-Page Case Summaries 1995–2025》摘要汇编 PDF，已另补 official_decision_url 指向对应上诉机构报告原件 PDF。",
+    "last_verified_at": "2026-12-28T18:40:45+08:00"
   },
   {
     "id": "CA004",
@@ -206,7 +236,17 @@ window.CONTENT.cases = [
       ],
       "step4_reasoning": "整体审查措施文本与适用→确认仍违反第XI:1条→以善意谈判努力与「效力相当」的灵活性认定通过引言→否定「必须缔结协定」主张。",
       "step5_chineseStudentTakeaway": "对比 CA003 与 CA004，体会相同争端中「措施设计微调」如何改变第XX条引言审查结果；掌握 comparable in effectiveness、best efforts 等执行程序高频表达。"
-    }
+    },
+    "legal_instrument_type": "case",
+    "summary_disclaimer": "团队教学研读摘要（非判决原文或官方裁判摘要）",
+    "decision_date": "2001-10-22",
+    "official_citation": "WT/DS58/AB/RW, AB-2001-4",
+    "official_decision_url": "https://www.wto.org/English/Tratop_E/dispu_e/58abrw_e.pdf",
+    "source_metadata_review_state": "verified",
+    "review_state": "pending_review",
+    "verification_status": "Pending review",
+    "verification_note": "案件名称、案号/日期、来源链接等来源元数据已与官方页面核对一致（已核对官方日期与文号）；facts/holding/reasoning 等为团队教学研读摘要，未作为判决逐字原文核验，故标记为待核验。当前 sourceUrl 指向 WTO 官方《Dispute Settlement: One-Page Case Summaries 1995–2025》摘要汇编 PDF，已另补 official_decision_url 指向对应上诉机构报告原件 PDF。",
+    "last_verified_at": "2026-12-28T18:40:45+08:00"
   },
   {
     "id": "CA005",
@@ -258,7 +298,15 @@ window.CONTENT.cases = [
       ],
       "step4_reasoning": "解释第41条确认临时措施拘束力并认定美国未遵守→认定未通知违反第36(1)(b)并连带违反(a)(c)→确认个人权利→区分规则本身与本案适用，认定程序失权违反第36(2)。",
       "step5_chineseStudentTakeaway": "对比 VCLT 第27条理解「不得以国内法/国内程序规则抗辩国际义务」；注意本案判决主文 PDF 未能核验，本条事实与要旨依据 ICJ 官方案件概述，引用时不得伪称已逐字阅读判决书。"
-    }
+    },
+    "legal_instrument_type": "case",
+    "summary_disclaimer": "团队教学研读摘要（非判决原文或官方裁判摘要）",
+    "decision_date": "2001-06-27",
+    "source_metadata_review_state": "verified",
+    "review_state": "pending_review",
+    "verification_status": "Pending review",
+    "verification_note": "案件名称、案号/日期、来源链接等来源元数据已与官方页面核对一致（已核对官方日期与文号）；facts/holding/reasoning 等为团队教学研读摘要，未作为判决逐字原文核验，故标记为待核验。另：ICJ 判决 PDF 原文此前受 Cloudflare 拦截未能直连核验，本次已核实官方案件概述页（LaGrand、27 June 2001）。",
+    "last_verified_at": "2026-12-28T18:40:45+08:00"
   },
   {
     "id": "CA006",
@@ -306,7 +354,15 @@ window.CONTENT.cases = [
       ],
       "step4_reasoning": "先依第1条判定公约是否适用→依第6条确认当事人是否排除或变更→依第7条解释→按第35、74条确定义务与救济。",
       "step5_chineseStudentTakeaway": "掌握「营业地标准」与第1(1)(b)项冲突法引致路径（须查缔约国保留声明），并以原文训练 must / may not exceed / unless 等规范语气。"
-    }
+    },
+    "legal_instrument_type": "treaty",
+    "instrument_type_note": "国际条约/立法文件，非司法判例；不在判例摘要列表中混同展示",
+    "summary_disclaimer": "团队教学研读摘要（非判决原文或官方裁判摘要）",
+    "source_metadata_review_state": "verified",
+    "review_state": "verified",
+    "verification_status": "Text verified",
+    "verification_note": "该条为法律文件（条约/示范法）研读材料而非判例，已在 kind 与 instrument 类型字段中明确区分；官方文本链接已核对。",
+    "last_verified_at": "2026-12-28T18:40:45+08:00"
   },
   {
     "id": "CA007",
@@ -356,7 +412,15 @@ window.CONTENT.cases = [
       ],
       "step4_reasoning": "先依第2条确认是否属公约适用范围→依第26、27条判断履约义务→依第31条解释用语→如有无效或终止抗辩再检视第53、62条累积条件。",
       "step5_chineseStudentTakeaway": "重点训练 without prejudice to、may not invoke ... as justification、unless + (a) and (b) 等条件与但书结构，避免将「不得援引国内法」绝对化。"
-    }
+    },
+    "legal_instrument_type": "treaty",
+    "instrument_type_note": "国际条约/立法文件，非司法判例；不在判例摘要列表中混同展示",
+    "summary_disclaimer": "团队教学研读摘要（非判决原文或官方裁判摘要）",
+    "source_metadata_review_state": "verified",
+    "review_state": "verified",
+    "verification_status": "Text verified",
+    "verification_note": "该条为法律文件（条约/示范法）研读材料而非判例，已在 kind 与 instrument 类型字段中明确区分；官方文本链接已核对。",
+    "last_verified_at": "2026-12-28T18:40:45+08:00"
   },
   {
     "id": "CA008",
@@ -406,6 +470,14 @@ window.CONTENT.cases = [
       ],
       "step4_reasoning": "以第5条限定法院角色→第7、8条确认仲裁协议效力与法院移交义务→第16条确认仲裁庭管辖权→第34条限定撤销审查。",
       "step5_chineseStudentTakeaway": "区分「示范法/条约/国内法」三种法律渊源；掌握 except where so provided、shall be treated as、shall not entail ipso jure 等立法句式。"
-    }
+    },
+    "legal_instrument_type": "model_law",
+    "instrument_type_note": "UNCITRAL 国际商事仲裁示范法（示范立法文本，非国际条约、非司法判例）",
+    "summary_disclaimer": "团队教学研读摘要（非判决原文或官方裁判摘要）",
+    "source_metadata_review_state": "verified",
+    "review_state": "verified",
+    "verification_status": "Text verified",
+    "verification_note": "该条为法律文件（条约/示范法）研读材料而非判例，已在 kind 与 instrument 类型字段中明确区分；官方文本链接已核对。",
+    "last_verified_at": "2026-12-28T18:40:45+08:00"
   }
 ];

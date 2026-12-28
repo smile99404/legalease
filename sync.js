@@ -1,5 +1,6 @@
-/* 前端内容自动同步：监听管理后台的数据变更，自动刷新页面。
- * 在 GitHub Pages 等纯静态托管下无 /api/version，脚本静默退出，不影响线上版。
+/* 前端内容自动同步：SSE 实时推送 + 每 6 秒版本轮询兜底。
+ * 后台保存后前端自动更新，保留当前板块与滚动位置；输入中则提示手动刷新。
+ * 在纯静态托管（无 /api/version）下静默退出。
  */
 (function () {
   'use strict';
@@ -7,6 +8,8 @@
   if (location.pathname === '/admin' || location.pathname === '/admin/' || location.pathname.endsWith('admin.html')) return;
 
   var banner = null;
+  var knownVersion = null;
+  var reloading = false;
 
   function showBanner(info) {
     if (banner) return;
@@ -15,7 +18,7 @@
       'border:1px solid #9a7b47;padding:10px 14px;font:13px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC",sans-serif;' +
       'box-shadow:0 4px 16px rgba(0,0,0,.2);display:flex;align-items:center;gap:12px';
     var text = document.createElement('span');
-    text.textContent = '内容已更新：' + (info.label || '') + ' ' + (info.action || '') + '（' + (info.at || '') + '）';
+    text.textContent = '内容已更新：' + (info.label || '') + '（' + (info.at || '') + '）';
     var btn = document.createElement('button');
     btn.textContent = '立即刷新';
     btn.style.cssText = 'border:1px solid #9a7b47;background:transparent;color:#f4f1ea;padding:3px 9px;cursor:pointer';
@@ -26,11 +29,13 @@
   }
 
   function reload() {
-    var y = window.scrollY;
-    var hash = location.hash;
-    try { sessionStorage.setItem('__le_scroll_y', String(y)); } catch (e) {}
+    if (reloading) return;
+    reloading = true;
+    try {
+      sessionStorage.setItem('__le_scroll_y', String(window.scrollY));
+      sessionStorage.setItem('__le_hash', location.hash || '');
+    } catch (e) {}
     location.reload();
-    if (hash) location.hash = hash;
   }
 
   function hasActiveInput() {
@@ -41,33 +46,55 @@
   }
 
   function onChange(info) {
+    if (reloading) return;
     if (hasActiveInput()) { showBanner(info); return; }
     reload();
   }
 
-  fetch('/api/version', { cache: 'no-store' }).then(function (r) {
-    if (!r.ok) throw new Error('no backend');
-    return r.json();
-  }).then(function () {
-    var es = new EventSource('/api/events');
-    es.addEventListener('change', function (e) {
-      try { onChange(JSON.parse(e.data)); } catch (err) {}
-    });
-    es.onerror = function () {
-      es.close();
-      setTimeout(function () {
-        fetch('/api/version', { cache: 'no-store' }).then(function (r) {
-          if (r.ok) location.reload();
-        }).catch(function () {});
-      }, 3000);
-    };
-  }).catch(function () {});
+  function fetchVersion() {
+    return fetch('/api/version', { cache: 'no-store' }).then(function (r) {
+      if (!r.ok) return null;
+      return r.json();
+    }).catch(function () { return null; });
+  }
+
+  fetchVersion().then(function (v) {
+    if (!v) return;
+    knownVersion = v.version;
+    try {
+      var es = new EventSource('/api/events');
+      es.addEventListener('change', function (e) {
+        try {
+          var info = JSON.parse(e.data);
+          if (typeof info.version === 'number' && info.version === knownVersion) return;
+          if (typeof info.version === 'number') knownVersion = info.version;
+          onChange(info);
+        } catch (err) {}
+      });
+      es.onerror = function () { try { es.close(); } catch (e) {} };
+    } catch (e) {}
+    setInterval(function () {
+      if (document.hidden || reloading) return;
+      fetchVersion().then(function (now) {
+        if (now && typeof now.version === 'number' && knownVersion !== null && now.version !== knownVersion) {
+          knownVersion = now.version;
+          onChange(now.lastChange || {});
+        }
+      });
+    }, 6000);
+  });
 
   try {
-    var y = sessionStorage.getItem('__le_scroll_y');
-    if (y !== null) {
+    window.addEventListener('load', function () {
+      var y = sessionStorage.getItem('__le_scroll_y');
+      var h = sessionStorage.getItem('__le_hash');
       sessionStorage.removeItem('__le_scroll_y');
-      window.addEventListener('load', function () { window.scrollTo(0, Number(y) || 0); }, { once: true });
-    }
+      sessionStorage.removeItem('__le_hash');
+      if (h && location.hash !== h) {
+        try { history.replaceState(null, '', h); } catch (e) {}
+        window.dispatchEvent(new HashChangeEvent('hashchange'));
+      }
+      if (y !== null) setTimeout(function () { window.scrollTo(0, Number(y) || 0); }, 120);
+    });
   } catch (e) {}
 })();

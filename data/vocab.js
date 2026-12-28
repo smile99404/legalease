@@ -87,7 +87,17 @@ window.VOCAB_DATA = {
       "exampleZh": "合同是法律上可强制执行的允诺；违反有效合同的一方可能被判赔偿损失。",
       "exampleType": "Source Quote",
       "legalSystem": "Common Law (US)",
-      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/contract (Last reviewed Oct 2025)；音标:Cambridge Dictionary"
+      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/contract (Last reviewed Oct 2025)；音标:Cambridge Dictionary",
+      "source_url": "https://www.law.cornell.edu/wex/contract",
+      "source_organization": "Cornell Legal Information Institute（康奈尔法学院法律信息研究所）",
+      "jurisdiction": "Common Law (US)",
+      "part_of_speech": "n. / v.",
+      "last_verified_at": "2026-12-28T18:40:45+08:00",
+      "example_provenance": "source_quote_unverified",
+      "example_provenance_label": "标注为来源引例但未通过逐字核验（疑似改写或来源受限）",
+      "review_state": "pending_review",
+      "verification_status": "Pending review",
+      "review_note": "标注为 Source Quote，但在所引可访问来源页中未找到逐字一致的完整例句（最高片段匹配度约 71%），疑似改写或非原文摘录；建议人工确认后改为团队改写例句或更换引文。"
     },
     {
       "id": "CT002",
@@ -107,7 +117,17 @@ window.VOCAB_DATA = {
       "exampleZh": "要约与承诺共同构成合意，这是成立合同的必要要素。",
       "exampleType": "Original Teaching Example",
       "legalSystem": "Common Law (US)",
-      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/offer ；元照英美法词典（欧路词典内置）"
+      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/offer ；元照英美法词典（欧路词典内置）",
+      "source_url": "https://www.law.cornell.edu/wex/offer",
+      "source_organization": "Cornell Legal Information Institute（康奈尔法学院法律信息研究所）",
+      "jurisdiction": "Common Law (US)",
+      "part_of_speech": "n. / v.",
+      "last_verified_at": "2026-12-28T18:40:45+08:00",
+      "example_provenance": "team_written_example",
+      "example_provenance_label": "团队编写教学例句（非外部原文引例）",
+      "review_state": "pending_review",
+      "verification_status": "Pending review",
+      "review_note": "教学例句系团队自行编写，无需逐字匹配外部来源；词条释义与例句译文待人工审校。"
     },
     {
       "id": "CT003",
@@ -126,7 +146,17 @@ window.VOCAB_DATA = {
       "exampleZh": "有效的承诺通常须与要约条款一致；改变条款的答复是反要约而非承诺。",
       "exampleType": "Original Teaching Example",
       "legalSystem": "Common Law (US)",
-      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/acceptance ；元照英美法词典（欧路词典内置）"
+      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/acceptance ；元照英美法词典（欧路词典内置）",
+      "source_url": "https://www.law.cornell.edu/wex/acceptance",
+      "source_organization": "Cornell Legal Information Institute（康奈尔法学院法律信息研究所）",
+      "jurisdiction": "Common Law (US)",
+      "part_of_speech": "n.",
+      "last_verified_at": "2026-12-28T18:40:45+08:00",
+      "example_provenance": "team_written_example",
+      "example_provenance_label": "团队编写教学例句（非外部原文引例）",
+      "review_state": "pending_review",
+      "verification_status": "Pending review",
+      "review_note": "教学例句系团队自行编写，无需逐字匹配外部来源；词条释义与例句译文待人工审校。"
     },
     {
       "id": "CT004",
@@ -146,7 +176,17 @@ window.VOCAB_DATA = {
       "exampleZh": "当房主付款与粉刷工的粉刷服务相互交换时，即存在对价。",
       "exampleType": "Source Quote",
       "legalSystem": "Common Law (US)",
-      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/consideration ；元照英美法词典（欧路词典内置）"
+      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/consideration ；元照英美法词典（欧路词典内置）",
+      "source_url": "https://www.law.cornell.edu/wex/consideration",
+      "source_organization": "Cornell Legal Information Institute（康奈尔法学院法律信息研究所）",
+      "jurisdiction": "Common Law (US)",
+      "part_of_speech": "n.",
+      "last_verified_at": "2026-12-28T18:40:45+08:00",
+      "example_provenance": "source_quote_unverified",
+      "example_provenance_label": "标注为来源引例但未通过逐字核验（疑似改写或来源受限）",
+      "review_state": "pending_review",
+      "verification_status": "Pending review",
+      "review_note": "标注为 Source Quote，但在所引可访问来源页中未找到逐字一致的完整例句（最高片段匹配度约 38%），疑似改写或非原文摘录；建议人工确认后改为团队改写例句或更换引文。"
     },
     {
       "id": "CT005",
@@ -165,7 +205,17 @@ window.VOCAB_DATA = {
       "exampleZh": "缺乏订约能力的一方（如未成年人）通常可以撤销该合同。",
       "exampleType": "Original Teaching Example",
       "legalSystem": "Common Law (US)",
-      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/capacity ；元照英美法词典（欧路词典内置）"
+      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/capacity ；元照英美法词典（欧路词典内置）",
+      "source_url": "https://www.law.cornell.edu/wex/capacity",
+      "source_organization": "Cornell Legal Information Institute（康奈尔法学院法律信息研究所）",
+      "jurisdiction": "Common Law (US)",
+      "part_of_speech": "n.",
+      "last_verified_at": "2026-12-28T18:40:45+08:00",
+      "example_provenance": "team_written_example",
+      "example_provenance_label": "团队编写教学例句（非外部原文引例）",
+      "review_state": "pending_review",
+      "verification_status": "Pending review",
+      "review_note": "教学例句系团队自行编写，无需逐字匹配外部来源；词条释义与例句译文待人工审校。"
     },
     {
       "id": "CT006",
@@ -183,7 +233,17 @@ window.VOCAB_DATA = {
       "exampleZh": "合意通常通过一方要约、另一方承诺而达成。",
       "exampleType": "Source Quote",
       "legalSystem": "Common Law (US)",
-      "source": "Justia https://www.justia.com/business-operations/contracts/docs/faqs ；Cornell LII Wex"
+      "source": "Justia https://www.justia.com/business-operations/contracts/docs/faqs ；Cornell LII Wex",
+      "source_url": "https://www.justia.com/business-operations/contracts/docs/faqs",
+      "source_organization": "Justia",
+      "jurisdiction": "Common Law (US)",
+      "part_of_speech": "n. phrase",
+      "last_verified_at": "2026-12-28T18:40:45+08:00",
+      "example_provenance": "source_quote_unverified",
+      "example_provenance_label": "标注为来源引例但未通过逐字核验（疑似改写或来源受限）",
+      "review_state": "pending_review",
+      "verification_status": "Pending review",
+      "review_note": "来源页（如 Justia）对自动访问与浏览器测试返回反爬拦截（HTTP 403），未能读取页面核对例句，待人工浏览器复核。"
     },
     {
       "id": "CT007",
@@ -203,7 +263,18 @@ window.VOCAB_DATA = {
       "exampleZh": "当缔约一方未能履行其承诺的义务时，即构成违约。",
       "exampleType": "Source Quote",
       "legalSystem": "Common Law (US)",
-      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/breach_of_contract (Last reviewed Jun 2022)"
+      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/breach_of_contract (Last reviewed Jun 2022)",
+      "source_url": "https://www.law.cornell.edu/wex/breach_of_contract",
+      "source_organization": "Cornell Legal Information Institute（康奈尔法学院法律信息研究所）",
+      "jurisdiction": "Common Law (US)",
+      "part_of_speech": "n. phrase",
+      "last_verified_at": "2026-12-28T18:40:45+08:00",
+      "example_provenance": "source_quote_verified",
+      "example_provenance_label": "来源原文引例（已逐字核对来源页）",
+      "example_verified_url": "https://www.law.cornell.edu/wex/breach_of_contract",
+      "review_state": "verified",
+      "verification_status": "Text verified",
+      "review_note": "例句英文原文已在所引来源页逐字核对一致；词条中文释义与例句中文翻译未作专家审校。"
     },
     {
       "id": "CT008",
@@ -222,7 +293,17 @@ window.VOCAB_DATA = {
       "exampleZh": "当一方未履行构成实质性违约时，另一方可被免除继续履行的义务。",
       "exampleType": "Source Quote",
       "legalSystem": "Common Law (US)",
-      "source": "Justia CACI No.303 https://www.justia.com/trials-litigation/docs/caci/300/303 ；元照英美法词典（欧路词典内置）"
+      "source": "Justia CACI No.303 https://www.justia.com/trials-litigation/docs/caci/300/303 ；元照英美法词典（欧路词典内置）",
+      "source_url": "https://www.justia.com/trials-litigation/docs/caci/300/303",
+      "source_organization": "Justia",
+      "jurisdiction": "Common Law (US)",
+      "part_of_speech": "n. phrase",
+      "last_verified_at": "2026-12-28T18:40:45+08:00",
+      "example_provenance": "source_quote_unverified",
+      "example_provenance_label": "标注为来源引例但未通过逐字核验（疑似改写或来源受限）",
+      "review_state": "pending_review",
+      "verification_status": "Pending review",
+      "review_note": "来源页（如 Justia）对自动访问与浏览器测试返回反爬拦截（HTTP 403），未能读取页面核对例句，待人工浏览器复核。"
     },
     {
       "id": "CT009",
@@ -242,7 +323,18 @@ window.VOCAB_DATA = {
       "exampleZh": "违约的默认救济是金钱损害赔偿。",
       "exampleType": "Source Quote",
       "legalSystem": "Common Law (US)",
-      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/breach_of_contract ；元照英美法词典（欧路词典内置）"
+      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/breach_of_contract ；元照英美法词典（欧路词典内置）",
+      "source_url": "https://www.law.cornell.edu/wex/breach_of_contract",
+      "source_organization": "Cornell Legal Information Institute（康奈尔法学院法律信息研究所）",
+      "jurisdiction": "Common Law (US)",
+      "part_of_speech": "n.",
+      "last_verified_at": "2026-12-28T18:40:45+08:00",
+      "example_provenance": "source_quote_verified",
+      "example_provenance_label": "来源原文引例（已逐字核对来源页）",
+      "example_verified_url": "https://www.law.cornell.edu/wex/breach_of_contract",
+      "review_state": "verified",
+      "verification_status": "Text verified",
+      "review_note": "例句英文原文已在所引来源页逐字核对一致；词条中文释义与例句中文翻译未作专家审校。"
     },
     {
       "id": "CT010",
@@ -262,7 +354,17 @@ window.VOCAB_DATA = {
       "exampleZh": "法院在违约案件中一般不判惩罚性赔偿。",
       "exampleType": "Source Quote",
       "legalSystem": "Common Law (US)",
-      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/damages ；Justia"
+      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/damages ；Justia",
+      "source_url": "https://www.law.cornell.edu/wex/damages",
+      "source_organization": "Cornell Legal Information Institute（康奈尔法学院法律信息研究所）",
+      "jurisdiction": "Common Law (US)",
+      "part_of_speech": "n. (pl.)",
+      "last_verified_at": "2026-12-28T18:40:45+08:00",
+      "example_provenance": "source_quote_unverified",
+      "example_provenance_label": "标注为来源引例但未通过逐字核验（疑似改写或来源受限）",
+      "review_state": "pending_review",
+      "verification_status": "Pending review",
+      "review_note": "标注为 Source Quote，但在所引可访问来源页中未找到逐字一致的完整例句（最高片段匹配度约 25%），疑似改写或非原文摘录；建议人工确认后改为团队改写例句或更换引文。"
     },
     {
       "id": "CT011",
@@ -281,7 +383,17 @@ window.VOCAB_DATA = {
       "exampleZh": "实际履行通常仅在处理如不动产等独特标的时判予。",
       "exampleType": "Source Quote",
       "legalSystem": "Common Law (US)",
-      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/specific_performance (Last reviewed Jun 2024)"
+      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/specific_performance (Last reviewed Jun 2024)",
+      "source_url": "https://www.law.cornell.edu/wex/specific_performance",
+      "source_organization": "Cornell Legal Information Institute（康奈尔法学院法律信息研究所）",
+      "jurisdiction": "Common Law (US)",
+      "part_of_speech": "n. phrase",
+      "last_verified_at": "2026-12-28T18:40:45+08:00",
+      "example_provenance": "source_quote_unverified",
+      "example_provenance_label": "标注为来源引例但未通过逐字核验（疑似改写或来源受限）",
+      "review_state": "pending_review",
+      "verification_status": "Pending review",
+      "review_note": "标注为 Source Quote，但在所引可访问来源页中未找到逐字一致的完整例句（最高片段匹配度约 17%），疑似改写或非原文摘录；建议人工确认后改为团队改写例句或更换引文。"
     },
     {
       "id": "CT012",
@@ -300,7 +412,17 @@ window.VOCAB_DATA = {
       "exampleZh": "当事人可用约定损害赔偿条款预先确定违约方应付金额。",
       "exampleType": "Source Quote",
       "legalSystem": "Common Law (US)",
-      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/breach_of_contract ；元照英美法词典（欧路词典内置）"
+      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/breach_of_contract ；元照英美法词典（欧路词典内置）",
+      "source_url": "https://www.law.cornell.edu/wex/breach_of_contract",
+      "source_organization": "Cornell Legal Information Institute（康奈尔法学院法律信息研究所）",
+      "jurisdiction": "Common Law (US)",
+      "part_of_speech": "n. phrase",
+      "last_verified_at": "2026-12-28T18:40:45+08:00",
+      "example_provenance": "source_quote_unverified",
+      "example_provenance_label": "标注为来源引例但未通过逐字核验（疑似改写或来源受限）",
+      "review_state": "pending_review",
+      "verification_status": "Pending review",
+      "review_note": "标注为 Source Quote，但在所引可访问来源页中未找到逐字一致的完整例句（最高片段匹配度约 33%），疑似改写或非原文摘录；建议人工确认后改为团队改写例句或更换引文。"
     },
     {
       "id": "CT013",
@@ -319,7 +441,17 @@ window.VOCAB_DATA = {
       "exampleZh": "撤销与终止不同：撤销使合同自始无效，而终止仅向将来终止合同。",
       "exampleType": "Original Teaching Example",
       "legalSystem": "Common Law (US)",
-      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/rescission ；元照英美法词典（欧路词典内置）"
+      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/rescission ；元照英美法词典（欧路词典内置）",
+      "source_url": "https://www.law.cornell.edu/wex/rescission",
+      "source_organization": "Cornell Legal Information Institute（康奈尔法学院法律信息研究所）",
+      "jurisdiction": "Common Law (US)",
+      "part_of_speech": "n.",
+      "last_verified_at": "2026-12-28T18:40:45+08:00",
+      "example_provenance": "team_written_example",
+      "example_provenance_label": "团队编写教学例句（非外部原文引例）",
+      "review_state": "pending_review",
+      "verification_status": "Pending review",
+      "review_note": "教学例句系团队自行编写，无需逐字匹配外部来源；词条释义与例句译文待人工审校。"
     },
     {
       "id": "CT014",
@@ -338,7 +470,17 @@ window.VOCAB_DATA = {
       "exampleZh": "任何一方均可提前三十日书面通知终止本协议。",
       "exampleType": "Original Teaching Example",
       "legalSystem": "Common Law (US)",
-      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/termination ；元照英美法词典（欧路词典内置）"
+      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/termination ；元照英美法词典（欧路词典内置）",
+      "source_url": "https://www.law.cornell.edu/wex/termination",
+      "source_organization": "Cornell Legal Information Institute（康奈尔法学院法律信息研究所）",
+      "jurisdiction": "Common Law (US)",
+      "part_of_speech": "n.",
+      "last_verified_at": "2026-12-28T18:40:45+08:00",
+      "example_provenance": "team_written_example",
+      "example_provenance_label": "团队编写教学例句（非外部原文引例）",
+      "review_state": "pending_review",
+      "verification_status": "Pending review",
+      "review_note": "教学例句系团队自行编写，无需逐字匹配外部来源；词条释义与例句译文待人工审校。"
     },
     {
       "id": "CT015",
@@ -357,7 +499,17 @@ window.VOCAB_DATA = {
       "exampleZh": "以非法目的订立的合同无效，不可强制执行。",
       "exampleType": "Original Teaching Example",
       "legalSystem": "Common Law (US)",
-      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/void ；元照英美法词典（欧路词典内置）"
+      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/void ；元照英美法词典（欧路词典内置）",
+      "source_url": "https://www.law.cornell.edu/wex/void",
+      "source_organization": "Cornell Legal Information Institute（康奈尔法学院法律信息研究所）",
+      "jurisdiction": "Common Law (US)",
+      "part_of_speech": "adj.",
+      "last_verified_at": "2026-12-28T18:40:45+08:00",
+      "example_provenance": "team_written_example",
+      "example_provenance_label": "团队编写教学例句（非外部原文引例）",
+      "review_state": "pending_review",
+      "verification_status": "Pending review",
+      "review_note": "教学例句系团队自行编写，无需逐字匹配外部来源；词条释义与例句译文待人工审校。"
     },
     {
       "id": "CT016",
@@ -375,7 +527,17 @@ window.VOCAB_DATA = {
       "exampleZh": "未成年人订立的合同通常可由该未成年人选择撤销。",
       "exampleType": "Original Teaching Example",
       "legalSystem": "Common Law (US)",
-      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/voidable ；元照英美法词典（欧路词典内置）"
+      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/voidable ；元照英美法词典（欧路词典内置）",
+      "source_url": "https://www.law.cornell.edu/wex/voidable",
+      "source_organization": "Cornell Legal Information Institute（康奈尔法学院法律信息研究所）",
+      "jurisdiction": "Common Law (US)",
+      "part_of_speech": "adj.",
+      "last_verified_at": "2026-12-28T18:40:45+08:00",
+      "example_provenance": "team_written_example",
+      "example_provenance_label": "团队编写教学例句（非外部原文引例）",
+      "review_state": "pending_review",
+      "verification_status": "Pending review",
+      "review_note": "教学例句系团队自行编写，无需逐字匹配外部来源；词条释义与例句译文待人工审校。"
     },
     {
       "id": "CT017",
@@ -394,7 +556,17 @@ window.VOCAB_DATA = {
       "exampleZh": "卖方明示保证货物一年内无瑕疵。",
       "exampleType": "Original Teaching Example",
       "legalSystem": "Common Law (US); CISG",
-      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/warranty ；元照英美法词典（欧路词典内置）"
+      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/warranty ；元照英美法词典（欧路词典内置）",
+      "source_url": "https://www.law.cornell.edu/wex/warranty",
+      "source_organization": "Cornell Legal Information Institute（康奈尔法学院法律信息研究所）",
+      "jurisdiction": "Common Law (US); CISG",
+      "part_of_speech": "n.",
+      "last_verified_at": "2026-12-28T18:40:45+08:00",
+      "example_provenance": "team_written_example",
+      "example_provenance_label": "团队编写教学例句（非外部原文引例）",
+      "review_state": "pending_review",
+      "verification_status": "Pending review",
+      "review_note": "教学例句系团队自行编写，无需逐字匹配外部来源；词条释义与例句译文待人工审校。"
     },
     {
       "id": "CT018",
@@ -414,7 +586,18 @@ window.VOCAB_DATA = {
       "exampleZh": "在补偿条款中，一方承诺就任何可能的损失或损害向另一方予以补偿。",
       "exampleType": "Source Quote",
       "legalSystem": "Common Law (US)",
-      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/indemnity (Last reviewed Apr 2022)"
+      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/indemnity (Last reviewed Apr 2022)",
+      "source_url": "https://www.law.cornell.edu/wex/indemnity",
+      "source_organization": "Cornell Legal Information Institute（康奈尔法学院法律信息研究所）",
+      "jurisdiction": "Common Law (US)",
+      "part_of_speech": "n.",
+      "last_verified_at": "2026-12-28T18:40:45+08:00",
+      "example_provenance": "source_quote_verified",
+      "example_provenance_label": "来源原文引例（已逐字核对来源页）",
+      "example_verified_url": "https://www.law.cornell.edu/wex/indemnity",
+      "review_state": "verified",
+      "verification_status": "Text verified",
+      "review_note": "例句英文原文已在所引来源页逐字核对一致；词条中文释义与例句中文翻译未作专家审校。"
     },
     {
       "id": "CT019",
@@ -433,7 +616,18 @@ window.VOCAB_DATA = {
       "exampleZh": "不可抗力事件包括火灾、洪水、暴风雨、战争和劳资纠纷等自然与人为事件。",
       "exampleType": "Source Quote",
       "legalSystem": "Common Law (US); Civil Law",
-      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/force_majeure (Last reviewed May 2025)"
+      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/force_majeure (Last reviewed May 2025)",
+      "source_url": "https://www.law.cornell.edu/wex/force_majeure",
+      "source_organization": "Cornell Legal Information Institute（康奈尔法学院法律信息研究所）",
+      "jurisdiction": "Common Law (US); Civil Law",
+      "part_of_speech": "n. phrase",
+      "last_verified_at": "2026-12-28T18:40:45+08:00",
+      "example_provenance": "source_quote_verified",
+      "example_provenance_label": "来源原文引例（已逐字核对来源页）",
+      "example_verified_url": "https://www.law.cornell.edu/wex/force_majeure",
+      "review_state": "verified",
+      "verification_status": "Text verified",
+      "review_note": "例句英文原文已在所引来源页逐字核对一致；词条中文释义与例句中文翻译未作专家审校。"
     },
     {
       "id": "CT020",
@@ -452,7 +646,17 @@ window.VOCAB_DATA = {
       "exampleZh": "若被告履行的先决条件未成就，则被告可能无需履行。",
       "exampleType": "Source Quote",
       "legalSystem": "Common Law (US)",
-      "source": "Justia CACI No.325 https://www.justia.com/trials-litigation/docs/caci/300/325 ；元照英美法词典（欧路词典内置）"
+      "source": "Justia CACI No.325 https://www.justia.com/trials-litigation/docs/caci/300/325 ；元照英美法词典（欧路词典内置）",
+      "source_url": "https://www.justia.com/trials-litigation/docs/caci/300/325",
+      "source_organization": "Justia",
+      "jurisdiction": "Common Law (US)",
+      "part_of_speech": "n. phrase",
+      "last_verified_at": "2026-12-28T18:40:45+08:00",
+      "example_provenance": "source_quote_unverified",
+      "example_provenance_label": "标注为来源引例但未通过逐字核验（疑似改写或来源受限）",
+      "review_state": "pending_review",
+      "verification_status": "Pending review",
+      "review_note": "来源页（如 Justia）对自动访问与浏览器测试返回反爬拦截（HTTP 403），未能读取页面核对例句，待人工浏览器复核。"
     },
     {
       "id": "CT021",
@@ -472,7 +676,17 @@ window.VOCAB_DATA = {
       "exampleZh": "转让人依据转让条款将其收款权利转让给受让人。",
       "exampleType": "Original Teaching Example",
       "legalSystem": "Common Law (US)",
-      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/assignment ；元照英美法词典（欧路词典内置）"
+      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/assignment ；元照英美法词典（欧路词典内置）",
+      "source_url": "https://www.law.cornell.edu/wex/assignment",
+      "source_organization": "Cornell Legal Information Institute（康奈尔法学院法律信息研究所）",
+      "jurisdiction": "Common Law (US)",
+      "part_of_speech": "n.",
+      "last_verified_at": "2026-12-28T18:40:45+08:00",
+      "example_provenance": "team_written_example",
+      "example_provenance_label": "团队编写教学例句（非外部原文引例）",
+      "review_state": "pending_review",
+      "verification_status": "Pending review",
+      "review_note": "教学例句系团队自行编写，无需逐字匹配外部来源；词条释义与例句译文待人工审校。"
     },
     {
       "id": "CT022",
@@ -491,7 +705,17 @@ window.VOCAB_DATA = {
       "exampleZh": "每一合同中都含有善意与公平交易的默示允诺。",
       "exampleType": "Source Quote",
       "legalSystem": "Common Law (US)",
-      "source": "Justia CACI No.325 https://www.justia.com/trials-litigation/docs/caci/300/325 ；Cornell LII Wex"
+      "source": "Justia CACI No.325 https://www.justia.com/trials-litigation/docs/caci/300/325 ；Cornell LII Wex",
+      "source_url": "https://www.justia.com/trials-litigation/docs/caci/300/325",
+      "source_organization": "Justia",
+      "jurisdiction": "Common Law (US)",
+      "part_of_speech": "n. phrase",
+      "last_verified_at": "2026-12-28T18:40:45+08:00",
+      "example_provenance": "source_quote_unverified",
+      "example_provenance_label": "标注为来源引例但未通过逐字核验（疑似改写或来源受限）",
+      "review_state": "pending_review",
+      "verification_status": "Pending review",
+      "review_note": "来源页（如 Justia）对自动访问与浏览器测试返回反爬拦截（HTTP 403），未能读取页面核对例句，待人工浏览器复核。"
     },
     {
       "id": "TT001",
@@ -511,7 +735,18 @@ window.VOCAB_DATA = {
       "exampleZh": "侵权行为是导致他人人身或财产损害的作为或不作为，构成法院可令其承担责任的民事不法行为。",
       "exampleType": "Source Quote",
       "legalSystem": "Common Law (US)",
-      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/tort (Last reviewed Jun 2024)"
+      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/tort (Last reviewed Jun 2024)",
+      "source_url": "https://www.law.cornell.edu/wex/tort",
+      "source_organization": "Cornell Legal Information Institute（康奈尔法学院法律信息研究所）",
+      "jurisdiction": "Common Law (US)",
+      "part_of_speech": "n.",
+      "last_verified_at": "2026-12-28T18:40:45+08:00",
+      "example_provenance": "source_quote_verified",
+      "example_provenance_label": "来源原文引例（已逐字核对来源页）",
+      "example_verified_url": "https://www.law.cornell.edu/wex/tort",
+      "review_state": "verified",
+      "verification_status": "Text verified",
+      "review_note": "例句英文原文已在所引来源页逐字核对一致；词条中文释义与例句中文翻译未作专家审校。"
     },
     {
       "id": "TT002",
@@ -531,7 +766,18 @@ window.VOCAB_DATA = {
       "exampleZh": "过失是指未达到理性人在相同情形下应尽注意程度的行为。",
       "exampleType": "Source Quote",
       "legalSystem": "Common Law (US)",
-      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/negligence (Last reviewed Jul 2023)"
+      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/negligence (Last reviewed Jul 2023)",
+      "source_url": "https://www.law.cornell.edu/wex/negligence",
+      "source_organization": "Cornell Legal Information Institute（康奈尔法学院法律信息研究所）",
+      "jurisdiction": "Common Law (US)",
+      "part_of_speech": "n.",
+      "last_verified_at": "2026-12-28T18:40:45+08:00",
+      "example_provenance": "source_quote_verified",
+      "example_provenance_label": "来源原文引例（已逐字核对来源页）",
+      "example_verified_url": "https://www.law.cornell.edu/wex/negligence",
+      "review_state": "verified",
+      "verification_status": "Text verified",
+      "review_note": "例句英文原文已在所引来源页逐字核对一致；词条中文释义与例句中文翻译未作专家审校。"
     },
     {
       "id": "TT003",
@@ -550,7 +796,17 @@ window.VOCAB_DATA = {
       "exampleZh": "过失之诉的原告须证明被告对其负有注意义务。",
       "exampleType": "Original Teaching Example",
       "legalSystem": "Common Law (US/UK)",
-      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/negligence ；元照英美法词典（欧路词典内置）"
+      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/negligence ；元照英美法词典（欧路词典内置）",
+      "source_url": "https://www.law.cornell.edu/wex/negligence",
+      "source_organization": "Cornell Legal Information Institute（康奈尔法学院法律信息研究所）",
+      "jurisdiction": "Common Law (US/UK)",
+      "part_of_speech": "n. phrase",
+      "last_verified_at": "2026-12-28T18:40:45+08:00",
+      "example_provenance": "team_written_example",
+      "example_provenance_label": "团队编写教学例句（非外部原文引例）",
+      "review_state": "pending_review",
+      "verification_status": "Pending review",
+      "review_note": "教学例句系团队自行编写，无需逐字匹配外部来源；词条释义与例句译文待人工审校。"
     },
     {
       "id": "TT004",
@@ -570,7 +826,17 @@ window.VOCAB_DATA = {
       "exampleZh": "被告的违反义务行为须是原告损害的近因，方能成立过失。",
       "exampleType": "Source Quote",
       "legalSystem": "Common Law (US)",
-      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/negligence ；元照英美法词典（欧路词典内置）"
+      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/negligence ；元照英美法词典（欧路词典内置）",
+      "source_url": "https://www.law.cornell.edu/wex/negligence",
+      "source_organization": "Cornell Legal Information Institute（康奈尔法学院法律信息研究所）",
+      "jurisdiction": "Common Law (US)",
+      "part_of_speech": "n. phrase",
+      "last_verified_at": "2026-12-28T18:40:45+08:00",
+      "example_provenance": "source_quote_unverified",
+      "example_provenance_label": "标注为来源引例但未通过逐字核验（疑似改写或来源受限）",
+      "review_state": "pending_review",
+      "verification_status": "Pending review",
+      "review_note": "标注为 Source Quote，但在所引可访问来源页中未找到逐字一致的完整例句（最高片段匹配度约 50%），疑似改写或非原文摘录；建议人工确认后改为团队改写例句或更换引文。"
     },
     {
       "id": "TT005",
@@ -589,7 +855,18 @@ window.VOCAB_DATA = {
       "exampleZh": "与故意侵权和过失侵权不同，严格责任侵权不取决于被告的注意程度。",
       "exampleType": "Source Quote",
       "legalSystem": "Common Law (US)",
-      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/tort ；元照英美法词典（欧路词典内置）"
+      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/tort ；元照英美法词典（欧路词典内置）",
+      "source_url": "https://www.law.cornell.edu/wex/tort",
+      "source_organization": "Cornell Legal Information Institute（康奈尔法学院法律信息研究所）",
+      "jurisdiction": "Common Law (US)",
+      "part_of_speech": "n. phrase",
+      "last_verified_at": "2026-12-28T18:40:45+08:00",
+      "example_provenance": "source_quote_verified",
+      "example_provenance_label": "来源原文引例（已逐字核对来源页）",
+      "example_verified_url": "https://www.law.cornell.edu/wex/tort",
+      "review_state": "verified",
+      "verification_status": "Text verified",
+      "review_note": "例句英文原文已在所引来源页逐字核对一致；词条中文释义与例句中文翻译未作专家审校。"
     },
     {
       "id": "TT006",
@@ -609,7 +886,21 @@ window.VOCAB_DATA = {
       "exampleZh": "原告须证明诉讼请求权的各项要件方能胜诉。",
       "exampleType": "Original Teaching Example",
       "legalSystem": "Common Law (US/UK)",
-      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/plaintiff ；元照英美法词典（欧路词典内置）"
+      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/plaintiff ；元照英美法词典（欧路词典内置）",
+      "cross_reference_ids": [
+        "GW001"
+      ],
+      "cross_reference_note": "词库内存在同词异类条目（分类/例句不同），暂予保留未合并：GW001",
+      "source_url": "https://www.law.cornell.edu/wex/plaintiff",
+      "source_organization": "Cornell Legal Information Institute（康奈尔法学院法律信息研究所）",
+      "jurisdiction": "Common Law (US/UK)",
+      "part_of_speech": "n.",
+      "last_verified_at": "2026-12-28T18:40:45+08:00",
+      "example_provenance": "team_written_example",
+      "example_provenance_label": "团队编写教学例句（非外部原文引例）",
+      "review_state": "pending_review",
+      "verification_status": "Pending review",
+      "review_note": "教学例句系团队自行编写，无需逐字匹配外部来源；词条释义与例句译文待人工审校。"
     },
     {
       "id": "TT007",
@@ -628,7 +919,21 @@ window.VOCAB_DATA = {
       "exampleZh": "在民事案件中，被告面临的是承担责任而非被判有罪。",
       "exampleType": "Source Quote",
       "legalSystem": "Common Law (US)",
-      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/liability ；元照英美法词典（欧路词典内置）"
+      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/liability ；元照英美法词典（欧路词典内置）",
+      "cross_reference_ids": [
+        "GW002"
+      ],
+      "cross_reference_note": "词库内存在同词异类条目（分类/例句不同），暂予保留未合并：GW002",
+      "source_url": "https://www.law.cornell.edu/wex/liability",
+      "source_organization": "Cornell Legal Information Institute（康奈尔法学院法律信息研究所）",
+      "jurisdiction": "Common Law (US)",
+      "part_of_speech": "n.",
+      "last_verified_at": "2026-12-28T18:40:45+08:00",
+      "example_provenance": "source_quote_unverified",
+      "example_provenance_label": "标注为来源引例但未通过逐字核验（疑似改写或来源受限）",
+      "review_state": "pending_review",
+      "verification_status": "Pending review",
+      "review_note": "标注为 Source Quote，但在所引可访问来源页中未找到逐字一致的完整例句（最高片段匹配度约 0%），疑似改写或非原文摘录；建议人工确认后改为团队改写例句或更换引文。"
     },
     {
       "id": "TT008",
@@ -648,7 +953,22 @@ window.VOCAB_DATA = {
       "exampleZh": "当一方被认定对某事负有法律责任时，即为有责任。",
       "exampleType": "Source Quote",
       "legalSystem": "Common Law (US)",
-      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/liability (Last reviewed Jun 2022)"
+      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/liability (Last reviewed Jun 2022)",
+      "cross_reference_ids": [
+        "GW007"
+      ],
+      "cross_reference_note": "词库内存在同词异类条目（分类/例句不同），暂予保留未合并：GW007",
+      "source_url": "https://www.law.cornell.edu/wex/liability",
+      "source_organization": "Cornell Legal Information Institute（康奈尔法学院法律信息研究所）",
+      "jurisdiction": "Common Law (US)",
+      "part_of_speech": "n.",
+      "last_verified_at": "2026-12-28T18:40:45+08:00",
+      "example_provenance": "source_quote_verified",
+      "example_provenance_label": "来源原文引例（已逐字核对来源页）",
+      "example_verified_url": "https://www.law.cornell.edu/wex/liability",
+      "review_state": "verified",
+      "verification_status": "Text verified",
+      "review_note": "例句英文原文已在所引来源页逐字核对一致；词条中文释义与例句中文翻译未作专家审校。"
     },
     {
       "id": "TT009",
@@ -667,7 +987,17 @@ window.VOCAB_DATA = {
       "exampleZh": "非法侵入土地须具备侵入故意、实际侵入以及占有人未同意三项要件。",
       "exampleType": "Source Quote",
       "legalSystem": "Common Law (US)",
-      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/tort ；元照英美法词典（欧路词典内置）"
+      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/tort ；元照英美法词典（欧路词典内置）",
+      "source_url": "https://www.law.cornell.edu/wex/tort",
+      "source_organization": "Cornell Legal Information Institute（康奈尔法学院法律信息研究所）",
+      "jurisdiction": "Common Law (US)",
+      "part_of_speech": "n.",
+      "last_verified_at": "2026-12-28T18:40:45+08:00",
+      "example_provenance": "source_quote_unverified",
+      "example_provenance_label": "标注为来源引例但未通过逐字核验（疑似改写或来源受限）",
+      "review_state": "pending_review",
+      "verification_status": "Pending review",
+      "review_note": "标注为 Source Quote，但在所引可访问来源页中未找到逐字一致的完整例句（最高片段匹配度约 14%），疑似改写或非原文摘录；建议人工确认后改为团队改写例句或更换引文。"
     },
     {
       "id": "TT010",
@@ -687,7 +1017,17 @@ window.VOCAB_DATA = {
       "exampleZh": "诽谤是保护个人名誉免受虚假和损害性陈述侵害的侵权行为。",
       "exampleType": "Original Teaching Example",
       "legalSystem": "Common Law (US/UK)",
-      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/defamation ；元照英美法词典（欧路词典内置）"
+      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/defamation ；元照英美法词典（欧路词典内置）",
+      "source_url": "https://www.law.cornell.edu/wex/defamation",
+      "source_organization": "Cornell Legal Information Institute（康奈尔法学院法律信息研究所）",
+      "jurisdiction": "Common Law (US/UK)",
+      "part_of_speech": "n.",
+      "last_verified_at": "2026-12-28T18:40:45+08:00",
+      "example_provenance": "team_written_example",
+      "example_provenance_label": "团队编写教学例句（非外部原文引例）",
+      "review_state": "pending_review",
+      "verification_status": "Pending review",
+      "review_note": "教学例句系团队自行编写，无需逐字匹配外部来源；词条释义与例句译文待人工审校。"
     },
     {
       "id": "TT011",
@@ -706,7 +1046,17 @@ window.VOCAB_DATA = {
       "exampleZh": "私人妨害涉及对原告土地使用与享用的不合理干扰。",
       "exampleType": "Source Quote",
       "legalSystem": "Common Law (US)",
-      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/tort ；元照英美法词典（欧路词典内置）"
+      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/tort ；元照英美法词典（欧路词典内置）",
+      "source_url": "https://www.law.cornell.edu/wex/tort",
+      "source_organization": "Cornell Legal Information Institute（康奈尔法学院法律信息研究所）",
+      "jurisdiction": "Common Law (US)",
+      "part_of_speech": "n.",
+      "last_verified_at": "2026-12-28T18:40:45+08:00",
+      "example_provenance": "source_quote_unverified",
+      "example_provenance_label": "标注为来源引例但未通过逐字核验（疑似改写或来源受限）",
+      "review_state": "pending_review",
+      "verification_status": "Pending review",
+      "review_note": "标注为 Source Quote，但在所引可访问来源页中未找到逐字一致的完整例句（最高片段匹配度约 0%），疑似改写或非原文摘录；建议人工确认后改为团队改写例句或更换引文。"
     },
     {
       "id": "TT012",
@@ -725,7 +1075,18 @@ window.VOCAB_DATA = {
       "exampleZh": "在某些案件中，法院除补偿性赔偿外还判惩罚性赔偿，以遏制进一步的不当行为。",
       "exampleType": "Source Quote",
       "legalSystem": "Common Law (US)",
-      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/tort ；元照英美法词典（欧路词典内置）"
+      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/tort ；元照英美法词典（欧路词典内置）",
+      "source_url": "https://www.law.cornell.edu/wex/tort",
+      "source_organization": "Cornell Legal Information Institute（康奈尔法学院法律信息研究所）",
+      "jurisdiction": "Common Law (US)",
+      "part_of_speech": "n. phrase",
+      "last_verified_at": "2026-12-28T18:40:45+08:00",
+      "example_provenance": "source_quote_verified",
+      "example_provenance_label": "来源原文引例（已逐字核对来源页）",
+      "example_verified_url": "https://www.law.cornell.edu/wex/tort",
+      "review_state": "verified",
+      "verification_status": "Text verified",
+      "review_note": "例句英文原文已在所引来源页逐字核对一致；词条中文释义与例句中文翻译未作专家审校。"
     },
     {
       "id": "CP001",
@@ -744,7 +1105,17 @@ window.VOCAB_DATA = {
       "exampleZh": "管辖权可定义为法院审理案件和发布命令的权力。",
       "exampleType": "Source Quote",
       "legalSystem": "Common Law (US)",
-      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/jurisdiction (Last reviewed Jul 2023)"
+      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/jurisdiction (Last reviewed Jul 2023)",
+      "source_url": "https://www.law.cornell.edu/wex/jurisdiction",
+      "source_organization": "Cornell Legal Information Institute（康奈尔法学院法律信息研究所）",
+      "jurisdiction": "Common Law (US)",
+      "part_of_speech": "n.",
+      "last_verified_at": "2026-12-28T18:40:45+08:00",
+      "example_provenance": "source_quote_unverified",
+      "example_provenance_label": "标注为来源引例但未通过逐字核验（疑似改写或来源受限）",
+      "review_state": "pending_review",
+      "verification_status": "Pending review",
+      "review_note": "标注为 Source Quote，但在所引可访问来源页中未找到逐字一致的完整例句（最高片段匹配度约 60%），疑似改写或非原文摘录；建议人工确认后改为团队改写例句或更换引文。"
     },
     {
       "id": "CP002",
@@ -763,7 +1134,17 @@ window.VOCAB_DATA = {
       "exampleZh": "审判地不当通常不构成实体裁判，除非裁定另有说明，否则不产生请求排除效力。",
       "exampleType": "Source Quote",
       "legalSystem": "Common Law (US)",
-      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/venue ；元照英美法词典（欧路词典内置）"
+      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/venue ；元照英美法词典（欧路词典内置）",
+      "source_url": "https://www.law.cornell.edu/wex/venue",
+      "source_organization": "Cornell Legal Information Institute（康奈尔法学院法律信息研究所）",
+      "jurisdiction": "Common Law (US)",
+      "part_of_speech": "n.",
+      "last_verified_at": "2026-12-28T18:40:45+08:00",
+      "example_provenance": "source_quote_unverified",
+      "example_provenance_label": "标注为来源引例但未通过逐字核验（疑似改写或来源受限）",
+      "review_state": "pending_review",
+      "verification_status": "Pending review",
+      "review_note": "标注为 Source Quote，但在所引可访问来源页中未找到逐字一致的完整例句（最高片段匹配度约 0%），疑似改写或非原文摘录；建议人工确认后改为团队改写例句或更换引文。"
     },
     {
       "id": "CP003",
@@ -782,7 +1163,17 @@ window.VOCAB_DATA = {
       "exampleZh": "起诉状必须陈述足以获得救济的请求。",
       "exampleType": "Original Teaching Example",
       "legalSystem": "Common Law (US)",
-      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/cause_of_action ；元照英美法词典（欧路词典内置）"
+      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/cause_of_action ；元照英美法词典（欧路词典内置）",
+      "source_url": "https://www.law.cornell.edu/wex/cause_of_action",
+      "source_organization": "Cornell Legal Information Institute（康奈尔法学院法律信息研究所）",
+      "jurisdiction": "Common Law (US)",
+      "part_of_speech": "n. phrase",
+      "last_verified_at": "2026-12-28T18:40:45+08:00",
+      "example_provenance": "team_written_example",
+      "example_provenance_label": "团队编写教学例句（非外部原文引例）",
+      "review_state": "pending_review",
+      "verification_status": "Pending review",
+      "review_note": "教学例句系团队自行编写，无需逐字匹配外部来源；词条释义与例句译文待人工审校。"
     },
     {
       "id": "CP004",
@@ -801,7 +1192,18 @@ window.VOCAB_DATA = {
       "exampleZh": "既判力是指一旦就实体问题作出终局判决，同一诉因不得再次诉讼的原则。",
       "exampleType": "Source Quote",
       "legalSystem": "Common Law (US)",
-      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/res_judicata (Last reviewed Feb 2026)"
+      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/res_judicata (Last reviewed Feb 2026)",
+      "source_url": "https://www.law.cornell.edu/wex/res_judicata",
+      "source_organization": "Cornell Legal Information Institute（康奈尔法学院法律信息研究所）",
+      "jurisdiction": "Common Law (US)",
+      "part_of_speech": "n. (Latin)",
+      "last_verified_at": "2026-12-28T18:40:45+08:00",
+      "example_provenance": "source_quote_verified",
+      "example_provenance_label": "来源原文引例（已逐字核对来源页）",
+      "example_verified_url": "https://www.law.cornell.edu/wex/res_judicata",
+      "review_state": "verified",
+      "verification_status": "Text verified",
+      "review_note": "例句英文原文已在所引来源页逐字核对一致；词条中文释义与例句中文翻译未作专家审校。"
     },
     {
       "id": "CP005",
@@ -820,7 +1222,17 @@ window.VOCAB_DATA = {
       "exampleZh": "禁反言是一项衡平法原则，阻止一方主张与其先前言行相矛盾的权利请求。",
       "exampleType": "Source Quote",
       "legalSystem": "Common Law (US)",
-      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/estoppel (Last reviewed Sep 2022)"
+      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/estoppel (Last reviewed Sep 2022)",
+      "source_url": "https://www.law.cornell.edu/wex/estoppel",
+      "source_organization": "Cornell Legal Information Institute（康奈尔法学院法律信息研究所）",
+      "jurisdiction": "Common Law (US)",
+      "part_of_speech": "n.",
+      "last_verified_at": "2026-12-28T18:40:45+08:00",
+      "example_provenance": "source_quote_unverified",
+      "example_provenance_label": "标注为来源引例但未通过逐字核验（疑似改写或来源受限）",
+      "review_state": "pending_review",
+      "verification_status": "Pending review",
+      "review_note": "标注为 Source Quote，但在所引可访问来源页中未找到逐字一致的完整例句（最高片段匹配度约 50%），疑似改写或非原文摘录；建议人工确认后改为团队改写例句或更换引文。"
     },
     {
       "id": "CP006",
@@ -840,7 +1252,18 @@ window.VOCAB_DATA = {
       "exampleZh": "仲裁因程序要求较宽松、费用通常远低于诉讼而被采用。",
       "exampleType": "Source Quote",
       "legalSystem": "Common Law (US/UK)",
-      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/arbitration (Last reviewed Mar 2025)"
+      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/arbitration (Last reviewed Mar 2025)",
+      "source_url": "https://www.law.cornell.edu/wex/arbitration",
+      "source_organization": "Cornell Legal Information Institute（康奈尔法学院法律信息研究所）",
+      "jurisdiction": "Common Law (US/UK)",
+      "part_of_speech": "n.",
+      "last_verified_at": "2026-12-28T18:40:45+08:00",
+      "example_provenance": "source_quote_verified",
+      "example_provenance_label": "来源原文引例（已逐字核对来源页）",
+      "example_verified_url": "https://www.law.cornell.edu/wex/arbitration",
+      "review_state": "verified",
+      "verification_status": "Text verified",
+      "review_note": "例句英文原文已在所引来源页逐字核对一致；词条中文释义与例句中文翻译未作专家审校。"
     },
     {
       "id": "CP007",
@@ -859,7 +1282,17 @@ window.VOCAB_DATA = {
       "exampleZh": "与诉讼不同，通过仲裁提出请求会排除一方在传统法院系统中再次提出该请求。",
       "exampleType": "Original Teaching Example",
       "legalSystem": "Common Law (US)",
-      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/arbitration ；元照英美法词典（欧路词典内置）"
+      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/arbitration ；元照英美法词典（欧路词典内置）",
+      "source_url": "https://www.law.cornell.edu/wex/arbitration",
+      "source_organization": "Cornell Legal Information Institute（康奈尔法学院法律信息研究所）",
+      "jurisdiction": "Common Law (US)",
+      "part_of_speech": "n.",
+      "last_verified_at": "2026-12-28T18:40:45+08:00",
+      "example_provenance": "team_written_example",
+      "example_provenance_label": "团队编写教学例句（非外部原文引例）",
+      "review_state": "pending_review",
+      "verification_status": "Pending review",
+      "review_note": "教学例句系团队自行编写，无需逐字匹配外部来源；词条释义与例句译文待人工审校。"
     },
     {
       "id": "CP008",
@@ -878,7 +1311,17 @@ window.VOCAB_DATA = {
       "exampleZh": "诉讼时效届满后提出的请求通常已过时效而不得主张。",
       "exampleType": "Original Teaching Example",
       "legalSystem": "Common Law (US); Civil Law",
-      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/statute_of_limitations ；元照英美法词典（欧路词典内置）"
+      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/statute_of_limitations ；元照英美法词典（欧路词典内置）",
+      "source_url": "https://www.law.cornell.edu/wex/statute_of_limitations",
+      "source_organization": "Cornell Legal Information Institute（康奈尔法学院法律信息研究所）",
+      "jurisdiction": "Common Law (US); Civil Law",
+      "part_of_speech": "n. phrase",
+      "last_verified_at": "2026-12-28T18:40:45+08:00",
+      "example_provenance": "team_written_example",
+      "example_provenance_label": "团队编写教学例句（非外部原文引例）",
+      "review_state": "pending_review",
+      "verification_status": "Pending review",
+      "review_note": "教学例句系团队自行编写，无需逐字匹配外部来源；词条释义与例句译文待人工审校。"
     },
     {
       "id": "CP009",
@@ -898,7 +1341,18 @@ window.VOCAB_DATA = {
       "exampleZh": "接受仲裁的当事人通常同意进行某种有限形式的证据开示。",
       "exampleType": "Source Quote",
       "legalSystem": "Common Law (US)",
-      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/arbitration ；元照英美法词典（欧路词典内置）"
+      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/arbitration ；元照英美法词典（欧路词典内置）",
+      "source_url": "https://www.law.cornell.edu/wex/arbitration",
+      "source_organization": "Cornell Legal Information Institute（康奈尔法学院法律信息研究所）",
+      "jurisdiction": "Common Law (US)",
+      "part_of_speech": "n.",
+      "last_verified_at": "2026-12-28T18:40:45+08:00",
+      "example_provenance": "source_quote_verified",
+      "example_provenance_label": "来源原文引例（已逐字核对来源页）",
+      "example_verified_url": "https://www.law.cornell.edu/wex/arbitration",
+      "review_state": "verified",
+      "verification_status": "Text verified",
+      "review_note": "例句英文原文已在所引来源页逐字核对一致；词条中文释义与例句中文翻译未作专家审校。"
     },
     {
       "id": "CP010",
@@ -917,7 +1371,17 @@ window.VOCAB_DATA = {
       "exampleZh": "因不存在重大事实的真实争议，法院作出简易判决。",
       "exampleType": "Original Teaching Example",
       "legalSystem": "Common Law (US)",
-      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/summary_judgment ；元照英美法词典（欧路词典内置）"
+      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/summary_judgment ；元照英美法词典（欧路词典内置）",
+      "source_url": "https://www.law.cornell.edu/wex/summary_judgment",
+      "source_organization": "Cornell Legal Information Institute（康奈尔法学院法律信息研究所）",
+      "jurisdiction": "Common Law (US)",
+      "part_of_speech": "n. phrase",
+      "last_verified_at": "2026-12-28T18:40:45+08:00",
+      "example_provenance": "team_written_example",
+      "example_provenance_label": "团队编写教学例句（非外部原文引例）",
+      "review_state": "pending_review",
+      "verification_status": "Pending review",
+      "review_note": "教学例句系团队自行编写，无需逐字匹配外部来源；词条释义与例句译文待人工审校。"
     },
     {
       "id": "CP011",
@@ -936,7 +1400,18 @@ window.VOCAB_DATA = {
       "exampleZh": "申请禁令的一方通常须证明若无法院干预将遭受重大或不可弥补的损害。",
       "exampleType": "Source Quote",
       "legalSystem": "Common Law (US)",
-      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/tort ；元照英美法词典（欧路词典内置）"
+      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/tort ；元照英美法词典（欧路词典内置）",
+      "source_url": "https://www.law.cornell.edu/wex/tort",
+      "source_organization": "Cornell Legal Information Institute（康奈尔法学院法律信息研究所）",
+      "jurisdiction": "Common Law (US)",
+      "part_of_speech": "n.",
+      "last_verified_at": "2026-12-28T18:40:45+08:00",
+      "example_provenance": "source_quote_verified",
+      "example_provenance_label": "来源原文引例（已逐字核对来源页）",
+      "example_verified_url": "https://www.law.cornell.edu/wex/tort",
+      "review_state": "verified",
+      "verification_status": "Text verified",
+      "review_note": "例句英文原文已在所引来源页逐字核对一致；词条中文释义与例句中文翻译未作专家审校。"
     },
     {
       "id": "CP012",
@@ -956,7 +1431,17 @@ window.VOCAB_DATA = {
       "exampleZh": "正当程序主要指美国宪法第五修正案中的这一概念。",
       "exampleType": "Source Quote",
       "legalSystem": "Common Law (US)",
-      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/due_process (Wex Definitions Team)"
+      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/due_process (Wex Definitions Team)",
+      "source_url": "https://www.law.cornell.edu/wex/due_process",
+      "source_organization": "Cornell Legal Information Institute（康奈尔法学院法律信息研究所）",
+      "jurisdiction": "Common Law (US)",
+      "part_of_speech": "n. phrase",
+      "last_verified_at": "2026-12-28T18:40:45+08:00",
+      "example_provenance": "source_quote_unverified",
+      "example_provenance_label": "标注为来源引例但未通过逐字核验（疑似改写或来源受限）",
+      "review_state": "pending_review",
+      "verification_status": "Pending review",
+      "review_note": "标注为 Source Quote，但在所引可访问来源页中未找到逐字一致的完整例句（最高片段匹配度约 83%），疑似改写或非原文摘录；建议人工确认后改为团队改写例句或更换引文。"
     },
     {
       "id": "CP013",
@@ -976,7 +1461,17 @@ window.VOCAB_DATA = {
       "exampleZh": "败诉方向上诉法院提起上诉。",
       "exampleType": "Original Teaching Example",
       "legalSystem": "Common Law (US/UK)",
-      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/appeal ；元照英美法词典（欧路词典内置）"
+      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/appeal ；元照英美法词典（欧路词典内置）",
+      "source_url": "https://www.law.cornell.edu/wex/appeal",
+      "source_organization": "Cornell Legal Information Institute（康奈尔法学院法律信息研究所）",
+      "jurisdiction": "Common Law (US/UK)",
+      "part_of_speech": "n. / v.",
+      "last_verified_at": "2026-12-28T18:40:45+08:00",
+      "example_provenance": "team_written_example",
+      "example_provenance_label": "团队编写教学例句（非外部原文引例）",
+      "review_state": "pending_review",
+      "verification_status": "Pending review",
+      "review_note": "教学例句系团队自行编写，无需逐字匹配外部来源；词条释义与例句译文待人工审校。"
     },
     {
       "id": "CP014",
@@ -995,7 +1490,17 @@ window.VOCAB_DATA = {
       "exampleZh": "大多数民事案件通过和解而非审判裁决解决。",
       "exampleType": "Original Teaching Example",
       "legalSystem": "Common Law (US/UK)",
-      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/settlement ；元照英美法词典（欧路词典内置）"
+      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/settlement ；元照英美法词典（欧路词典内置）",
+      "source_url": "https://www.law.cornell.edu/wex/settlement",
+      "source_organization": "Cornell Legal Information Institute（康奈尔法学院法律信息研究所）",
+      "jurisdiction": "Common Law (US/UK)",
+      "part_of_speech": "n.",
+      "last_verified_at": "2026-12-28T18:40:45+08:00",
+      "example_provenance": "team_written_example",
+      "example_provenance_label": "团队编写教学例句（非外部原文引例）",
+      "review_state": "pending_review",
+      "verification_status": "Pending review",
+      "review_note": "教学例句系团队自行编写，无需逐字匹配外部来源；词条释义与例句译文待人工审校。"
     },
     {
       "id": "CP015",
@@ -1015,7 +1520,17 @@ window.VOCAB_DATA = {
       "exampleZh": "调解不如仲裁正式，调解员不作出有约束力的裁决。",
       "exampleType": "Original Teaching Example",
       "legalSystem": "Common Law (US/UK)",
-      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/mediation ；元照英美法词典（欧路词典内置）"
+      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/mediation ；元照英美法词典（欧路词典内置）",
+      "source_url": "https://www.law.cornell.edu/wex/mediation",
+      "source_organization": "Cornell Legal Information Institute（康奈尔法学院法律信息研究所）",
+      "jurisdiction": "Common Law (US/UK)",
+      "part_of_speech": "n.",
+      "last_verified_at": "2026-12-28T18:40:45+08:00",
+      "example_provenance": "team_written_example",
+      "example_provenance_label": "团队编写教学例句（非外部原文引例）",
+      "review_state": "pending_review",
+      "verification_status": "Pending review",
+      "review_note": "教学例句系团队自行编写，无需逐字匹配外部来源；词条释义与例句译文待人工审校。"
     },
     {
       "id": "CP016",
@@ -1034,7 +1549,17 @@ window.VOCAB_DATA = {
       "exampleZh": "法院将该案确认为集体诉讼。",
       "exampleType": "Original Teaching Example",
       "legalSystem": "Common Law (US)",
-      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/class_action ；元照英美法词典（欧路词典内置）"
+      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/class_action ；元照英美法词典（欧路词典内置）",
+      "source_url": "https://www.law.cornell.edu/wex/class_action",
+      "source_organization": "Cornell Legal Information Institute（康奈尔法学院法律信息研究所）",
+      "jurisdiction": "Common Law (US)",
+      "part_of_speech": "n. phrase",
+      "last_verified_at": "2026-12-28T18:40:45+08:00",
+      "example_provenance": "team_written_example",
+      "example_provenance_label": "团队编写教学例句（非外部原文引例）",
+      "review_state": "pending_review",
+      "verification_status": "Pending review",
+      "review_note": "教学例句系团队自行编写，无需逐字匹配外部来源；词条释义与例句译文待人工审校。"
     },
     {
       "id": "CR001",
@@ -1053,7 +1578,18 @@ window.VOCAB_DATA = {
       "exampleZh": "侵权不同于犯罪，犯罪是对国家或整个社会的侵害。",
       "exampleType": "Source Quote",
       "legalSystem": "Common Law (US)",
-      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/tort ；元照英美法词典（欧路词典内置）"
+      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/tort ；元照英美法词典（欧路词典内置）",
+      "source_url": "https://www.law.cornell.edu/wex/tort",
+      "source_organization": "Cornell Legal Information Institute（康奈尔法学院法律信息研究所）",
+      "jurisdiction": "Common Law (US)",
+      "part_of_speech": "n.",
+      "last_verified_at": "2026-12-28T18:40:45+08:00",
+      "example_provenance": "source_quote_verified",
+      "example_provenance_label": "来源原文引例（已逐字核对来源页）",
+      "example_verified_url": "https://www.law.cornell.edu/wex/tort",
+      "review_state": "verified",
+      "verification_status": "Text verified",
+      "review_note": "例句英文原文已在所引来源页逐字核对一致；词条中文释义与例句中文翻译未作专家审校。"
     },
     {
       "id": "CR002",
@@ -1072,7 +1608,17 @@ window.VOCAB_DATA = {
       "exampleZh": "与轻罪不同，重罪通常判处一年以上刑罚。",
       "exampleType": "Original Teaching Example",
       "legalSystem": "Common Law (US)",
-      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/felony ；元照英美法词典（欧路词典内置）"
+      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/felony ；元照英美法词典（欧路词典内置）",
+      "source_url": "https://www.law.cornell.edu/wex/felony",
+      "source_organization": "Cornell Legal Information Institute（康奈尔法学院法律信息研究所）",
+      "jurisdiction": "Common Law (US)",
+      "part_of_speech": "n.",
+      "last_verified_at": "2026-12-28T18:40:45+08:00",
+      "example_provenance": "team_written_example",
+      "example_provenance_label": "团队编写教学例句（非外部原文引例）",
+      "review_state": "pending_review",
+      "verification_status": "Pending review",
+      "review_note": "教学例句系团队自行编写，无需逐字匹配外部来源；词条释义与例句译文待人工审校。"
     },
     {
       "id": "CR003",
@@ -1091,7 +1637,17 @@ window.VOCAB_DATA = {
       "exampleZh": "轻罪通常处以罚金或短期监禁。",
       "exampleType": "Original Teaching Example",
       "legalSystem": "Common Law (US)",
-      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/misdemeanor ；元照英美法词典（欧路词典内置）"
+      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/misdemeanor ；元照英美法词典（欧路词典内置）",
+      "source_url": "https://www.law.cornell.edu/wex/misdemeanor",
+      "source_organization": "Cornell Legal Information Institute（康奈尔法学院法律信息研究所）",
+      "jurisdiction": "Common Law (US)",
+      "part_of_speech": "n.",
+      "last_verified_at": "2026-12-28T18:40:45+08:00",
+      "example_provenance": "team_written_example",
+      "example_provenance_label": "团队编写教学例句（非外部原文引例）",
+      "review_state": "pending_review",
+      "verification_status": "Pending review",
+      "review_note": "教学例句系团队自行编写，无需逐字匹配外部来源；词条释义与例句译文待人工审校。"
     },
     {
       "id": "CR004",
@@ -1111,7 +1667,17 @@ window.VOCAB_DATA = {
       "exampleZh": "大多数犯罪需同时具备犯罪故意与犯罪行为方能定罪。",
       "exampleType": "Original Teaching Example",
       "legalSystem": "Common Law (US/UK)",
-      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/mens_rea ；元照英美法词典（欧路词典内置）"
+      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/mens_rea ；元照英美法词典（欧路词典内置）",
+      "source_url": "https://www.law.cornell.edu/wex/mens_rea",
+      "source_organization": "Cornell Legal Information Institute（康奈尔法学院法律信息研究所）",
+      "jurisdiction": "Common Law (US/UK)",
+      "part_of_speech": "n. (Latin)",
+      "last_verified_at": "2026-12-28T18:40:45+08:00",
+      "example_provenance": "team_written_example",
+      "example_provenance_label": "团队编写教学例句（非外部原文引例）",
+      "review_state": "pending_review",
+      "verification_status": "Pending review",
+      "review_note": "教学例句系团队自行编写，无需逐字匹配外部来源；词条释义与例句译文待人工审校。"
     },
     {
       "id": "CR005",
@@ -1130,7 +1696,17 @@ window.VOCAB_DATA = {
       "exampleZh": "控方须证明犯罪行为，且对大多数犯罪还须证明犯罪故意。",
       "exampleType": "Original Teaching Example",
       "legalSystem": "Common Law (US/UK)",
-      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/actus_reus ；元照英美法词典（欧路词典内置）"
+      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/actus_reus ；元照英美法词典（欧路词典内置）",
+      "source_url": "https://www.law.cornell.edu/wex/actus_reus",
+      "source_organization": "Cornell Legal Information Institute（康奈尔法学院法律信息研究所）",
+      "jurisdiction": "Common Law (US/UK)",
+      "part_of_speech": "n. (Latin)",
+      "last_verified_at": "2026-12-28T18:40:45+08:00",
+      "example_provenance": "team_written_example",
+      "example_provenance_label": "团队编写教学例句（非外部原文引例）",
+      "review_state": "pending_review",
+      "verification_status": "Pending review",
+      "review_note": "教学例句系团队自行编写，无需逐字匹配外部来源；词条释义与例句译文待人工审校。"
     },
     {
       "id": "CR006",
@@ -1149,7 +1725,17 @@ window.VOCAB_DATA = {
       "exampleZh": "大陪审团发出起诉书，指控被告犯有欺诈罪。",
       "exampleType": "Original Teaching Example",
       "legalSystem": "Common Law (US)",
-      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/indictment ；元照英美法词典（欧路词典内置）"
+      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/indictment ；元照英美法词典（欧路词典内置）",
+      "source_url": "https://www.law.cornell.edu/wex/indictment",
+      "source_organization": "Cornell Legal Information Institute（康奈尔法学院法律信息研究所）",
+      "jurisdiction": "Common Law (US)",
+      "part_of_speech": "n.",
+      "last_verified_at": "2026-12-28T18:40:45+08:00",
+      "example_provenance": "team_written_example",
+      "example_provenance_label": "团队编写教学例句（非外部原文引例）",
+      "review_state": "pending_review",
+      "verification_status": "Pending review",
+      "review_note": "教学例句系团队自行编写，无需逐字匹配外部来源；词条释义与例句译文待人工审校。"
     },
     {
       "id": "CR007",
@@ -1169,7 +1755,17 @@ window.VOCAB_DATA = {
       "exampleZh": "刑事案件中的被告可能被判有罪而定罪。",
       "exampleType": "Original Teaching Example",
       "legalSystem": "Common Law (US/UK)",
-      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/conviction ；元照英美法词典（欧路词典内置）"
+      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/conviction ；元照英美法词典（欧路词典内置）",
+      "source_url": "https://www.law.cornell.edu/wex/conviction",
+      "source_organization": "Cornell Legal Information Institute（康奈尔法学院法律信息研究所）",
+      "jurisdiction": "Common Law (US/UK)",
+      "part_of_speech": "n.",
+      "last_verified_at": "2026-12-28T18:40:45+08:00",
+      "example_provenance": "team_written_example",
+      "example_provenance_label": "团队编写教学例句（非外部原文引例）",
+      "review_state": "pending_review",
+      "verification_status": "Pending review",
+      "review_note": "教学例句系团队自行编写，无需逐字匹配外部来源；词条释义与例句译文待人工审校。"
     },
     {
       "id": "CR008",
@@ -1188,7 +1784,17 @@ window.VOCAB_DATA = {
       "exampleZh": "陪审团作出无罪裁决。",
       "exampleType": "Original Teaching Example",
       "legalSystem": "Common Law (US/UK)",
-      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/acquittal ；元照英美法词典（欧路词典内置）"
+      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/acquittal ；元照英美法词典（欧路词典内置）",
+      "source_url": "https://www.law.cornell.edu/wex/acquittal",
+      "source_organization": "Cornell Legal Information Institute（康奈尔法学院法律信息研究所）",
+      "jurisdiction": "Common Law (US/UK)",
+      "part_of_speech": "n.",
+      "last_verified_at": "2026-12-28T18:40:45+08:00",
+      "example_provenance": "team_written_example",
+      "example_provenance_label": "团队编写教学例句（非外部原文引例）",
+      "review_state": "pending_review",
+      "verification_status": "Pending review",
+      "review_note": "教学例句系团队自行编写，无需逐字匹配外部来源；词条释义与例句译文待人工审校。"
     },
     {
       "id": "CR009",
@@ -1207,7 +1813,17 @@ window.VOCAB_DATA = {
       "exampleZh": "逮捕须有相当理由。",
       "exampleType": "Original Teaching Example",
       "legalSystem": "Common Law (US)",
-      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/probable_cause ；元照英美法词典（欧路词典内置）"
+      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/probable_cause ；元照英美法词典（欧路词典内置）",
+      "source_url": "https://www.law.cornell.edu/wex/probable_cause",
+      "source_organization": "Cornell Legal Information Institute（康奈尔法学院法律信息研究所）",
+      "jurisdiction": "Common Law (US)",
+      "part_of_speech": "n. phrase",
+      "last_verified_at": "2026-12-28T18:40:45+08:00",
+      "example_provenance": "team_written_example",
+      "example_provenance_label": "团队编写教学例句（非外部原文引例）",
+      "review_state": "pending_review",
+      "verification_status": "Pending review",
+      "review_note": "教学例句系团队自行编写，无需逐字匹配外部来源；词条释义与例句译文待人工审校。"
     },
     {
       "id": "CR010",
@@ -1227,7 +1843,17 @@ window.VOCAB_DATA = {
       "exampleZh": "该囚犯服刑一半后获假释。",
       "exampleType": "Original Teaching Example",
       "legalSystem": "Common Law (US)",
-      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/parole ；元照英美法词典（欧路词典内置）"
+      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/parole ；元照英美法词典（欧路词典内置）",
+      "source_url": "https://www.law.cornell.edu/wex/parole",
+      "source_organization": "Cornell Legal Information Institute（康奈尔法学院法律信息研究所）",
+      "jurisdiction": "Common Law (US)",
+      "part_of_speech": "n.",
+      "last_verified_at": "2026-12-28T18:40:45+08:00",
+      "example_provenance": "team_written_example",
+      "example_provenance_label": "团队编写教学例句（非外部原文引例）",
+      "review_state": "pending_review",
+      "verification_status": "Pending review",
+      "review_note": "教学例句系团队自行编写，无需逐字匹配外部来源；词条释义与例句译文待人工审校。"
     },
     {
       "id": "CO001",
@@ -1247,7 +1873,17 @@ window.VOCAB_DATA = {
       "exampleZh": "公司被视为独立于其股东的法人。",
       "exampleType": "Original Teaching Example",
       "legalSystem": "Common Law (US); Civil Law",
-      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/corporation ；元照英美法词典（欧路词典内置）"
+      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/corporation ；元照英美法词典（欧路词典内置）",
+      "source_url": "https://www.law.cornell.edu/wex/corporation",
+      "source_organization": "Cornell Legal Information Institute（康奈尔法学院法律信息研究所）",
+      "jurisdiction": "Common Law (US); Civil Law",
+      "part_of_speech": "n.",
+      "last_verified_at": "2026-12-28T18:40:45+08:00",
+      "example_provenance": "team_written_example",
+      "example_provenance_label": "团队编写教学例句（非外部原文引例）",
+      "review_state": "pending_review",
+      "verification_status": "Pending review",
+      "review_note": "教学例句系团队自行编写，无需逐字匹配外部来源；词条释义与例句译文待人工审校。"
     },
     {
       "id": "CO002",
@@ -1267,7 +1903,17 @@ window.VOCAB_DATA = {
       "exampleZh": "股东在年会上选举董事会。",
       "exampleType": "Original Teaching Example",
       "legalSystem": "Common Law (US/UK)",
-      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/shareholder ；元照英美法词典（欧路词典内置）"
+      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/shareholder ；元照英美法词典（欧路词典内置）",
+      "source_url": "https://www.law.cornell.edu/wex/shareholder",
+      "source_organization": "Cornell Legal Information Institute（康奈尔法学院法律信息研究所）",
+      "jurisdiction": "Common Law (US/UK)",
+      "part_of_speech": "n.",
+      "last_verified_at": "2026-12-28T18:40:45+08:00",
+      "example_provenance": "team_written_example",
+      "example_provenance_label": "团队编写教学例句（非外部原文引例）",
+      "review_state": "pending_review",
+      "verification_status": "Pending review",
+      "review_note": "教学例句系团队自行编写，无需逐字匹配外部来源；词条释义与例句译文待人工审校。"
     },
     {
       "id": "CO003",
@@ -1287,7 +1933,17 @@ window.VOCAB_DATA = {
       "exampleZh": "公司董事负有信义义务。",
       "exampleType": "Source Quote",
       "legalSystem": "Common Law (US)",
-      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/fiduciary_duty ；元照英美法词典（欧路词典内置）"
+      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/fiduciary_duty ；元照英美法词典（欧路词典内置）",
+      "source_url": "https://www.law.cornell.edu/wex/fiduciary_duty",
+      "source_organization": "Cornell Legal Information Institute（康奈尔法学院法律信息研究所）",
+      "jurisdiction": "Common Law (US)",
+      "part_of_speech": "n. phrase",
+      "last_verified_at": "2026-12-28T18:40:45+08:00",
+      "example_provenance": "source_quote_unverified",
+      "example_provenance_label": "标注为来源引例但未通过逐字核验（疑似改写或来源受限）",
+      "review_state": "pending_review",
+      "verification_status": "Pending review",
+      "review_note": "标注为 Source Quote，但在所引可访问来源页中未找到逐字一致的完整例句（最高片段匹配度约 67%），疑似改写或非原文摘录；建议人工确认后改为团队改写例句或更换引文。"
     },
     {
       "id": "CO004",
@@ -1307,7 +1963,17 @@ window.VOCAB_DATA = {
       "exampleZh": "信义义务要求受托人为本人最佳利益行事，而不得为自己谋利。",
       "exampleType": "Source Quote",
       "legalSystem": "Common Law (US)",
-      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/fiduciary_duty ；元照英美法词典（欧路词典内置）"
+      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/fiduciary_duty ；元照英美法词典（欧路词典内置）",
+      "source_url": "https://www.law.cornell.edu/wex/fiduciary_duty",
+      "source_organization": "Cornell Legal Information Institute（康奈尔法学院法律信息研究所）",
+      "jurisdiction": "Common Law (US)",
+      "part_of_speech": "n. phrase",
+      "last_verified_at": "2026-12-28T18:40:45+08:00",
+      "example_provenance": "source_quote_unverified",
+      "example_provenance_label": "标注为来源引例但未通过逐字核验（疑似改写或来源受限）",
+      "review_state": "pending_review",
+      "verification_status": "Pending review",
+      "review_note": "标注为 Source Quote，但在所引可访问来源页中未找到逐字一致的完整例句（最高片段匹配度约 71%），疑似改写或非原文摘录；建议人工确认后改为团队改写例句或更换引文。"
     },
     {
       "id": "CO005",
@@ -1327,7 +1993,17 @@ window.VOCAB_DATA = {
       "exampleZh": "两家公司合并形成一个单一实体。",
       "exampleType": "Original Teaching Example",
       "legalSystem": "Common Law (US)",
-      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/merger ；元照英美法词典（欧路词典内置）"
+      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/merger ；元照英美法词典（欧路词典内置）",
+      "source_url": "https://www.law.cornell.edu/wex/merger",
+      "source_organization": "Cornell Legal Information Institute（康奈尔法学院法律信息研究所）",
+      "jurisdiction": "Common Law (US)",
+      "part_of_speech": "n.",
+      "last_verified_at": "2026-12-28T18:40:45+08:00",
+      "example_provenance": "team_written_example",
+      "example_provenance_label": "团队编写教学例句（非外部原文引例）",
+      "review_state": "pending_review",
+      "verification_status": "Pending review",
+      "review_note": "教学例句系团队自行编写，无需逐字匹配外部来源；词条释义与例句译文待人工审校。"
     },
     {
       "id": "CO006",
@@ -1347,7 +2023,17 @@ window.VOCAB_DATA = {
       "exampleZh": "该收购须经监管批准。",
       "exampleType": "Original Teaching Example",
       "legalSystem": "Common Law (US/UK)",
-      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/acquisition ；元照英美法词典（欧路词典内置）"
+      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/acquisition ；元照英美法词典（欧路词典内置）",
+      "source_url": "https://www.law.cornell.edu/wex/acquisition",
+      "source_organization": "Cornell Legal Information Institute（康奈尔法学院法律信息研究所）",
+      "jurisdiction": "Common Law (US/UK)",
+      "part_of_speech": "n.",
+      "last_verified_at": "2026-12-28T18:40:45+08:00",
+      "example_provenance": "team_written_example",
+      "example_provenance_label": "团队编写教学例句（非外部原文引例）",
+      "review_state": "pending_review",
+      "verification_status": "Pending review",
+      "review_note": "教学例句系团队自行编写，无需逐字匹配外部来源；词条释义与例句译文待人工审校。"
     },
     {
       "id": "CO007",
@@ -1367,7 +2053,17 @@ window.VOCAB_DATA = {
       "exampleZh": "公司章程须向州政府备案。",
       "exampleType": "Original Teaching Example",
       "legalSystem": "Common Law (US)",
-      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/articles_of_incorporation ；元照英美法词典（欧路词典内置）"
+      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/articles_of_incorporation ；元照英美法词典（欧路词典内置）",
+      "source_url": "https://www.law.cornell.edu/wex/articles_of_incorporation",
+      "source_organization": "Cornell Legal Information Institute（康奈尔法学院法律信息研究所）",
+      "jurisdiction": "Common Law (US)",
+      "part_of_speech": "n. phrase",
+      "last_verified_at": "2026-12-28T18:40:45+08:00",
+      "example_provenance": "team_written_example",
+      "example_provenance_label": "团队编写教学例句（非外部原文引例）",
+      "review_state": "pending_review",
+      "verification_status": "Pending review",
+      "review_note": "教学例句系团队自行编写，无需逐字匹配外部来源；词条释义与例句译文待人工审校。"
     },
     {
       "id": "CO008",
@@ -1386,7 +2082,17 @@ window.VOCAB_DATA = {
       "exampleZh": "法律尽职调查发现了若干未披露的负债。",
       "exampleType": "Original Teaching Example",
       "legalSystem": "Common Law; International business",
-      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/due_diligence ；元照英美法词典（欧路词典内置）"
+      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/due_diligence ；元照英美法词典（欧路词典内置）",
+      "source_url": "https://www.law.cornell.edu/wex/due_diligence",
+      "source_organization": "Cornell Legal Information Institute（康奈尔法学院法律信息研究所）",
+      "jurisdiction": "Common Law; International business",
+      "part_of_speech": "n. phrase",
+      "last_verified_at": "2026-12-28T18:40:45+08:00",
+      "example_provenance": "team_written_example",
+      "example_provenance_label": "团队编写教学例句（非外部原文引例）",
+      "review_state": "pending_review",
+      "verification_status": "Pending review",
+      "review_note": "教学例句系团队自行编写，无需逐字匹配外部来源；词条释义与例句译文待人工审校。"
     },
     {
       "id": "CO009",
@@ -1405,7 +2111,17 @@ window.VOCAB_DATA = {
       "exampleZh": "有限责任保护股东不就公司债务承担个人责任。",
       "exampleType": "Original Teaching Example",
       "legalSystem": "Common Law (US/UK)",
-      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/limited_liability ；元照英美法词典（欧路词典内置）"
+      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/limited_liability ；元照英美法词典（欧路词典内置）",
+      "source_url": "https://www.law.cornell.edu/wex/limited_liability",
+      "source_organization": "Cornell Legal Information Institute（康奈尔法学院法律信息研究所）",
+      "jurisdiction": "Common Law (US/UK)",
+      "part_of_speech": "n. phrase",
+      "last_verified_at": "2026-12-28T18:40:45+08:00",
+      "example_provenance": "team_written_example",
+      "example_provenance_label": "团队编写教学例句（非外部原文引例）",
+      "review_state": "pending_review",
+      "verification_status": "Pending review",
+      "review_note": "教学例句系团队自行编写，无需逐字匹配外部来源；词条释义与例句译文待人工审校。"
     },
     {
       "id": "CO010",
@@ -1425,7 +2141,17 @@ window.VOCAB_DATA = {
       "exampleZh": "该公司被宣告资不抵债并进入清算。",
       "exampleType": "Original Teaching Example",
       "legalSystem": "Common Law (UK/US)",
-      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/insolvency ；元照英美法词典（欧路词典内置）"
+      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/insolvency ；元照英美法词典（欧路词典内置）",
+      "source_url": "https://www.law.cornell.edu/wex/insolvency",
+      "source_organization": "Cornell Legal Information Institute（康奈尔法学院法律信息研究所）",
+      "jurisdiction": "Common Law (UK/US)",
+      "part_of_speech": "n.",
+      "last_verified_at": "2026-12-28T18:40:45+08:00",
+      "example_provenance": "team_written_example",
+      "example_provenance_label": "团队编写教学例句（非外部原文引例）",
+      "review_state": "pending_review",
+      "verification_status": "Pending review",
+      "review_note": "教学例句系团队自行编写，无需逐字匹配外部来源；词条释义与例句译文待人工审校。"
     },
     {
       "id": "IL001",
@@ -1445,7 +2171,18 @@ window.VOCAB_DATA = {
       "exampleZh": "条约是两个或多个国家或主权者正式签署并批准的国际协定。",
       "exampleType": "Source Quote",
       "legalSystem": "Public International Law",
-      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/treaty (Last reviewed Aug 2021)"
+      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/treaty (Last reviewed Aug 2021)",
+      "source_url": "https://www.law.cornell.edu/wex/treaty",
+      "source_organization": "Cornell Legal Information Institute（康奈尔法学院法律信息研究所）",
+      "jurisdiction": "Public International Law",
+      "part_of_speech": "n.",
+      "last_verified_at": "2026-12-28T18:40:45+08:00",
+      "example_provenance": "source_quote_verified",
+      "example_provenance_label": "来源原文引例（已逐字核对来源页）",
+      "example_verified_url": "https://www.law.cornell.edu/wex/treaty",
+      "review_state": "verified",
+      "verification_status": "Text verified",
+      "review_note": "例句英文原文已在所引来源页逐字核对一致；词条中文释义与例句中文翻译未作专家审校。"
     },
     {
       "id": "IL002",
@@ -1465,7 +2202,17 @@ window.VOCAB_DATA = {
       "exampleZh": "批准是国际法中一国确认其同意受条约约束的正式行为。",
       "exampleType": "Original Teaching Example",
       "legalSystem": "Public International Law",
-      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/ratify ；UN Treaty Collection；Cornell LII Wex https://www.law.cornell.edu/wex/ratification ；元照英美法词典（欧路词典内置）"
+      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/ratify ；UN Treaty Collection；Cornell LII Wex https://www.law.cornell.edu/wex/ratification ；元照英美法词典（欧路词典内置）",
+      "source_url": "https://www.law.cornell.edu/wex/ratify",
+      "source_organization": "Cornell Legal Information Institute（康奈尔法学院法律信息研究所）",
+      "jurisdiction": "Public International Law",
+      "part_of_speech": "n.",
+      "last_verified_at": "2026-12-28T18:40:45+08:00",
+      "example_provenance": "team_written_example",
+      "example_provenance_label": "团队编写教学例句（非外部原文引例）",
+      "review_state": "pending_review",
+      "verification_status": "Pending review",
+      "review_note": "教学例句系团队自行编写，无需逐字匹配外部来源；词条释义与例句译文待人工审校。"
     },
     {
       "id": "IL003",
@@ -1485,7 +2232,17 @@ window.VOCAB_DATA = {
       "exampleZh": "主权是国家治理自身的最高权力。",
       "exampleType": "Original Teaching Example",
       "legalSystem": "Public International Law",
-      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/sovereignty ；元照英美法词典（欧路词典内置）"
+      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/sovereignty ；元照英美法词典（欧路词典内置）",
+      "source_url": "https://www.law.cornell.edu/wex/sovereignty",
+      "source_organization": "Cornell Legal Information Institute（康奈尔法学院法律信息研究所）",
+      "jurisdiction": "Public International Law",
+      "part_of_speech": "n.",
+      "last_verified_at": "2026-12-28T18:40:45+08:00",
+      "example_provenance": "team_written_example",
+      "example_provenance_label": "团队编写教学例句（非外部原文引例）",
+      "review_state": "pending_review",
+      "verification_status": "Pending review",
+      "review_note": "教学例句系团队自行编写，无需逐字匹配外部来源；词条释义与例句译文待人工审校。"
     },
     {
       "id": "IL004",
@@ -1505,7 +2262,17 @@ window.VOCAB_DATA = {
       "exampleZh": "国际习惯法源于各国出于法律义务感而遵循的一贯实践。",
       "exampleType": "Original Teaching Example",
       "legalSystem": "Public International Law",
-      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/customary_international_law ；ICJ Statute Art.38"
+      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/customary_international_law ；ICJ Statute Art.38",
+      "source_url": "https://www.law.cornell.edu/wex/customary_international_law",
+      "source_organization": "Cornell Legal Information Institute（康奈尔法学院法律信息研究所）",
+      "jurisdiction": "Public International Law",
+      "part_of_speech": "n. phrase",
+      "last_verified_at": "2026-12-28T18:40:45+08:00",
+      "example_provenance": "team_written_example",
+      "example_provenance_label": "团队编写教学例句（非外部原文引例）",
+      "review_state": "pending_review",
+      "verification_status": "Pending review",
+      "review_note": "教学例句系团队自行编写，无需逐字匹配外部来源；词条释义与例句译文待人工审校。"
     },
     {
       "id": "IL005",
@@ -1524,7 +2291,17 @@ window.VOCAB_DATA = {
       "exampleZh": "外交豁免使外交人员免受驻在国的刑事、民事和行政管辖。",
       "exampleType": "Original Teaching Example",
       "legalSystem": "Public International Law",
-      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/diplomatic_immunity ；Vienna Convention 1961"
+      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/diplomatic_immunity ；Vienna Convention 1961",
+      "source_url": "https://www.law.cornell.edu/wex/diplomatic_immunity",
+      "source_organization": "Cornell Legal Information Institute（康奈尔法学院法律信息研究所）",
+      "jurisdiction": "Public International Law",
+      "part_of_speech": "n. phrase",
+      "last_verified_at": "2026-12-28T18:40:45+08:00",
+      "example_provenance": "team_written_example",
+      "example_provenance_label": "团队编写教学例句（非外部原文引例）",
+      "review_state": "pending_review",
+      "verification_status": "Pending review",
+      "review_note": "教学例句系团队自行编写，无需逐字匹配外部来源；词条释义与例句译文待人工审校。"
     },
     {
       "id": "IL006",
@@ -1544,7 +2321,17 @@ window.VOCAB_DATA = {
       "exampleZh": "两国签署了引渡条约。",
       "exampleType": "Original Teaching Example",
       "legalSystem": "Public International Law",
-      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/extradition ；元照英美法词典（欧路词典内置）"
+      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/extradition ；元照英美法词典（欧路词典内置）",
+      "source_url": "https://www.law.cornell.edu/wex/extradition",
+      "source_organization": "Cornell Legal Information Institute（康奈尔法学院法律信息研究所）",
+      "jurisdiction": "Public International Law",
+      "part_of_speech": "n.",
+      "last_verified_at": "2026-12-28T18:40:45+08:00",
+      "example_provenance": "team_written_example",
+      "example_provenance_label": "团队编写教学例句（非外部原文引例）",
+      "review_state": "pending_review",
+      "verification_status": "Pending review",
+      "review_note": "教学例句系团队自行编写，无需逐字匹配外部来源；词条释义与例句译文待人工审校。"
     },
     {
       "id": "IL007",
@@ -1563,7 +2350,17 @@ window.VOCAB_DATA = {
       "exampleZh": "依国家行为原则，本国法院通常不审查外国政府在其境内官方行为的效力。",
       "exampleType": "Original Teaching Example",
       "legalSystem": "Common Law (US); Public Int'l Law",
-      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/act_of_state_doctrine ；元照英美法词典（欧路词典内置）"
+      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/act_of_state_doctrine ；元照英美法词典（欧路词典内置）",
+      "source_url": "https://www.law.cornell.edu/wex/act_of_state_doctrine",
+      "source_organization": "Cornell Legal Information Institute（康奈尔法学院法律信息研究所）",
+      "jurisdiction": "Common Law (US); Public Int'l Law",
+      "part_of_speech": "n. phrase",
+      "last_verified_at": "2026-12-28T18:40:45+08:00",
+      "example_provenance": "team_written_example",
+      "example_provenance_label": "团队编写教学例句（非外部原文引例）",
+      "review_state": "pending_review",
+      "verification_status": "Pending review",
+      "review_note": "教学例句系团队自行编写，无需逐字匹配外部来源；词条释义与例句译文待人工审校。"
     },
     {
       "id": "IL008",
@@ -1582,7 +2379,17 @@ window.VOCAB_DATA = {
       "exampleZh": "禁止使用武力是国际法的基石。",
       "exampleType": "Original Teaching Example",
       "legalSystem": "Public International Law",
-      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/prohibition ；UN Charter"
+      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/prohibition ；UN Charter",
+      "source_url": "https://www.law.cornell.edu/wex/prohibition",
+      "source_organization": "Cornell Legal Information Institute（康奈尔法学院法律信息研究所）",
+      "jurisdiction": "Public International Law",
+      "part_of_speech": "n.",
+      "last_verified_at": "2026-12-28T18:40:45+08:00",
+      "example_provenance": "team_written_example",
+      "example_provenance_label": "团队编写教学例句（非外部原文引例）",
+      "review_state": "pending_review",
+      "verification_status": "Pending review",
+      "review_note": "教学例句系团队自行编写，无需逐字匹配外部来源；词条释义与例句译文待人工审校。"
     },
     {
       "id": "IL009",
@@ -1601,7 +2408,17 @@ window.VOCAB_DATA = {
       "exampleZh": "民族自决原则载于《联合国宪章》。",
       "exampleType": "Original Teaching Example",
       "legalSystem": "Public International Law",
-      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/self_determination ；UN Charter"
+      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/self_determination ；UN Charter",
+      "source_url": "https://www.law.cornell.edu/wex/self_determination",
+      "source_organization": "Cornell Legal Information Institute（康奈尔法学院法律信息研究所）",
+      "jurisdiction": "Public International Law",
+      "part_of_speech": "n. phrase",
+      "last_verified_at": "2026-12-28T18:40:45+08:00",
+      "example_provenance": "team_written_example",
+      "example_provenance_label": "团队编写教学例句（非外部原文引例）",
+      "review_state": "pending_review",
+      "verification_status": "Pending review",
+      "review_note": "教学例句系团队自行编写，无需逐字匹配外部来源；词条释义与例句译文待人工审校。"
     },
     {
       "id": "IL010",
@@ -1620,7 +2437,17 @@ window.VOCAB_DATA = {
       "exampleZh": "一国主张域外管辖权可能与另一国的主权相冲突。",
       "exampleType": "Original Teaching Example",
       "legalSystem": "Public International Law",
-      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/jurisdiction ；元照英美法词典（欧路词典内置）"
+      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/jurisdiction ；元照英美法词典（欧路词典内置）",
+      "source_url": "https://www.law.cornell.edu/wex/jurisdiction",
+      "source_organization": "Cornell Legal Information Institute（康奈尔法学院法律信息研究所）",
+      "jurisdiction": "Public International Law",
+      "part_of_speech": "n. phrase",
+      "last_verified_at": "2026-12-28T18:40:45+08:00",
+      "example_provenance": "team_written_example",
+      "example_provenance_label": "团队编写教学例句（非外部原文引例）",
+      "review_state": "pending_review",
+      "verification_status": "Pending review",
+      "review_note": "教学例句系团队自行编写，无需逐字匹配外部来源；词条释义与例句译文待人工审校。"
     },
     {
       "id": "IT001",
@@ -1639,7 +2466,17 @@ window.VOCAB_DATA = {
       "exampleZh": "双边投资条约通常允许投资者直接对东道国提出仲裁请求。",
       "exampleType": "Original Teaching Example",
       "legalSystem": "International Investment Law",
-      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/bilateral_investment_treaty ；UNCITRAL"
+      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/bilateral_investment_treaty ；UNCITRAL",
+      "source_url": "https://www.law.cornell.edu/wex/bilateral_investment_treaty",
+      "source_organization": "Cornell Legal Information Institute（康奈尔法学院法律信息研究所）",
+      "jurisdiction": "International Investment Law",
+      "part_of_speech": "n. phrase",
+      "last_verified_at": "2026-12-28T18:40:45+08:00",
+      "example_provenance": "team_written_example",
+      "example_provenance_label": "团队编写教学例句（非外部原文引例）",
+      "review_state": "pending_review",
+      "verification_status": "Pending review",
+      "review_note": "教学例句系团队自行编写，无需逐字匹配外部来源；词条释义与例句译文待人工审校。"
     },
     {
       "id": "IT002",
@@ -1659,7 +2496,17 @@ window.VOCAB_DATA = {
       "exampleZh": "投资条约通常要求征收须伴有及时、充分、有效的补偿。",
       "exampleType": "Original Teaching Example",
       "legalSystem": "International Investment Law",
-      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/expropriation ；元照英美法词典（欧路词典内置）"
+      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/expropriation ；元照英美法词典（欧路词典内置）",
+      "source_url": "https://www.law.cornell.edu/wex/expropriation",
+      "source_organization": "Cornell Legal Information Institute（康奈尔法学院法律信息研究所）",
+      "jurisdiction": "International Investment Law",
+      "part_of_speech": "n.",
+      "last_verified_at": "2026-12-28T18:40:45+08:00",
+      "example_provenance": "team_written_example",
+      "example_provenance_label": "团队编写教学例句（非外部原文引例）",
+      "review_state": "pending_review",
+      "verification_status": "Pending review",
+      "review_note": "教学例句系团队自行编写，无需逐字匹配外部来源；词条释义与例句译文待人工审校。"
     },
     {
       "id": "IT003",
@@ -1678,7 +2525,17 @@ window.VOCAB_DATA = {
       "exampleZh": "国民待遇要求外国投资者享有不低于本国投资者的待遇。",
       "exampleType": "Original Teaching Example",
       "legalSystem": "International Trade/Investment Law",
-      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/national_treatment ；WTO/GATT"
+      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/national_treatment ；WTO/GATT",
+      "source_url": "https://www.law.cornell.edu/wex/national_treatment",
+      "source_organization": "Cornell Legal Information Institute（康奈尔法学院法律信息研究所）",
+      "jurisdiction": "International Trade/Investment Law",
+      "part_of_speech": "n. phrase",
+      "last_verified_at": "2026-12-28T18:40:45+08:00",
+      "example_provenance": "team_written_example",
+      "example_provenance_label": "团队编写教学例句（非外部原文引例）",
+      "review_state": "pending_review",
+      "verification_status": "Pending review",
+      "review_note": "教学例句系团队自行编写，无需逐字匹配外部来源；词条释义与例句译文待人工审校。"
     },
     {
       "id": "IT004",
@@ -1697,7 +2554,17 @@ window.VOCAB_DATA = {
       "exampleZh": "依最惠国条款，给予某一贸易伙伴的任何优惠须扩展至所有其他伙伴。",
       "exampleType": "Original Teaching Example",
       "legalSystem": "International Trade Law",
-      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/most_favored_nation_clause ；WTO"
+      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/most_favored_nation_clause ；WTO",
+      "source_url": "https://www.law.cornell.edu/wex/most_favored_nation_clause",
+      "source_organization": "Cornell Legal Information Institute（康奈尔法学院法律信息研究所）",
+      "jurisdiction": "International Trade Law",
+      "part_of_speech": "n. phrase",
+      "last_verified_at": "2026-12-28T18:40:45+08:00",
+      "example_provenance": "team_written_example",
+      "example_provenance_label": "团队编写教学例句（非外部原文引例）",
+      "review_state": "pending_review",
+      "verification_status": "Pending review",
+      "review_note": "教学例句系团队自行编写，无需逐字匹配外部来源；词条释义与例句译文待人工审校。"
     },
     {
       "id": "IT005",
@@ -1717,7 +2584,17 @@ window.VOCAB_DATA = {
       "exampleZh": "卖方要求根据信用证付款。",
       "exampleType": "Original Teaching Example",
       "legalSystem": "International Trade Law; UCP 600",
-      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/letter_of_credit ；元照英美法词典（欧路词典内置）"
+      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/letter_of_credit ；元照英美法词典（欧路词典内置）",
+      "source_url": "https://www.law.cornell.edu/wex/letter_of_credit",
+      "source_organization": "Cornell Legal Information Institute（康奈尔法学院法律信息研究所）",
+      "jurisdiction": "International Trade Law; UCP 600",
+      "part_of_speech": "n. phrase",
+      "last_verified_at": "2026-12-28T18:40:45+08:00",
+      "example_provenance": "team_written_example",
+      "example_provenance_label": "团队编写教学例句（非外部原文引例）",
+      "review_state": "pending_review",
+      "verification_status": "Pending review",
+      "review_note": "教学例句系团队自行编写，无需逐字匹配外部来源；词条释义与例句译文待人工审校。"
     },
     {
       "id": "IT006",
@@ -1737,7 +2614,17 @@ window.VOCAB_DATA = {
       "exampleZh": "提单是货物的物权凭证。",
       "exampleType": "Original Teaching Example",
       "legalSystem": "International Trade Law; Carriage of Goods",
-      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/bill_of_lading ；元照英美法词典（欧路词典内置）"
+      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/bill_of_lading ；元照英美法词典（欧路词典内置）",
+      "source_url": "https://www.law.cornell.edu/wex/bill_of_lading",
+      "source_organization": "Cornell Legal Information Institute（康奈尔法学院法律信息研究所）",
+      "jurisdiction": "International Trade Law; Carriage of Goods",
+      "part_of_speech": "n. phrase",
+      "last_verified_at": "2026-12-28T18:40:45+08:00",
+      "example_provenance": "team_written_example",
+      "example_provenance_label": "团队编写教学例句（非外部原文引例）",
+      "review_state": "pending_review",
+      "verification_status": "Pending review",
+      "review_note": "教学例句系团队自行编写，无需逐字匹配外部来源；词条释义与例句译文待人工审校。"
     },
     {
       "id": "IT007",
@@ -1757,7 +2644,17 @@ window.VOCAB_DATA = {
       "exampleZh": "依《联合国国际货物销售合同公约》第79条，若不履行系因不可控制的障碍所致，一方可免责。",
       "exampleType": "Original Teaching Example",
       "legalSystem": "CISG; International Trade Law",
-      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/force_majeure ；UNCITRAL CISG Art.79"
+      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/force_majeure ；UNCITRAL CISG Art.79",
+      "source_url": "https://www.law.cornell.edu/wex/force_majeure",
+      "source_organization": "Cornell Legal Information Institute（康奈尔法学院法律信息研究所）",
+      "jurisdiction": "CISG; International Trade Law",
+      "part_of_speech": "n. phrase",
+      "last_verified_at": "2026-12-28T18:40:45+08:00",
+      "example_provenance": "team_written_example",
+      "example_provenance_label": "团队编写教学例句（非外部原文引例）",
+      "review_state": "pending_review",
+      "verification_status": "Pending review",
+      "review_note": "教学例句系团队自行编写，无需逐字匹配外部来源；词条释义与例句译文待人工审校。"
     },
     {
       "id": "IT008",
@@ -1777,7 +2674,17 @@ window.VOCAB_DATA = {
       "exampleZh": "政府对进口钢材征收关税。",
       "exampleType": "Original Teaching Example",
       "legalSystem": "International Trade Law",
-      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/tariff ；元照英美法词典（欧路词典内置）"
+      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/tariff ；元照英美法词典（欧路词典内置）",
+      "source_url": "https://www.law.cornell.edu/wex/tariff",
+      "source_organization": "Cornell Legal Information Institute（康奈尔法学院法律信息研究所）",
+      "jurisdiction": "International Trade Law",
+      "part_of_speech": "n.",
+      "last_verified_at": "2026-12-28T18:40:45+08:00",
+      "example_provenance": "team_written_example",
+      "example_provenance_label": "团队编写教学例句（非外部原文引例）",
+      "review_state": "pending_review",
+      "verification_status": "Pending review",
+      "review_note": "教学例句系团队自行编写，无需逐字匹配外部来源；词条释义与例句译文待人工审校。"
     },
     {
       "id": "IT009",
@@ -1796,7 +2703,17 @@ window.VOCAB_DATA = {
       "exampleZh": "主管机关对以低于正常价值销售的进口商品征收反倾销税。",
       "exampleType": "Original Teaching Example",
       "legalSystem": "International Trade Law",
-      "source": "WTO Law; International Trade；Cornell LII Wex https://www.law.cornell.edu/wex/antidumping_duty ；WTO"
+      "source": "WTO Law; International Trade；Cornell LII Wex https://www.law.cornell.edu/wex/antidumping_duty ；WTO",
+      "source_url": "https://www.law.cornell.edu/wex/antidumping_duty",
+      "source_organization": "Cornell Legal Information Institute（康奈尔法学院法律信息研究所）",
+      "jurisdiction": "International Trade Law",
+      "part_of_speech": "n. phrase",
+      "last_verified_at": "2026-12-28T18:40:45+08:00",
+      "example_provenance": "team_written_example",
+      "example_provenance_label": "团队编写教学例句（非外部原文引例）",
+      "review_state": "pending_review",
+      "verification_status": "Pending review",
+      "review_note": "教学例句系团队自行编写，无需逐字匹配外部来源；词条释义与例句译文待人工审校。"
     },
     {
       "id": "IT010",
@@ -1817,7 +2734,17 @@ window.VOCAB_DATA = {
       "exampleZh": "合同规定按 CIF 术语交货。",
       "exampleType": "Original Teaching Example",
       "legalSystem": "International Trade Law",
-      "source": "International Trade Law; ICC Incoterms；ICC Incoterms ；元照英美法词典（欧路词典内置）"
+      "source": "International Trade Law; ICC Incoterms；ICC Incoterms ；元照英美法词典（欧路词典内置）",
+      "source_url": null,
+      "source_organization": "International Trade Law; ICC Incoterms",
+      "jurisdiction": "International Trade Law",
+      "part_of_speech": "n. (pl.)",
+      "last_verified_at": "2026-12-28T18:40:45+08:00",
+      "example_provenance": "team_written_example",
+      "example_provenance_label": "团队编写教学例句（非外部原文引例）",
+      "review_state": "pending_review",
+      "verification_status": "Pending review",
+      "review_note": "教学例句系团队自行编写，无需逐字匹配外部来源；词条释义与例句译文待人工审校。"
     },
     {
       "id": "EV001",
@@ -1837,7 +2764,17 @@ window.VOCAB_DATA = {
       "exampleZh": "相关措施援引证据规则以检验证明的可靠性。",
       "exampleType": "Original Teaching Example",
       "legalSystem": "Common Law (US/UK)",
-      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/evidence ；元照英美法词典（欧路词典内置）"
+      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/evidence ；元照英美法词典（欧路词典内置）",
+      "source_url": "https://www.law.cornell.edu/wex/evidence",
+      "source_organization": "Cornell Legal Information Institute（康奈尔法学院法律信息研究所）",
+      "jurisdiction": "Common Law (US/UK)",
+      "part_of_speech": "n.",
+      "last_verified_at": "2026-12-28T18:40:45+08:00",
+      "example_provenance": "team_written_example",
+      "example_provenance_label": "团队编写教学例句（非外部原文引例）",
+      "review_state": "pending_review",
+      "verification_status": "Pending review",
+      "review_note": "教学例句系团队自行编写，无需逐字匹配外部来源；词条释义与例句译文待人工审校。"
     },
     {
       "id": "EV002",
@@ -1856,7 +2793,17 @@ window.VOCAB_DATA = {
       "exampleZh": "该证人的陈述因属传闻证据而被排除。",
       "exampleType": "Original Teaching Example",
       "legalSystem": "Common Law (US/UK)",
-      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/hearsay ；元照英美法词典（欧路词典内置）"
+      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/hearsay ；元照英美法词典（欧路词典内置）",
+      "source_url": "https://www.law.cornell.edu/wex/hearsay",
+      "source_organization": "Cornell Legal Information Institute（康奈尔法学院法律信息研究所）",
+      "jurisdiction": "Common Law (US/UK)",
+      "part_of_speech": "n.",
+      "last_verified_at": "2026-12-28T18:40:45+08:00",
+      "example_provenance": "team_written_example",
+      "example_provenance_label": "团队编写教学例句（非外部原文引例）",
+      "review_state": "pending_review",
+      "verification_status": "Pending review",
+      "review_note": "教学例句系团队自行编写，无需逐字匹配外部来源；词条释义与例句译文待人工审校。"
     },
     {
       "id": "EV003",
@@ -1875,7 +2822,17 @@ window.VOCAB_DATA = {
       "exampleZh": "刑事案件中，控方承担排除合理怀疑的举证责任。",
       "exampleType": "Original Teaching Example",
       "legalSystem": "Common Law (US/UK)",
-      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/burden_of_proof ；元照英美法词典（欧路词典内置）"
+      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/burden_of_proof ；元照英美法词典（欧路词典内置）",
+      "source_url": "https://www.law.cornell.edu/wex/burden_of_proof",
+      "source_organization": "Cornell Legal Information Institute（康奈尔法学院法律信息研究所）",
+      "jurisdiction": "Common Law (US/UK)",
+      "part_of_speech": "n. phrase",
+      "last_verified_at": "2026-12-28T18:40:45+08:00",
+      "example_provenance": "team_written_example",
+      "example_provenance_label": "团队编写教学例句（非外部原文引例）",
+      "review_state": "pending_review",
+      "verification_status": "Pending review",
+      "review_note": "教学例句系团队自行编写，无需逐字匹配外部来源；词条释义与例句译文待人工审校。"
     },
     {
       "id": "EV004",
@@ -1893,7 +2850,17 @@ window.VOCAB_DATA = {
       "exampleZh": "原告确立了过失的初步证据。",
       "exampleType": "Original Teaching Example",
       "legalSystem": "Common Law (US/UK)",
-      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/prima_facie ；元照英美法词典（欧路词典内置）"
+      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/prima_facie ；元照英美法词典（欧路词典内置）",
+      "source_url": "https://www.law.cornell.edu/wex/prima_facie",
+      "source_organization": "Cornell Legal Information Institute（康奈尔法学院法律信息研究所）",
+      "jurisdiction": "Common Law (US/UK)",
+      "part_of_speech": "adj./adv. (Latin)",
+      "last_verified_at": "2026-12-28T18:40:45+08:00",
+      "example_provenance": "team_written_example",
+      "example_provenance_label": "团队编写教学例句（非外部原文引例）",
+      "review_state": "pending_review",
+      "verification_status": "Pending review",
+      "review_note": "教学例句系团队自行编写，无需逐字匹配外部来源；词条释义与例句译文待人工审校。"
     },
     {
       "id": "EV005",
@@ -1912,7 +2879,17 @@ window.VOCAB_DATA = {
       "exampleZh": "法院裁定该证据不可采信。",
       "exampleType": "Original Teaching Example",
       "legalSystem": "Common Law (US/UK)",
-      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/admissible_evidence ；元照英美法词典（欧路词典内置）"
+      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/admissible_evidence ；元照英美法词典（欧路词典内置）",
+      "source_url": "https://www.law.cornell.edu/wex/admissible_evidence",
+      "source_organization": "Cornell Legal Information Institute（康奈尔法学院法律信息研究所）",
+      "jurisdiction": "Common Law (US/UK)",
+      "part_of_speech": "adj.",
+      "last_verified_at": "2026-12-28T18:40:45+08:00",
+      "example_provenance": "team_written_example",
+      "example_provenance_label": "团队编写教学例句（非外部原文引例）",
+      "review_state": "pending_review",
+      "verification_status": "Pending review",
+      "review_note": "教学例句系团队自行编写，无需逐字匹配外部来源；词条释义与例句译文待人工审校。"
     },
     {
       "id": "EV006",
@@ -1931,7 +2908,17 @@ window.VOCAB_DATA = {
       "exampleZh": "证人宣誓后作证。",
       "exampleType": "Original Teaching Example",
       "legalSystem": "Common Law (US/UK)",
-      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/testimony ；元照英美法词典（欧路词典内置）"
+      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/testimony ；元照英美法词典（欧路词典内置）",
+      "source_url": "https://www.law.cornell.edu/wex/testimony",
+      "source_organization": "Cornell Legal Information Institute（康奈尔法学院法律信息研究所）",
+      "jurisdiction": "Common Law (US/UK)",
+      "part_of_speech": "n.",
+      "last_verified_at": "2026-12-28T18:40:45+08:00",
+      "example_provenance": "team_written_example",
+      "example_provenance_label": "团队编写教学例句（非外部原文引例）",
+      "review_state": "pending_review",
+      "verification_status": "Pending review",
+      "review_note": "教学例句系团队自行编写，无需逐字匹配外部来源；词条释义与例句译文待人工审校。"
     },
     {
       "id": "PR001",
@@ -1950,7 +2937,17 @@ window.VOCAB_DATA = {
       "exampleZh": "实际履行最常用于涉及不动产的案件。",
       "exampleType": "Source Quote",
       "legalSystem": "Common Law (US/UK)",
-      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/breach_of_contract ；元照英美法词典（欧路词典内置）"
+      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/breach_of_contract ；元照英美法词典（欧路词典内置）",
+      "source_url": "https://www.law.cornell.edu/wex/breach_of_contract",
+      "source_organization": "Cornell Legal Information Institute（康奈尔法学院法律信息研究所）",
+      "jurisdiction": "Common Law (US/UK)",
+      "part_of_speech": "n. phrase",
+      "last_verified_at": "2026-12-28T18:40:45+08:00",
+      "example_provenance": "source_quote_unverified",
+      "example_provenance_label": "标注为来源引例但未通过逐字核验（疑似改写或来源受限）",
+      "review_state": "pending_review",
+      "verification_status": "Pending review",
+      "review_note": "标注为 Source Quote，但在所引可访问来源页中未找到逐字一致的完整例句（最高片段匹配度约 20%），疑似改写或非原文摘录；建议人工确认后改为团队改写例句或更换引文。"
     },
     {
       "id": "PR002",
@@ -1969,7 +2966,17 @@ window.VOCAB_DATA = {
       "exampleZh": "动产可通过买卖或赠与转让。",
       "exampleType": "Original Teaching Example",
       "legalSystem": "Common Law (US/UK)",
-      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/personal_property ；元照英美法词典（欧路词典内置）"
+      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/personal_property ；元照英美法词典（欧路词典内置）",
+      "source_url": "https://www.law.cornell.edu/wex/personal_property",
+      "source_organization": "Cornell Legal Information Institute（康奈尔法学院法律信息研究所）",
+      "jurisdiction": "Common Law (US/UK)",
+      "part_of_speech": "n. phrase",
+      "last_verified_at": "2026-12-28T18:40:45+08:00",
+      "example_provenance": "team_written_example",
+      "example_provenance_label": "团队编写教学例句（非外部原文引例）",
+      "review_state": "pending_review",
+      "verification_status": "Pending review",
+      "review_note": "教学例句系团队自行编写，无需逐字匹配外部来源；词条释义与例句译文待人工审校。"
     },
     {
       "id": "PR003",
@@ -1989,7 +2996,17 @@ window.VOCAB_DATA = {
       "exampleZh": "该财产受一项授予通行权的地役权约束。",
       "exampleType": "Original Teaching Example",
       "legalSystem": "Common Law (US/UK)",
-      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/easement ；元照英美法词典（欧路词典内置）"
+      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/easement ；元照英美法词典（欧路词典内置）",
+      "source_url": "https://www.law.cornell.edu/wex/easement",
+      "source_organization": "Cornell Legal Information Institute（康奈尔法学院法律信息研究所）",
+      "jurisdiction": "Common Law (US/UK)",
+      "part_of_speech": "n.",
+      "last_verified_at": "2026-12-28T18:40:45+08:00",
+      "example_provenance": "team_written_example",
+      "example_provenance_label": "团队编写教学例句（非外部原文引例）",
+      "review_state": "pending_review",
+      "verification_status": "Pending review",
+      "review_note": "教学例句系团队自行编写，无需逐字匹配外部来源；词条释义与例句译文待人工审校。"
     },
     {
       "id": "PR004",
@@ -2009,7 +3026,17 @@ window.VOCAB_DATA = {
       "exampleZh": "买方办理按揭贷款以支付购房款。",
       "exampleType": "Original Teaching Example",
       "legalSystem": "Common Law (US/UK); Civil Law",
-      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/mortgage ；元照英美法词典（欧路词典内置）"
+      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/mortgage ；元照英美法词典（欧路词典内置）",
+      "source_url": "https://www.law.cornell.edu/wex/mortgage",
+      "source_organization": "Cornell Legal Information Institute（康奈尔法学院法律信息研究所）",
+      "jurisdiction": "Common Law (US/UK); Civil Law",
+      "part_of_speech": "n. / v.",
+      "last_verified_at": "2026-12-28T18:40:45+08:00",
+      "example_provenance": "team_written_example",
+      "example_provenance_label": "团队编写教学例句（非外部原文引例）",
+      "review_state": "pending_review",
+      "verification_status": "Pending review",
+      "review_note": "教学例句系团队自行编写，无需逐字匹配外部来源；词条释义与例句译文待人工审校。"
     },
     {
       "id": "PR005",
@@ -2029,7 +3056,17 @@ window.VOCAB_DATA = {
       "exampleZh": "承租人签署了五年租约。",
       "exampleType": "Original Teaching Example",
       "legalSystem": "Common Law (US/UK)",
-      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/lease ；元照英美法词典（欧路词典内置）"
+      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/lease ；元照英美法词典（欧路词典内置）",
+      "source_url": "https://www.law.cornell.edu/wex/lease",
+      "source_organization": "Cornell Legal Information Institute（康奈尔法学院法律信息研究所）",
+      "jurisdiction": "Common Law (US/UK)",
+      "part_of_speech": "n. / v.",
+      "last_verified_at": "2026-12-28T18:40:45+08:00",
+      "example_provenance": "team_written_example",
+      "example_provenance_label": "团队编写教学例句（非外部原文引例）",
+      "review_state": "pending_review",
+      "verification_status": "Pending review",
+      "review_note": "教学例句系团队自行编写，无需逐字匹配外部来源；词条释义与例句译文待人工审校。"
     },
     {
       "id": "PR006",
@@ -2049,7 +3086,17 @@ window.VOCAB_DATA = {
       "exampleZh": "卖方向买方转让了无瑕疵的产权。",
       "exampleType": "Original Teaching Example",
       "legalSystem": "Common Law (US/UK)",
-      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/title ；元照英美法词典（欧路词典内置）"
+      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/title ；元照英美法词典（欧路词典内置）",
+      "source_url": "https://www.law.cornell.edu/wex/title",
+      "source_organization": "Cornell Legal Information Institute（康奈尔法学院法律信息研究所）",
+      "jurisdiction": "Common Law (US/UK)",
+      "part_of_speech": "n.",
+      "last_verified_at": "2026-12-28T18:40:45+08:00",
+      "example_provenance": "team_written_example",
+      "example_provenance_label": "团队编写教学例句（非外部原文引例）",
+      "review_state": "pending_review",
+      "verification_status": "Pending review",
+      "review_note": "教学例句系团队自行编写，无需逐字匹配外部来源；词条释义与例句译文待人工审校。"
     },
     {
       "id": "GW001",
@@ -2067,7 +3114,21 @@ window.VOCAB_DATA = {
       "exampleZh": "同 TT006。",
       "exampleType": "Original Teaching Example",
       "legalSystem": "Common Law",
-      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/plaintiff"
+      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/plaintiff",
+      "cross_reference_ids": [
+        "TT006"
+      ],
+      "cross_reference_note": "词库内存在同词异类条目（分类/例句不同），暂予保留未合并：TT006",
+      "source_url": "https://www.law.cornell.edu/wex/plaintiff",
+      "source_organization": "Cornell Legal Information Institute（康奈尔法学院法律信息研究所）",
+      "jurisdiction": "Common Law",
+      "part_of_speech": "n.",
+      "last_verified_at": "2026-12-28T18:40:45+08:00",
+      "example_provenance": "team_written_example",
+      "example_provenance_label": "团队编写教学例句（非外部原文引例）",
+      "review_state": "pending_review",
+      "verification_status": "Pending review",
+      "review_note": "教学例句系团队自行编写，无需逐字匹配外部来源；词条释义与例句译文待人工审校。"
     },
     {
       "id": "GW002",
@@ -2085,7 +3146,21 @@ window.VOCAB_DATA = {
       "exampleZh": "同 TT007。",
       "exampleType": "Original Teaching Example",
       "legalSystem": "Common Law",
-      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/defendant"
+      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/defendant",
+      "cross_reference_ids": [
+        "TT007"
+      ],
+      "cross_reference_note": "词库内存在同词异类条目（分类/例句不同），暂予保留未合并：TT007",
+      "source_url": "https://www.law.cornell.edu/wex/defendant",
+      "source_organization": "Cornell Legal Information Institute（康奈尔法学院法律信息研究所）",
+      "jurisdiction": "Common Law",
+      "part_of_speech": "n.",
+      "last_verified_at": "2026-12-28T18:40:45+08:00",
+      "example_provenance": "team_written_example",
+      "example_provenance_label": "团队编写教学例句（非外部原文引例）",
+      "review_state": "pending_review",
+      "verification_status": "Pending review",
+      "review_note": "教学例句系团队自行编写，无需逐字匹配外部来源；词条释义与例句译文待人工审校。"
     },
     {
       "id": "GW003",
@@ -2104,7 +3179,17 @@ window.VOCAB_DATA = {
       "exampleZh": "该法规由立法机关制定。",
       "exampleType": "Original Teaching Example",
       "legalSystem": "Common Law; Civil Law",
-      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/statute ；元照英美法词典（欧路词典内置）"
+      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/statute ；元照英美法词典（欧路词典内置）",
+      "source_url": "https://www.law.cornell.edu/wex/statute",
+      "source_organization": "Cornell Legal Information Institute（康奈尔法学院法律信息研究所）",
+      "jurisdiction": "Common Law; Civil Law",
+      "part_of_speech": "n.",
+      "last_verified_at": "2026-12-28T18:40:45+08:00",
+      "example_provenance": "team_written_example",
+      "example_provenance_label": "团队编写教学例句（非外部原文引例）",
+      "review_state": "pending_review",
+      "verification_status": "Pending review",
+      "review_note": "教学例句系团队自行编写，无需逐字匹配外部来源；词条释义与例句译文待人工审校。"
     },
     {
       "id": "GW004",
@@ -2124,7 +3209,18 @@ window.VOCAB_DATA = {
       "exampleZh": "大部分合同法源于各州普通法。",
       "exampleType": "Source Quote",
       "legalSystem": "Common Law",
-      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/contract；Cornell LII Wex https://www.law.cornell.edu/wex/contract ；元照英美法词典（欧路词典内置）"
+      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/contract；Cornell LII Wex https://www.law.cornell.edu/wex/contract ；元照英美法词典（欧路词典内置）",
+      "source_url": "https://www.law.cornell.edu/wex/contract",
+      "source_organization": "Cornell Legal Information Institute（康奈尔法学院法律信息研究所）",
+      "jurisdiction": "Common Law",
+      "part_of_speech": "n. phrase",
+      "last_verified_at": "2026-12-28T18:40:45+08:00",
+      "example_provenance": "source_quote_verified",
+      "example_provenance_label": "来源原文引例（已逐字核对来源页）",
+      "example_verified_url": "https://www.law.cornell.edu/wex/contract",
+      "review_state": "verified",
+      "verification_status": "Text verified",
+      "review_note": "例句英文原文已在所引来源页逐字核对一致；词条中文释义与例句中文翻译未作专家审校。"
     },
     {
       "id": "GW005",
@@ -2144,7 +3240,17 @@ window.VOCAB_DATA = {
       "exampleZh": "法院遵循上级法院的约束性判例。",
       "exampleType": "Original Teaching Example",
       "legalSystem": "Common Law",
-      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/precedent ；元照英美法词典（欧路词典内置）"
+      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/precedent ；元照英美法词典（欧路词典内置）",
+      "source_url": "https://www.law.cornell.edu/wex/precedent",
+      "source_organization": "Cornell Legal Information Institute（康奈尔法学院法律信息研究所）",
+      "jurisdiction": "Common Law",
+      "part_of_speech": "n.",
+      "last_verified_at": "2026-12-28T18:40:45+08:00",
+      "example_provenance": "team_written_example",
+      "example_provenance_label": "团队编写教学例句（非外部原文引例）",
+      "review_state": "pending_review",
+      "verification_status": "Pending review",
+      "review_note": "教学例句系团队自行编写，无需逐字匹配外部来源；词条释义与例句译文待人工审校。"
     },
     {
       "id": "GW006",
@@ -2163,7 +3269,17 @@ window.VOCAB_DATA = {
       "exampleZh": "遵循先例原则促进法律的稳定性与可预测性。",
       "exampleType": "Original Teaching Example",
       "legalSystem": "Common Law",
-      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/stare_decisis ；元照英美法词典（欧路词典内置）"
+      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/stare_decisis ；元照英美法词典（欧路词典内置）",
+      "source_url": "https://www.law.cornell.edu/wex/stare_decisis",
+      "source_organization": "Cornell Legal Information Institute（康奈尔法学院法律信息研究所）",
+      "jurisdiction": "Common Law",
+      "part_of_speech": "n. (Latin)",
+      "last_verified_at": "2026-12-28T18:40:45+08:00",
+      "example_provenance": "team_written_example",
+      "example_provenance_label": "团队编写教学例句（非外部原文引例）",
+      "review_state": "pending_review",
+      "verification_status": "Pending review",
+      "review_note": "教学例句系团队自行编写，无需逐字匹配外部来源；词条释义与例句译文待人工审校。"
     },
     {
       "id": "GW007",
@@ -2181,7 +3297,21 @@ window.VOCAB_DATA = {
       "exampleZh": "同 TT008。",
       "exampleType": "Original Teaching Example",
       "legalSystem": "Common Law",
-      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/liability"
+      "source": "Cornell LII Wex https://www.law.cornell.edu/wex/liability",
+      "cross_reference_ids": [
+        "TT008"
+      ],
+      "cross_reference_note": "词库内存在同词异类条目（分类/例句不同），暂予保留未合并：TT008",
+      "source_url": "https://www.law.cornell.edu/wex/liability",
+      "source_organization": "Cornell Legal Information Institute（康奈尔法学院法律信息研究所）",
+      "jurisdiction": "Common Law",
+      "part_of_speech": "n.",
+      "last_verified_at": "2026-12-28T18:40:45+08:00",
+      "example_provenance": "team_written_example",
+      "example_provenance_label": "团队编写教学例句（非外部原文引例）",
+      "review_state": "pending_review",
+      "verification_status": "Pending review",
+      "review_note": "教学例句系团队自行编写，无需逐字匹配外部来源；词条释义与例句译文待人工审校。"
     },
     {
       "id": "GW008",
@@ -2201,7 +3331,18 @@ window.VOCAB_DATA = {
       "exampleZh": "该剧院因没有防火门而违反安全法规。",
       "exampleType": "Source Quote",
       "legalSystem": "Common Law",
-      "source": "Cambridge Dictionary https://dictionary.cambridge.org/dictionary/english/breach ；Cornell LII Wex"
+      "source": "Cambridge Dictionary https://dictionary.cambridge.org/dictionary/english/breach ；Cornell LII Wex",
+      "source_url": "https://dictionary.cambridge.org/dictionary/english/breach",
+      "source_organization": "Cambridge Dictionary（剑桥大学出版社）",
+      "jurisdiction": "Common Law",
+      "part_of_speech": "n. / v.",
+      "last_verified_at": "2026-12-28T18:40:45+08:00",
+      "example_provenance": "source_quote_verified",
+      "example_provenance_label": "来源原文引例（已逐字核对来源页）",
+      "example_verified_url": "https://dictionary.cambridge.org/dictionary/english/breach",
+      "review_state": "verified",
+      "verification_status": "Text verified",
+      "review_note": "例句英文原文已在所引来源页逐字核对一致；词条中文释义与例句中文翻译未作专家审校。"
     }
   ]
 };
