@@ -886,6 +886,9 @@ button:disabled{opacity:.42;cursor:not-allowed}
 .w:hover{background:#edf3ef;box-shadow:inset 0 -1px 0 var(--green-2)}
 .w.w-saved,.w.lr-vocab-saved{background:var(--lr-saved-bg);box-shadow:inset 0 -1px 0 var(--lr-saved-line);color:inherit;font-weight:inherit;padding:0 1px}
 .w.lr-w-active{background:#e5efe9!important;box-shadow:inset 0 -1px 0 var(--green)!important;color:inherit}
+/* 文献正文法律词汇标记：仅加细点下划线区分，与生词本黄色底色可叠加；不改变字重字号与点击行为 */
+.lr-body .w.w-legal{text-decoration:underline dotted rgba(31,71,60,.7);text-decoration-thickness:1px;text-underline-offset:3px}
+.lr-body .w.w-legal:hover{background:#edf3ef}
 mark.lr-hit{background:var(--lr-hit-bg);color:inherit;padding:0;border-radius:0}
 mark.lr-hit.is-current{background:var(--lr-hit-current);outline:1px solid rgba(31,71,60,.35)}
 .is-flash{animation:lrFlash 1.8s linear}

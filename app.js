@@ -158,16 +158,87 @@
     toastTimer = setTimeout(function () { t.hidden = true; }, 2400);
   }
 
-  function speakText(text) {
+  // 英式发音与词库英式音标（如 /ˈkɒntrækt/）保持一致；优先选神经网络/标准英音语音，避免中文语音包读英文
+  var ttsVoiceCache = [];
+  function refreshTtsVoices() {
+    try { ttsVoiceCache = window.speechSynthesis.getVoices() || []; } catch (e) { ttsVoiceCache = []; }
+  }
+  function pickBritishVoice() {
+    var vs = ttsVoiceCache.length ? ttsVoiceCache : refreshTtsVoices() || [];
+    if (!vs.length && window.speechSynthesis) { try { vs = window.speechSynthesis.getVoices() || []; ttsVoiceCache = vs; } catch (e) {} }
+    function gbLang(v) { return String(v.lang || "").toLowerCase().replace("_", "-").indexOf("en-gb") === 0; }
+    var gb = vs.filter(gbLang);
+    if (!gb.length) return null;
+    // 优先自然/在线神经英音，其次常见标准英音人声
+    var prefer = ["sonia", "libby", "ryan", "hazel", "susan", "google uk english female", "google uk english male", "george", "kate", "serena", "daniel"];
+    for (var i = 0; i < prefer.length; i++) {
+      for (var j = 0; j < gb.length; j++) {
+        if (gb[j].name && gb[j].name.toLowerCase().indexOf(prefer[i]) >= 0) return gb[j];
+      }
+    }
+    for (var k = 0; k < gb.length; k++) {
+      if (gb[k].name && /natural|neural|online|premium|enhanced/i.test(gb[k].name)) return gb[k];
+    }
+    return gb[0];
+  }
+  if (typeof window !== "undefined" && "speechSynthesis" in window) {
+    refreshTtsVoices();
+    if (typeof window.speechSynthesis.addEventListener === "function") {
+      window.speechSynthesis.addEventListener("voiceschanged", refreshTtsVoices);
+    } else { window.speechSynthesis.onvoiceschanged = refreshTtsVoices; }
+  }
+
+  var ttsAudio = null, ttsSeq = 0, ttsTimer = null;
+  function stopSpeakAll() {
+    ttsSeq++;
+    if (ttsTimer) { clearTimeout(ttsTimer); ttsTimer = null; }
+    if (ttsAudio) { try { ttsAudio.pause(); ttsAudio.removeAttribute("src"); } catch (e) {} }
+    if ("speechSynthesis" in window) { try { window.speechSynthesis.cancel(); } catch (e) {} }
+  }
+  function speakWithWebSpeech(clean) {
     if (!("speechSynthesis" in window) || typeof SpeechSynthesisUtterance === "undefined") {
       toast("当前浏览器不支持语音朗读"); return;
     }
     try {
       window.speechSynthesis.cancel();
-      var u = new SpeechSynthesisUtterance(String(text || "").replace(/_{3,}/g, " blank "));
-      u.lang = "en-US"; u.rate = String(text || "").length > 60 ? 0.95 : 0.9;
+      var u = new SpeechSynthesisUtterance(clean);
+      var v = pickBritishVoice();
+      if (v) u.voice = v;
+      u.lang = "en-GB";
+      u.rate = (/[.!?;]/.test(clean) || clean.length > 55) ? 0.94 : 0.85;
+      u.pitch = 1;
       window.speechSynthesis.speak(u);
     } catch (e) { /* 忽略 */ }
+  }
+  function speakText(text) {
+    var clean = String(text || "").replace(/_{3,}/g, " blank ").replace(/\s+/g, " ").trim();
+    if (!clean) return;
+    stopSpeakAll();
+    var seq = ttsSeq;
+    var plain = clean.replace(/[^A-Za-z\s'-]/g, "").trim();
+    var isWordOrShortPhrase = /^[A-Za-z][A-Za-z\s'-]*$/.test(plain) && plain.length <= 50 && plain.split(/\s+/).length <= 6;
+    if (!isWordOrShortPhrase) { speakWithWebSpeech(clean); return; }
+
+    // 单词/短词组优先播放英式词典原声（type=1 英音），不依赖系统是否安装英文语音包，国内直连可用
+    var fellBack = false;
+    function fallback() {
+      if (fellBack || seq !== ttsSeq) return;
+      fellBack = true;
+      if (ttsTimer) { clearTimeout(ttsTimer); ttsTimer = null; }
+      try { if (ttsAudio) ttsAudio.pause(); } catch (e) {}
+      speakWithWebSpeech(clean);
+    }
+    try {
+      if (!ttsAudio) ttsAudio = new Audio();
+      var a = ttsAudio;
+      a.preload = "auto";
+      a.src = "https://dict.youdao.com/dictvoice?audio=" + encodeURIComponent(plain.toLowerCase()) + "&type=1";
+      a.onended = function () { if (ttsTimer && seq === ttsSeq) { clearTimeout(ttsTimer); ttsTimer = null; } };
+      a.onerror = function () { if (seq === ttsSeq) fallback(); };
+      ttsTimer = setTimeout(fallback, 4500);
+      var pr = a.play();
+      if (pr && typeof pr.catch === "function") pr.catch(function () { if (seq === ttsSeq) fallback(); });
+    } catch (e) { fallback(); }
   }
 
   function copyText(text, btn) {
@@ -781,6 +852,34 @@
       el.classList.toggle("w-saved", hit);
       el.classList.toggle("lr-vocab-saved", hit);
     });
+    refreshLegalHighlight();
+  }
+
+  // 文献正文核心法律词汇标记：仅加 w-legal 外观类，不改 data-w 与点击逻辑；仅命中词库（含词形还原）的词才标，与气泡内「法律术语」标签一一对应
+  var legalHlMemo = {};
+  function isCoreLegalToken(low) {
+    if (!low) return false;
+    if (Object.prototype.hasOwnProperty.call(legalHlMemo, low)) return legalHlMemo[low];
+    var set = {};
+    for (var k in VOCAB_ALL_MAP) if (k.indexOf(" ") < 0) set[k] = true;
+    var hit = !!set[low];
+    if (!hit) {
+      var cands = lemmaCandidates(low);
+      for (var i = 1; i < cands.length; i++) if (set[cands[i]]) { hit = true; break; }
+    }
+    legalHlMemo[low] = hit;
+    return hit;
+  }
+  function refreshLegalHighlight() {
+    if (!reader || !reader.rootEl) return;
+    var body = reader.rootEl.querySelector("[data-r='body']");
+    if (!body) return;
+    var onFlag = !(state.readerPrefs && state.readerPrefs.hlLegal === false);
+    var ws = body.querySelectorAll(".w");
+    for (var i = 0; i < ws.length; i++) {
+      var el = ws[i];
+      el.classList.toggle("w-legal", onFlag && isCoreLegalToken(el.getAttribute("data-w") || ""));
+    }
   }
 
   // ---------- 词典气泡（单实例 #dictPop） ----------
@@ -968,7 +1067,7 @@
 
     var head = '<div class="dict-pop__head"><span class="dict-pop__word">' + esc(r.word) + '</span>' +
       (ipa ? '<span class="dict-pop__ipa">' + esc(ipa) + '</span>' : '') +
-      (canTTS ? '<button type="button" class="dict-pop__speak" data-dp="speak" aria-label="朗读 ' + esc(r.word) + '">' + SPEAKER_SVG + '<span>发音</span></button>' : '') +
+      '<button type="button" class="dict-pop__speak" data-dp="speak" title="英式发音（优先词典英音原声）" aria-label="朗读 ' + esc(r.word) + '">' + SPEAKER_SVG + '<span>发音</span></button>' +
       '<button type="button" class="dict-pop__close" data-dp="close" aria-label="关闭释义">×</button></div>';
 
     var tags = [];
@@ -2487,9 +2586,11 @@
           '<button type="button" class="lr-mode-btn lr-mode-zh" data-mode="zh" data-rmode="zh">纯中</button>' +
         '</div>' +
         '<div class="lr-font-ctrl"><button type="button" data-ract="font-minus" title="减小字号">A-</button><span class="lf-val" data-r="font-val">16</span><button type="button" data-ract="font-plus" title="增大字号">A+</button></div>' +
+        '<label class="chk-inline lr-hl-inline" title="高亮核心法律词库中的法律词汇（含常见词形变化）；点击弹出的内容与普通单词完全相同" style="font-size:11.5px;display:inline-flex;align-items:center;gap:4px;white-space:nowrap"><input type="checkbox" data-r="hl-legal-chk"> 法律词汇</label>' +
         '<label class="chk-inline lr-hl-inline" title="高亮生词本中的词汇" style="font-size:11.5px;display:inline-flex;align-items:center;gap:4px;white-space:nowrap"><input type="checkbox" data-r="hl-saved-chk"> 高亮生词</label>' +
         '<div class="lr-find"><span class="lf-ico">⌕</span><input type="text" class="lr-find-input" placeholder="在本文查找…" autocomplete="off"><span class="lr-find-count" data-r="find-count" hidden></span><button type="button" data-ract="find-prev" title="上一处" disabled>↑</button><button type="button" data-ract="find-next" title="下一处" disabled>↓</button><button type="button" data-ract="find-clear" title="清除">×</button></div>' +
         '<div class="lr-pref-wrap"><button type="button" class="lr-tool-btn" data-ract="pref-menu">设置 ▾</button><div class="lr-pref-menu" data-r="pref-menu" hidden>' +
+          '<label><input type="checkbox" data-r="pref-hl-legal"> 法律词汇点线标记</label>' +
           '<label><input type="checkbox" data-r="pref-hover"> 悬停查词（450ms）</label>' +
           '<label><input type="checkbox" data-r="pref-hl"> 生词下划线标记</label>' +
           '<label><input type="checkbox" data-r="pref-hide-m"> 隐藏已掌握词高亮</label>' +
@@ -2683,6 +2784,12 @@
     });
 
     // 开关
+    on(rootEl.querySelector("[data-r='hl-legal-chk']"), "change", function () {
+      state.readerPrefs.hlLegal = !!this.checked; saveState(); syncPrefCheckboxes(); refreshLegalHighlight();
+    });
+    on(rootEl.querySelector("[data-r='pref-hl-legal']"), "change", function () {
+      state.readerPrefs.hlLegal = !!this.checked; saveState(); syncPrefCheckboxes(); refreshLegalHighlight();
+    });
     on(rootEl.querySelector("[data-r='hl-saved-chk']"), "change", function () {
       state.wordHighlight.enabled = this.checked; saveState(); syncPrefCheckboxes(); refreshSavedHighlight();
     });
@@ -2805,6 +2912,8 @@
   function syncPrefCheckboxes() {
     if (!reader || !reader.rootEl) return;
     var r = function (n) { return reader.rootEl.querySelector("[data-r='" + n + "']"); };
+    if (r("hl-legal-chk")) r("hl-legal-chk").checked = !(state.readerPrefs && state.readerPrefs.hlLegal === false);
+    if (r("pref-hl-legal")) r("pref-hl-legal").checked = !(state.readerPrefs && state.readerPrefs.hlLegal === false);
     if (r("hl-saved-chk")) r("hl-saved-chk").checked = !!state.wordHighlight.enabled;
     if (r("pref-hover")) r("pref-hover").checked = !!state.dictHover;
     if (r("pref-hl")) r("pref-hl").checked = !!state.wordHighlight.enabled;
@@ -2911,6 +3020,7 @@
       html += '</section>';
     });
     setHTML("[data-r='body']", html, reader.rootEl);
+    refreshLegalHighlight();
   }
 
   function updateReaderScrollSpy() {
