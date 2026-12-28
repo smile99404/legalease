@@ -188,18 +188,45 @@
     } else { window.speechSynthesis.onvoiceschanged = refreshTtsVoices; }
   }
 
-  var ttsAudio = null, ttsSeq = 0, ttsTimer = null;
+  // ---------- 英式朗读引擎（三层链路：词典英音原声 / 后端神经英音整句整段 / 本机语音兜底） ----------
+  var ttsAudio = null, ttsSeq = 0, ttsTimer = null, ttsActiveBtn = null;
+  var ttsControllers = [], ttsUrlCache = {}, ttsUrlCacheKeys = [], lastTtsFallbackToast = 0;
+  var TTS_PAGES_ORIGIN = "https://nomination-suspended-discussions-mathematical.trycloudflare.com";
+  function ttsEndpoint(text) {
+    var base = /\.github\.io$/i.test(location.hostname || "") ? TTS_PAGES_ORIGIN : location.origin;
+    return base + "/api/tts?text=" + encodeURIComponent(text);
+  }
+  function setTtsBtn(btn, state) {
+    if (!btn) return;
+    try {
+      if (!btn.getAttribute("data-tts-orig")) btn.setAttribute("data-tts-orig", btn.innerHTML);
+      btn.classList.toggle("is-tts-loading", state === "loading");
+      btn.classList.toggle("is-tts-playing", state === "playing");
+      if (state === "loading") btn.innerHTML = "合成中…";
+      else if (state === "playing") btn.innerHTML = "■ 停止朗读";
+      else btn.innerHTML = btn.getAttribute("data-tts-orig");
+    } catch (e) { /* 按钮已被重渲染移除 */ }
+  }
+  function resetActiveTtsBtn() {
+    if (ttsActiveBtn) setTtsBtn(ttsActiveBtn, "idle");
+    ttsActiveBtn = null;
+  }
   function stopSpeakAll() {
     ttsSeq++;
     if (ttsTimer) { clearTimeout(ttsTimer); ttsTimer = null; }
-    if (ttsAudio) { try { ttsAudio.pause(); ttsAudio.removeAttribute("src"); } catch (e) {} }
+    ttsControllers.forEach(function (c) { try { c.abort(); } catch (e) {} });
+    ttsControllers = [];
+    if (ttsAudio) { try { ttsAudio.pause(); ttsAudio.onended = null; ttsAudio.onerror = null; ttsAudio.removeAttribute("src"); } catch (e) {} }
     if ("speechSynthesis" in window) { try { window.speechSynthesis.cancel(); } catch (e) {} }
+    resetActiveTtsBtn();
   }
-  function speakWithWebSpeech(clean) {
+  function speakWithWebSpeech(clean, btn) {
     if (!("speechSynthesis" in window) || typeof SpeechSynthesisUtterance === "undefined") {
+      resetActiveTtsBtn();
       toast("当前浏览器不支持语音朗读"); return;
     }
     try {
+      var seq = ttsSeq;
       window.speechSynthesis.cancel();
       var u = new SpeechSynthesisUtterance(clean);
       var v = pickBritishVoice();
@@ -207,33 +234,120 @@
       u.lang = "en-GB";
       u.rate = (/[.!?;]/.test(clean) || clean.length > 55) ? 0.94 : 0.85;
       u.pitch = 1;
+      u.onend = u.onerror = function () { if (seq === ttsSeq && ttsActiveBtn === btn) resetActiveTtsBtn(); };
+      if (btn) { ttsActiveBtn = btn; setTtsBtn(btn, "playing"); }
       window.speechSynthesis.speak(u);
-    } catch (e) { /* 忽略 */ }
+      if (btn) setTimeout(function () { if (seq === ttsSeq && ttsActiveBtn === btn) setTtsBtn(btn, "playing"); }, 0);
+    } catch (e) { resetActiveTtsBtn(); }
   }
-  function speakText(text) {
+  function cacheTtsUrl(text, url) {
+    if (!ttsUrlCache[text]) ttsUrlCacheKeys.push(text);
+    ttsUrlCache[text] = url;
+    while (ttsUrlCacheKeys.length > 50) {
+      var k = ttsUrlCacheKeys.shift();
+      if (k !== text && ttsUrlCache[k]) { try { URL.revokeObjectURL(ttsUrlCache[k]); } catch (e) {} delete ttsUrlCache[k]; }
+    }
+  }
+  function fetchTtsBlobUrl(text) {
+    if (ttsUrlCache[text]) return Promise.resolve(ttsUrlCache[text]);
+    var ctrl = ("AbortController" in window) ? new AbortController() : null;
+    if (ctrl) ttsControllers.push(ctrl);
+    var timer = setTimeout(function () { try { if (ctrl) ctrl.abort(); } catch (e) {} }, 25000);
+    var opts = ctrl ? { signal: ctrl.signal } : {};
+    return fetch(ttsEndpoint(text), opts).then(function (r) {
+      if (!r.ok) throw new Error("tts http " + r.status);
+      return r.blob();
+    }).then(function (b) {
+      clearTimeout(timer);
+      if (!b || b.size < 200) throw new Error("tts tiny blob");
+      var url = URL.createObjectURL(b);
+      cacheTtsUrl(text, url);
+      return url;
+    }).then(function (u) { clearTimeout(timer); return u; }, function (err) {
+      clearTimeout(timer);
+      throw err;
+    });
+  }
+  // 仅对超过 2800 字符的极长段落按完整句号边界分成多句大块，绝不拆成词或短语碎片
+  function splitTtsSegments(clean) {
+    if (clean.length <= 2800) return [clean];
+    var parts = clean.match(/[^.!?]+[.!?]+(?:\s+|$)|[^.!?]+$/g) || [clean];
+    var segs = [], cur = "";
+    parts.forEach(function (p) {
+      if (cur && (cur.length + p.length) > 2800) { segs.push(cur.trim()); cur = p; }
+      else cur += p;
+      if (cur.length > 2800) { segs.push(cur.trim()); cur = ""; }
+    });
+    if (cur.trim()) segs.push(cur.trim());
+    return segs.length ? segs : [clean];
+  }
+  function fallbackToDeviceSpeech(clean, btn) {
+    resetActiveTtsBtn();
+    if (Date.now() - lastTtsFallbackToast > 20000) {
+      lastTtsFallbackToast = Date.now();
+      toast("在线标准英音暂时连不上，已切换本机语音朗读");
+    }
+    speakWithWebSpeech(clean, btn);
+  }
+  function speakNeuralUk(clean, btn) {
+    var seq = ttsSeq;
+    if (btn) { ttsActiveBtn = btn; setTtsBtn(btn, "loading"); }
+    var segs = splitTtsSegments(clean);
+    function playSeg(i) {
+      if (seq !== ttsSeq) return;
+      fetchTtsBlobUrl(segs[i]).then(function (url) {
+        if (seq !== ttsSeq) return;
+        if (i + 1 < segs.length) fetchTtsBlobUrl(segs[i + 1]).catch(function () {});
+        if (btn) { ttsActiveBtn = btn; setTtsBtn(btn, "playing"); }
+        if (!ttsAudio) ttsAudio = new Audio();
+        var a = ttsAudio;
+        a.preload = "auto";
+        a.onended = function () {
+          if (seq !== ttsSeq) return;
+          if (i + 1 < segs.length) playSeg(i + 1);
+          else resetActiveTtsBtn();
+        };
+        a.onerror = function () { if (seq === ttsSeq) fallbackToDeviceSpeech(segs.slice(i).join(" "), btn); };
+        a.src = url;
+        var pr = a.play();
+        if (pr && typeof pr.catch === "function") pr.catch(function () { if (seq === ttsSeq) fallbackToDeviceSpeech(segs.slice(i).join(" "), btn); });
+      }).catch(function () {
+        if (seq !== ttsSeq) return;
+        fallbackToDeviceSpeech(segs.slice(i).join(" "), btn);
+      });
+    }
+    playSeg(0);
+  }
+  function toggleSpeak(text, btn) {
+    if (btn && ttsActiveBtn === btn) { stopSpeakAll(); return; }
+    speakText(text, { btn: btn, forceNeural: true });
+  }
+  function speakText(text, opts) {
+    opts = opts || {};
+    var btn = opts.btn || null;
     var clean = String(text || "").replace(/_{3,}/g, " blank ").replace(/\s+/g, " ").trim();
     if (!clean) return;
     stopSpeakAll();
     var seq = ttsSeq;
     var plain = clean.replace(/[^A-Za-z\s'-]/g, "").trim();
     var isWordOrShortPhrase = /^[A-Za-z][A-Za-z\s'-]*$/.test(plain) && plain.length <= 50 && plain.split(/\s+/).length <= 6;
-    if (!isWordOrShortPhrase) { speakWithWebSpeech(clean); return; }
+    if (opts.forceNeural || !isWordOrShortPhrase) { speakNeuralUk(clean, btn); return; }
 
-    // 单词/短词组优先播放英式词典原声（type=1 英音），不依赖系统是否安装英文语音包，国内直连可用
+    // 单词/短词组优先播放英式词典原声（type=1 英音），秒开；失败依次回退神经英音与设备语音
     var fellBack = false;
     function fallback() {
       if (fellBack || seq !== ttsSeq) return;
       fellBack = true;
       if (ttsTimer) { clearTimeout(ttsTimer); ttsTimer = null; }
       try { if (ttsAudio) ttsAudio.pause(); } catch (e) {}
-      speakWithWebSpeech(clean);
+      speakNeuralUk(clean, null);
     }
     try {
       if (!ttsAudio) ttsAudio = new Audio();
       var a = ttsAudio;
       a.preload = "auto";
+      a.onended = null;
       a.src = "https://dict.youdao.com/dictvoice?audio=" + encodeURIComponent(plain.toLowerCase()) + "&type=1";
-      a.onended = function () { if (ttsTimer && seq === ttsSeq) { clearTimeout(ttsTimer); ttsTimer = null; } };
       a.onerror = function () { if (seq === ttsSeq) fallback(); };
       ttsTimer = setTimeout(fallback, 4500);
       var pr = a.play();
@@ -2729,7 +2843,8 @@
         var sIdx = Number(pair.getAttribute("data-sec-index")), pIdx = Number(pair.getAttribute("data-para-index"));
         var p = reader.doc.sections[sIdx].paragraphs[pIdx];
         var kind = pact.getAttribute("data-pact");
-        if (kind === "copy-en") copyText(p.en, pact);
+        if (kind === "speak") { toggleSpeak(p.en, pact); return; }
+        else if (kind === "copy-en") copyText(p.en, pact);
         else if (kind === "copy-zh") copyText(p.zh, pact);
         else if (kind === "sent") {
           reader.sentSecIdx = sIdx; reader.sentParaIdx = pIdx;
@@ -2995,6 +3110,7 @@
   }
 
   function renderReaderBody() {
+    stopSpeakAll();
     var doc = reader.doc; if (!doc || !reader.rootEl) return;
     var html = "", pOrdinal = 0;
     (doc.sections || []).forEach(function (s, si) {
@@ -3013,7 +3129,7 @@
           return '<button type="button" class="lr-hl-badge" data-hl-idx="' + hi + '" aria-label="查看重点条款解析：' + esc(h.label || "") + '">' + (hi + 1) + '</button>';
         }).join("");
         html += '<div class="lr-pair' + (hIdxs.length ? " has-hl" : "") + '" id="lr-p-' + si + '-' + pi + '" data-doc-id="' + esc(doc.id) + '" data-sec-index="' + si + '" data-para-index="' + pi + '" data-sec="' + si + '" data-para="' + pi + '">' +
-          '<div class="lr-p-ops"><span class="lr-p-ops-label">段 ' + pOrdinal + '</span><button type="button" data-pact="copy-en">原文</button><button type="button" data-pact="copy-zh">译文</button><button type="button" data-pact="sent" title="逐句切分、译文对照与长难句结构分析">句译</button>' + (hIdxs.length ? '<button type="button" data-pact="note">解析 ' + hIdxs.length + '</button>' : "") + '</div>' +
+          '<div class="lr-p-ops"><span class="lr-p-ops-label">段 ' + pOrdinal + '</span><button type="button" data-pact="speak" title="英式人声朗读本段英文（整段连续朗读，非逐词拼接）；播放中再点一次停止">▶ 朗读本段</button><button type="button" data-pact="copy-en">原文</button><button type="button" data-pact="copy-zh">译文</button><button type="button" data-pact="sent" title="逐句切分、译文对照与长难句结构分析">句译</button>' + (hIdxs.length ? '<button type="button" data-pact="note">解析 ' + hIdxs.length + '</button>' : "") + '</div>' +
           '<div class="lr-en" data-doc-id="' + esc(doc.id) + '" data-sec-index="' + si + '" data-para-index="' + pi + '"><span class="lr-p-tag-en">第 ' + (pi + 1) + ' 段 EN</span>' + tokenizeHTML(p.en) + badges + '</div>' +
           '<div class="lr-zh"><span class="lr-p-tag-zh">译文 · 第 ' + (pi + 1) + ' 段</span>' + esc(p.zh || "") + '</div></div>';
       });
@@ -5090,6 +5206,7 @@
       return '<div class="sent-card' + (ls ? " has-ls" : "") + '" data-sent-key="' + key + '">' +
         '<div class="sent-card-head"><span class="sent-num">句 ' + (i + 1) + '</span>' +
           (ls ? '<span class="sent-ls-badge">人工长难句精析</span>' : "") +
+          '<button type="button" class="lr-link-btn sent-speak-btn" data-sent-speak="' + esc(sen) + '" title="英式人声朗读本句；再点一次停止">▶ 朗读本句</button>' +
           '<button type="button" class="lr-link-btn sent-struct-btn" data-sent-struct="' + i + '" aria-expanded="' + (open ? "true" : "false") + '">' + (open ? "收起结构 ▴" : "结构分析 ▾") + '</button></div>' +
         '<div class="sent-en lr-en" data-dict-scope="1">' + enHtml + '</div>' +
         (paired ? '<div class="sent-zh"><span class="sent-tag-zh">译文</span>' + esc(zhSents[i]) + '</div>' : "") +
@@ -5591,6 +5708,8 @@
         renderReaderAside(); scheduleDocProgress();
         return;
       }
+      var sentSpeakBtn = e.target.closest("[data-sent-speak]");
+      if (sentSpeakBtn) { toggleSpeak(sentSpeakBtn.getAttribute("data-sent-speak") || "", sentSpeakBtn); return; }
       var sentStructBtn = e.target.closest("[data-sent-struct]");
       if (sentStructBtn && reader) {
         var siIdx = reader.sentSecIdx, piIdx = reader.sentParaIdx;

@@ -877,6 +877,11 @@ button:disabled{opacity:.42;cursor:not-allowed}
 .lr-p-ops-label{font-family:var(--mono);font-size:10px;color:var(--muted);margin-right:4px}
 .lr-p-ops button{background:none;border:0;padding:2px 5px;font-size:11px;color:var(--green);cursor:pointer}
 .lr-p-ops button:hover{background:var(--lr-active-bg)}
+.lr-p-ops button.is-tts-playing,.lr-p-ops button.is-tts-loading{background:var(--lr-active-bg,#e5efe9);color:var(--green);font-weight:600}
+.lr-p-ops:has(.is-tts-playing),.lr-p-ops:has(.is-tts-loading){visibility:visible!important;opacity:1!important}
+.sent-speak-btn{margin-left:auto}
+.sent-speak-btn+.sent-struct-btn{margin-left:0}
+.sent-speak-btn.is-tts-playing,.sent-speak-btn.is-tts-loading{color:var(--green);font-weight:600;text-decoration:underline}
 @media (hover:none){.lr-p-ops{opacity:1;position:static;width:max-content;margin-bottom:4px}}
 .lr-hl-badge{font-family:var(--mono);font-size:10px;line-height:1;vertical-align:super;margin-left:4px;padding:2px 4px;color:var(--green);background:#f0f5f2;border:1px solid #cfe0d5;border-radius:2px;cursor:pointer}
 .lr-hl-badge:hover{background:#dcece4}
