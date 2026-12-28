@@ -2271,7 +2271,7 @@
 
     // 原词库例句如实标注（折叠保留）
     if (v.example) {
-      var origLabel = v.exampleType === "Source Quote" ? "词库原始引用例句" : "教学示例句（词库编写，非文书原句）";
+      var origLabel = v.example_provenance_label || (v.exampleType === "Source Quote" ? "词库原始引用例句" : "教学示例句（词库编写，非文书原句）");
       html += '<details class="di-orig-ex"><summary>' + origLabel + ' · 点击查看</summary>' +
         '<div class="di-example"><div class="en lr-en" data-dict-scope="1">' + tokenizeHTML(v.example) + '</div>' +
         (v.exampleZh ? '<div class="zh">' + esc(v.exampleZh) + '</div>' : "") + '</div></details>';

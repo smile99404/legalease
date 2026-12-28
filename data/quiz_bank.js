@@ -44,7 +44,7 @@ window.QUIZ_BANK = [
     },
     "answer_source_verified": false,
     "answer_verification_basis": "题干目标词 target 在所引原文句中出现（语义答案需人工复核）",
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -92,7 +92,7 @@ window.QUIZ_BANK = [
     },
     "answer_source_verified": false,
     "answer_verification_basis": "题干目标词 target 在所引原文句中出现（语义答案需人工复核）",
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -140,7 +140,7 @@ window.QUIZ_BANK = [
     },
     "answer_source_verified": false,
     "answer_verification_basis": "题干目标词 target 在所引原文句中出现（语义答案需人工复核）",
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -188,7 +188,7 @@ window.QUIZ_BANK = [
     },
     "answer_source_verified": false,
     "answer_verification_basis": "题干目标词 target 在所引原文句中出现（语义答案需人工复核）",
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -236,7 +236,7 @@ window.QUIZ_BANK = [
     },
     "answer_source_verified": false,
     "answer_verification_basis": "题干目标词 target 在所引原文句中出现（语义答案需人工复核）",
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -284,7 +284,7 @@ window.QUIZ_BANK = [
     },
     "answer_source_verified": false,
     "answer_verification_basis": "题干目标词 target 在所引原文句中出现（语义答案需人工复核）",
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -332,7 +332,7 @@ window.QUIZ_BANK = [
     },
     "answer_source_verified": false,
     "answer_verification_basis": "题干目标词 target 在所引原文句中出现（语义答案需人工复核）",
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -380,7 +380,7 @@ window.QUIZ_BANK = [
     },
     "answer_source_verified": false,
     "answer_verification_basis": "题干目标词 target 在所引原文句中出现（语义答案需人工复核）",
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -428,7 +428,7 @@ window.QUIZ_BANK = [
     },
     "answer_source_verified": false,
     "answer_verification_basis": "题干目标词 target 在所引原文句中出现（语义答案需人工复核）",
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -476,7 +476,7 @@ window.QUIZ_BANK = [
     },
     "answer_source_verified": false,
     "answer_verification_basis": "题干目标词 target 在所引原文句中出现（语义答案需人工复核）",
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -524,7 +524,7 @@ window.QUIZ_BANK = [
     },
     "answer_source_verified": false,
     "answer_verification_basis": "题干目标词 target 在所引原文句中出现（语义答案需人工复核）",
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -572,7 +572,7 @@ window.QUIZ_BANK = [
     },
     "answer_source_verified": false,
     "answer_verification_basis": "题干目标词 target 在所引原文句中出现（语义答案需人工复核）",
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -620,7 +620,7 @@ window.QUIZ_BANK = [
     },
     "answer_source_verified": false,
     "answer_verification_basis": "题干目标词 target 在所引原文句中出现（语义答案需人工复核）",
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -668,7 +668,7 @@ window.QUIZ_BANK = [
     },
     "answer_source_verified": false,
     "answer_verification_basis": "题干目标词 target 在所引原文句中出现（语义答案需人工复核）",
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -716,7 +716,7 @@ window.QUIZ_BANK = [
     },
     "answer_source_verified": false,
     "answer_verification_basis": "题干目标词 target 在所引原文句中出现（语义答案需人工复核）",
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -857,7 +857,7 @@ window.QUIZ_BANK = [
       "locator": "C001#s9p4"
     },
     "answer_source_verified": false,
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -998,7 +998,7 @@ window.QUIZ_BANK = [
       "locator": "C002#s12p1"
     },
     "answer_source_verified": false,
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -1045,7 +1045,7 @@ window.QUIZ_BANK = [
       "locator": "C002#s6p0"
     },
     "answer_source_verified": false,
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -1186,7 +1186,7 @@ window.QUIZ_BANK = [
       "locator": "C003#s3p3"
     },
     "answer_source_verified": false,
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -1327,7 +1327,7 @@ window.QUIZ_BANK = [
       "locator": "C004#s38p0"
     },
     "answer_source_verified": false,
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -1515,7 +1515,7 @@ window.QUIZ_BANK = [
       "locator": "C001#s4p0"
     },
     "answer_source_verified": false,
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -1562,7 +1562,7 @@ window.QUIZ_BANK = [
       "locator": "C001#s8p1"
     },
     "answer_source_verified": false,
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -1609,7 +1609,7 @@ window.QUIZ_BANK = [
       "locator": "C001#s16p0"
     },
     "answer_source_verified": false,
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -1656,7 +1656,7 @@ window.QUIZ_BANK = [
       "locator": "C001#s21p0"
     },
     "answer_source_verified": false,
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -1704,7 +1704,7 @@ window.QUIZ_BANK = [
       "locator": "C002#s9p12"
     },
     "answer_source_verified": false,
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -1751,7 +1751,7 @@ window.QUIZ_BANK = [
       "locator": "C002#s2p2"
     },
     "answer_source_verified": false,
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -1799,7 +1799,7 @@ window.QUIZ_BANK = [
       "locator": "C002#s30p0"
     },
     "answer_source_verified": false,
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -1847,7 +1847,7 @@ window.QUIZ_BANK = [
       "locator": "C003#s5p0"
     },
     "answer_source_verified": false,
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -1894,7 +1894,7 @@ window.QUIZ_BANK = [
       "locator": "C003#s5p2"
     },
     "answer_source_verified": false,
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -1941,7 +1941,7 @@ window.QUIZ_BANK = [
       "locator": "C004#s25p0"
     },
     "answer_source_verified": false,
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -1988,7 +1988,7 @@ window.QUIZ_BANK = [
       "locator": "C004#s29p0"
     },
     "answer_source_verified": false,
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -2036,7 +2036,7 @@ window.QUIZ_BANK = [
       "locator": "C004#s29p1"
     },
     "answer_source_verified": false,
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -2083,7 +2083,7 @@ window.QUIZ_BANK = [
       "locator": "C004#s15p0"
     },
     "answer_source_verified": false,
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -2131,7 +2131,7 @@ window.QUIZ_BANK = [
       "locator": "C002#s10p4"
     },
     "answer_source_verified": false,
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -2179,7 +2179,7 @@ window.QUIZ_BANK = [
       "locator": "C003#s6p4"
     },
     "answer_source_verified": false,
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -2226,7 +2226,7 @@ window.QUIZ_BANK = [
       "locator": "C004#s32p0"
     },
     "answer_source_verified": false,
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -2273,7 +2273,7 @@ window.QUIZ_BANK = [
       "locator": "C002#s7p1"
     },
     "answer_source_verified": false,
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -2320,7 +2320,7 @@ window.QUIZ_BANK = [
       "locator": "C001#s16p0"
     },
     "answer_source_verified": false,
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -2368,7 +2368,7 @@ window.QUIZ_BANK = [
       "locator": "C003#s7p2"
     },
     "answer_source_verified": false,
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -2415,7 +2415,7 @@ window.QUIZ_BANK = [
       "locator": "C004#s6p0"
     },
     "answer_source_verified": false,
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -2462,7 +2462,7 @@ window.QUIZ_BANK = [
       "locator": "C001#s9p4"
     },
     "answer_source_verified": false,
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -2509,7 +2509,7 @@ window.QUIZ_BANK = [
       "locator": "C003#s5p0"
     },
     "answer_source_verified": false,
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -2556,7 +2556,7 @@ window.QUIZ_BANK = [
       "locator": "C001#s7p0"
     },
     "answer_source_verified": false,
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -2603,7 +2603,7 @@ window.QUIZ_BANK = [
       "locator": "C002#s19p0"
     },
     "answer_source_verified": false,
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -2650,7 +2650,7 @@ window.QUIZ_BANK = [
       "locator": "C003#s2p3"
     },
     "answer_source_verified": false,
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -2697,7 +2697,7 @@ window.QUIZ_BANK = [
       "locator": "C004#s22p0"
     },
     "answer_source_verified": false,
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -2744,7 +2744,7 @@ window.QUIZ_BANK = [
       "locator": "C001#s19p0"
     },
     "answer_source_verified": false,
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -2791,7 +2791,7 @@ window.QUIZ_BANK = [
       "locator": "C002#s17p0"
     },
     "answer_source_verified": false,
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -2838,7 +2838,7 @@ window.QUIZ_BANK = [
       "locator": "C003#s6p2"
     },
     "answer_source_verified": false,
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -2885,7 +2885,7 @@ window.QUIZ_BANK = [
     },
     "answer_source_verified": false,
     "answer_verification_basis": "题干目标词 target 在所引原文句中出现（语义答案需人工复核）",
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -2932,7 +2932,7 @@ window.QUIZ_BANK = [
     },
     "answer_source_verified": false,
     "answer_verification_basis": "题干目标词 target 在所引原文句中出现（语义答案需人工复核）",
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -2980,7 +2980,7 @@ window.QUIZ_BANK = [
     },
     "answer_source_verified": false,
     "answer_verification_basis": "题干目标词 target 在所引原文句中出现（语义答案需人工复核）",
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -3028,7 +3028,7 @@ window.QUIZ_BANK = [
     },
     "answer_source_verified": false,
     "answer_verification_basis": "题干目标词 target 在所引原文句中出现（语义答案需人工复核）",
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -3262,7 +3262,7 @@ window.QUIZ_BANK = [
       "locator": "C005#s26p0"
     },
     "answer_source_verified": false,
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -3309,7 +3309,7 @@ window.QUIZ_BANK = [
       "locator": "C005#s5p0"
     },
     "answer_source_verified": false,
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -3356,7 +3356,7 @@ window.QUIZ_BANK = [
       "locator": "C005#s7p0"
     },
     "answer_source_verified": false,
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -3403,7 +3403,7 @@ window.QUIZ_BANK = [
       "locator": "C005#s15p0"
     },
     "answer_source_verified": false,
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -3450,7 +3450,7 @@ window.QUIZ_BANK = [
       "locator": "C005#s34p0"
     },
     "answer_source_verified": false,
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -3496,7 +3496,7 @@ window.QUIZ_BANK = [
       "locator": "C005#s34p0"
     },
     "answer_source_verified": false,
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -3544,7 +3544,7 @@ window.QUIZ_BANK = [
     },
     "answer_source_verified": false,
     "answer_verification_basis": "题干目标词 target 在所引原文句中出现（语义答案需人工复核）",
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -3592,7 +3592,7 @@ window.QUIZ_BANK = [
     },
     "answer_source_verified": false,
     "answer_verification_basis": "题干目标词 target 在所引原文句中出现（语义答案需人工复核）",
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -3640,7 +3640,7 @@ window.QUIZ_BANK = [
     },
     "answer_source_verified": false,
     "answer_verification_basis": "题干目标词 target 在所引原文句中出现（语义答案需人工复核）",
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -3688,7 +3688,7 @@ window.QUIZ_BANK = [
     },
     "answer_source_verified": false,
     "answer_verification_basis": "题干目标词 target 在所引原文句中出现（语义答案需人工复核）",
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -3923,7 +3923,7 @@ window.QUIZ_BANK = [
       "locator": "C006#s7p16"
     },
     "answer_source_verified": false,
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -3970,7 +3970,7 @@ window.QUIZ_BANK = [
       "locator": "C006#s8p0"
     },
     "answer_source_verified": false,
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -4017,7 +4017,7 @@ window.QUIZ_BANK = [
       "locator": "C006#s12p0"
     },
     "answer_source_verified": false,
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -4064,7 +4064,7 @@ window.QUIZ_BANK = [
       "locator": "C006#s11p0"
     },
     "answer_source_verified": false,
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -4111,7 +4111,7 @@ window.QUIZ_BANK = [
       "locator": "C006#s20p0"
     },
     "answer_source_verified": false,
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -4158,7 +4158,7 @@ window.QUIZ_BANK = [
       "locator": "C006#s3p0"
     },
     "answer_source_verified": false,
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -4206,7 +4206,7 @@ window.QUIZ_BANK = [
     },
     "answer_source_verified": false,
     "answer_verification_basis": "题干目标词 target 在所引原文句中出现（语义答案需人工复核）",
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -4254,7 +4254,7 @@ window.QUIZ_BANK = [
     },
     "answer_source_verified": false,
     "answer_verification_basis": "题干目标词 target 在所引原文句中出现（语义答案需人工复核）",
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -4302,7 +4302,7 @@ window.QUIZ_BANK = [
     },
     "answer_source_verified": false,
     "answer_verification_basis": "题干目标词 target 在所引原文句中出现（语义答案需人工复核）",
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -4350,7 +4350,7 @@ window.QUIZ_BANK = [
     },
     "answer_source_verified": false,
     "answer_verification_basis": "题干目标词 target 在所引原文句中出现（语义答案需人工复核）",
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -4537,7 +4537,7 @@ window.QUIZ_BANK = [
       "locator": "C007#s14p0"
     },
     "answer_source_verified": false,
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -4584,7 +4584,7 @@ window.QUIZ_BANK = [
       "locator": "C007#s2p0"
     },
     "answer_source_verified": false,
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -4631,7 +4631,7 @@ window.QUIZ_BANK = [
       "locator": "C007#s19p0"
     },
     "answer_source_verified": false,
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -4678,7 +4678,7 @@ window.QUIZ_BANK = [
       "locator": "C007#s14p1"
     },
     "answer_source_verified": false,
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -4724,7 +4724,7 @@ window.QUIZ_BANK = [
       "locator": "C007#s8p0"
     },
     "answer_source_verified": false,
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -4770,7 +4770,7 @@ window.QUIZ_BANK = [
       "locator": "C007#s20p0"
     },
     "answer_source_verified": false,
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -4818,7 +4818,7 @@ window.QUIZ_BANK = [
     },
     "answer_source_verified": false,
     "answer_verification_basis": "题干目标词 target 在所引原文句中出现（语义答案需人工复核）",
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -4866,7 +4866,7 @@ window.QUIZ_BANK = [
     },
     "answer_source_verified": false,
     "answer_verification_basis": "题干目标词 target 在所引原文句中出现（语义答案需人工复核）",
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -4914,7 +4914,7 @@ window.QUIZ_BANK = [
     },
     "answer_source_verified": false,
     "answer_verification_basis": "题干目标词 target 在所引原文句中出现（语义答案需人工复核）",
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -5149,7 +5149,7 @@ window.QUIZ_BANK = [
       "locator": "C008#s3p3"
     },
     "answer_source_verified": false,
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -5196,7 +5196,7 @@ window.QUIZ_BANK = [
       "locator": "C008#s5p0"
     },
     "answer_source_verified": false,
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -5243,7 +5243,7 @@ window.QUIZ_BANK = [
       "locator": "C008#s9p0"
     },
     "answer_source_verified": false,
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -5290,7 +5290,7 @@ window.QUIZ_BANK = [
       "locator": "C008#s7p0"
     },
     "answer_source_verified": false,
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -5337,7 +5337,7 @@ window.QUIZ_BANK = [
       "locator": "C008#s9p0"
     },
     "answer_source_verified": false,
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -5384,7 +5384,7 @@ window.QUIZ_BANK = [
       "locator": "C008#s11p0"
     },
     "answer_source_verified": false,
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -5432,7 +5432,7 @@ window.QUIZ_BANK = [
     },
     "answer_source_verified": false,
     "answer_verification_basis": "题干目标词 target 在所引原文句中出现（语义答案需人工复核）",
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -5480,7 +5480,7 @@ window.QUIZ_BANK = [
     },
     "answer_source_verified": false,
     "answer_verification_basis": "题干目标词 target 在所引原文句中出现（语义答案需人工复核）",
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -5528,7 +5528,7 @@ window.QUIZ_BANK = [
     },
     "answer_source_verified": false,
     "answer_verification_basis": "题干目标词 target 在所引原文句中出现（语义答案需人工复核）",
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -5576,7 +5576,7 @@ window.QUIZ_BANK = [
     },
     "answer_source_verified": false,
     "answer_verification_basis": "题干目标词 target 在所引原文句中出现（语义答案需人工复核）",
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -5764,7 +5764,7 @@ window.QUIZ_BANK = [
       "locator": "C012#s1p3"
     },
     "answer_source_verified": false,
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -5811,7 +5811,7 @@ window.QUIZ_BANK = [
       "locator": "C012#s4p2"
     },
     "answer_source_verified": false,
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -5858,7 +5858,7 @@ window.QUIZ_BANK = [
       "locator": "C012#s13p0"
     },
     "answer_source_verified": false,
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -5905,7 +5905,7 @@ window.QUIZ_BANK = [
       "locator": "C012#s0p7"
     },
     "answer_source_verified": false,
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -5952,7 +5952,7 @@ window.QUIZ_BANK = [
       "locator": "C012#s12p0"
     },
     "answer_source_verified": false,
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -5999,7 +5999,7 @@ window.QUIZ_BANK = [
       "locator": "C012#s1p1"
     },
     "answer_source_verified": false,
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -6047,7 +6047,7 @@ window.QUIZ_BANK = [
     },
     "answer_source_verified": false,
     "answer_verification_basis": "题干目标词 target 在所引原文句中出现（语义答案需人工复核）",
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -6095,7 +6095,7 @@ window.QUIZ_BANK = [
     },
     "answer_source_verified": false,
     "answer_verification_basis": "题干目标词 target 在所引原文句中出现（语义答案需人工复核）",
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -6143,7 +6143,7 @@ window.QUIZ_BANK = [
     },
     "answer_source_verified": false,
     "answer_verification_basis": "题干目标词 target 在所引原文句中出现（语义答案需人工复核）",
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -6191,7 +6191,7 @@ window.QUIZ_BANK = [
     },
     "answer_source_verified": false,
     "answer_verification_basis": "题干目标词 target 在所引原文句中出现（语义答案需人工复核）",
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -6239,7 +6239,7 @@ window.QUIZ_BANK = [
     },
     "answer_source_verified": false,
     "answer_verification_basis": "题干目标词 target 在所引原文句中出现（语义答案需人工复核）",
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -6287,7 +6287,7 @@ window.QUIZ_BANK = [
     },
     "answer_source_verified": false,
     "answer_verification_basis": "题干目标词 target 在所引原文句中出现（语义答案需人工复核）",
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -6335,7 +6335,7 @@ window.QUIZ_BANK = [
     },
     "answer_source_verified": false,
     "answer_verification_basis": "题干目标词 target 在所引原文句中出现（语义答案需人工复核）",
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -6383,7 +6383,7 @@ window.QUIZ_BANK = [
     },
     "answer_source_verified": false,
     "answer_verification_basis": "题干目标词 target 在所引原文句中出现（语义答案需人工复核）",
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -6431,7 +6431,7 @@ window.QUIZ_BANK = [
     },
     "answer_source_verified": false,
     "answer_verification_basis": "题干目标词 target 在所引原文句中出现（语义答案需人工复核）",
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -6479,7 +6479,7 @@ window.QUIZ_BANK = [
     },
     "answer_source_verified": false,
     "answer_verification_basis": "题干目标词 target 在所引原文句中出现（语义答案需人工复核）",
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -6527,7 +6527,7 @@ window.QUIZ_BANK = [
     },
     "answer_source_verified": false,
     "answer_verification_basis": "题干目标词 target 在所引原文句中出现（语义答案需人工复核）",
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -6619,7 +6619,7 @@ window.QUIZ_BANK = [
       "locator": "C009#s4p12"
     },
     "answer_source_verified": false,
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -7173,7 +7173,7 @@ window.QUIZ_BANK = [
       "locator": "C009#s53p1"
     },
     "answer_source_verified": false,
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -7220,7 +7220,7 @@ window.QUIZ_BANK = [
       "locator": "C009#s54p1"
     },
     "answer_source_verified": false,
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -7267,7 +7267,7 @@ window.QUIZ_BANK = [
       "locator": "C009#s63p1"
     },
     "answer_source_verified": false,
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -7314,7 +7314,7 @@ window.QUIZ_BANK = [
       "locator": "C009#s71p1"
     },
     "answer_source_verified": false,
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -7361,7 +7361,7 @@ window.QUIZ_BANK = [
       "locator": "C009#s72p1"
     },
     "answer_source_verified": false,
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -7408,7 +7408,7 @@ window.QUIZ_BANK = [
       "locator": "C009#s83p2"
     },
     "answer_source_verified": false,
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -7455,7 +7455,7 @@ window.QUIZ_BANK = [
       "locator": "C009#s83p3"
     },
     "answer_source_verified": false,
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -7502,7 +7502,7 @@ window.QUIZ_BANK = [
       "locator": "C009#s74p1"
     },
     "answer_source_verified": false,
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -7549,7 +7549,7 @@ window.QUIZ_BANK = [
       "locator": "C009#s79p2"
     },
     "answer_source_verified": false,
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -7596,7 +7596,7 @@ window.QUIZ_BANK = [
       "locator": "C009#s87p1"
     },
     "answer_source_verified": false,
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -7643,7 +7643,7 @@ window.QUIZ_BANK = [
       "locator": "C009#s92p1"
     },
     "answer_source_verified": false,
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -7690,7 +7690,7 @@ window.QUIZ_BANK = [
       "locator": "C009#s8p1"
     },
     "answer_source_verified": false,
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -7737,7 +7737,7 @@ window.QUIZ_BANK = [
       "locator": "C009#s10p1"
     },
     "answer_source_verified": false,
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -7784,7 +7784,7 @@ window.QUIZ_BANK = [
       "locator": "C009#s3p1"
     },
     "answer_source_verified": false,
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -7831,7 +7831,7 @@ window.QUIZ_BANK = [
       "locator": "C009#s14p1"
     },
     "answer_source_verified": false,
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -7878,7 +7878,7 @@ window.QUIZ_BANK = [
       "locator": "C009#s53p1"
     },
     "answer_source_verified": false,
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -7925,7 +7925,7 @@ window.QUIZ_BANK = [
       "locator": "C009#s18p5"
     },
     "answer_source_verified": false,
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -7971,7 +7971,7 @@ window.QUIZ_BANK = [
       "locator": "C009#s88p1"
     },
     "answer_source_verified": false,
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -8019,7 +8019,7 @@ window.QUIZ_BANK = [
     },
     "answer_source_verified": false,
     "answer_verification_basis": "题干目标词 target 在所引原文句中出现（语义答案需人工复核）",
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -8067,7 +8067,7 @@ window.QUIZ_BANK = [
     },
     "answer_source_verified": false,
     "answer_verification_basis": "题干目标词 target 在所引原文句中出现（语义答案需人工复核）",
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -8206,7 +8206,7 @@ window.QUIZ_BANK = [
       "locator": "C010#s9p0"
     },
     "answer_source_verified": false,
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -8253,7 +8253,7 @@ window.QUIZ_BANK = [
       "locator": "C010#s3p0"
     },
     "answer_source_verified": false,
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -8300,7 +8300,7 @@ window.QUIZ_BANK = [
       "locator": "C010#s1p2"
     },
     "answer_source_verified": false,
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -8346,7 +8346,7 @@ window.QUIZ_BANK = [
       "locator": "C010#s13p0"
     },
     "answer_source_verified": false,
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -8392,7 +8392,7 @@ window.QUIZ_BANK = [
       "locator": "C010#s10p0"
     },
     "answer_source_verified": false,
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -8439,7 +8439,7 @@ window.QUIZ_BANK = [
     },
     "answer_source_verified": false,
     "answer_verification_basis": "题干目标词 target 在所引原文句中出现（语义答案需人工复核）",
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -8487,7 +8487,7 @@ window.QUIZ_BANK = [
     },
     "answer_source_verified": false,
     "answer_verification_basis": "题干目标词 target 在所引原文句中出现（语义答案需人工复核）",
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -8535,7 +8535,7 @@ window.QUIZ_BANK = [
     },
     "answer_source_verified": false,
     "answer_verification_basis": "题干目标词 target 在所引原文句中出现（语义答案需人工复核）",
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -8627,7 +8627,7 @@ window.QUIZ_BANK = [
       "locator": "C011#s34p25"
     },
     "answer_source_verified": false,
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -8674,7 +8674,7 @@ window.QUIZ_BANK = [
       "locator": "C011#s20p0"
     },
     "answer_source_verified": false,
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -8721,7 +8721,7 @@ window.QUIZ_BANK = [
       "locator": "C011#s23p1"
     },
     "answer_source_verified": false,
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -8768,7 +8768,7 @@ window.QUIZ_BANK = [
       "locator": "C011#s34p34"
     },
     "answer_source_verified": false,
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -8815,7 +8815,7 @@ window.QUIZ_BANK = [
       "locator": "C011#s18p0"
     },
     "answer_source_verified": false,
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -8863,7 +8863,7 @@ window.QUIZ_BANK = [
     },
     "answer_source_verified": false,
     "answer_verification_basis": "题干目标词 target 在所引原文句中出现（语义答案需人工复核）",
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -8911,7 +8911,7 @@ window.QUIZ_BANK = [
     },
     "answer_source_verified": false,
     "answer_verification_basis": "题干目标词 target 在所引原文句中出现（语义答案需人工复核）",
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -9052,7 +9052,7 @@ window.QUIZ_BANK = [
       "locator": "K001#s4p6"
     },
     "answer_source_verified": false,
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -9099,7 +9099,7 @@ window.QUIZ_BANK = [
       "locator": "K001#s3p5"
     },
     "answer_source_verified": false,
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -9146,7 +9146,7 @@ window.QUIZ_BANK = [
       "locator": "K001#s4p6"
     },
     "answer_source_verified": false,
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -9193,7 +9193,7 @@ window.QUIZ_BANK = [
       "locator": "K001#s2p6"
     },
     "answer_source_verified": false,
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -9241,7 +9241,7 @@ window.QUIZ_BANK = [
     },
     "answer_source_verified": false,
     "answer_verification_basis": "题干目标词 target 在所引原文句中出现（语义答案需人工复核）",
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -9289,7 +9289,7 @@ window.QUIZ_BANK = [
     },
     "answer_source_verified": false,
     "answer_verification_basis": "题干目标词 target 在所引原文句中出现（语义答案需人工复核）",
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -9430,7 +9430,7 @@ window.QUIZ_BANK = [
       "locator": "K002#s5p9"
     },
     "answer_source_verified": false,
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -9477,7 +9477,7 @@ window.QUIZ_BANK = [
       "locator": "K002#s1p11"
     },
     "answer_source_verified": false,
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -9524,7 +9524,7 @@ window.QUIZ_BANK = [
       "locator": "K002#s5p2"
     },
     "answer_source_verified": false,
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -9571,7 +9571,7 @@ window.QUIZ_BANK = [
       "locator": "K002#s5p6"
     },
     "answer_source_verified": false,
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -9619,7 +9619,7 @@ window.QUIZ_BANK = [
     },
     "answer_source_verified": false,
     "answer_verification_basis": "题干目标词 target 在所引原文句中出现（语义答案需人工复核）",
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -9667,7 +9667,7 @@ window.QUIZ_BANK = [
     },
     "answer_source_verified": false,
     "answer_verification_basis": "题干目标词 target 在所引原文句中出现（语义答案需人工复核）",
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -9808,7 +9808,7 @@ window.QUIZ_BANK = [
       "locator": "K003#s2p3"
     },
     "answer_source_verified": false,
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -9855,7 +9855,7 @@ window.QUIZ_BANK = [
       "locator": "K003#s3p0"
     },
     "answer_source_verified": false,
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -9902,7 +9902,7 @@ window.QUIZ_BANK = [
       "locator": "K003#s2p10"
     },
     "answer_source_verified": false,
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -9949,7 +9949,7 @@ window.QUIZ_BANK = [
       "locator": "K003#s2p14"
     },
     "answer_source_verified": false,
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -9997,7 +9997,7 @@ window.QUIZ_BANK = [
     },
     "answer_source_verified": false,
     "answer_verification_basis": "题干目标词 target 在所引原文句中出现（语义答案需人工复核）",
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -10045,7 +10045,7 @@ window.QUIZ_BANK = [
     },
     "answer_source_verified": false,
     "answer_verification_basis": "题干目标词 target 在所引原文句中出现（语义答案需人工复核）",
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -10139,7 +10139,7 @@ window.QUIZ_BANK = [
       "locator": "K004#s1p8"
     },
     "answer_source_verified": false,
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -10186,7 +10186,7 @@ window.QUIZ_BANK = [
       "locator": "K004#s2p0"
     },
     "answer_source_verified": false,
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -10280,7 +10280,7 @@ window.QUIZ_BANK = [
       "locator": "K004#s1p2"
     },
     "answer_source_verified": false,
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -10327,7 +10327,7 @@ window.QUIZ_BANK = [
       "locator": "K004#s1p2"
     },
     "answer_source_verified": false,
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -10375,7 +10375,7 @@ window.QUIZ_BANK = [
     },
     "answer_source_verified": false,
     "answer_verification_basis": "题干目标词 target 在所引原文句中出现（语义答案需人工复核）",
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -10423,7 +10423,7 @@ window.QUIZ_BANK = [
     },
     "answer_source_verified": false,
     "answer_verification_basis": "题干目标词 target 在所引原文句中出现（语义答案需人工复核）",
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -10470,7 +10470,7 @@ window.QUIZ_BANK = [
       "locator": "K005#s3p15"
     },
     "answer_source_verified": false,
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -10564,7 +10564,7 @@ window.QUIZ_BANK = [
       "locator": "K005#s3p15"
     },
     "answer_source_verified": false,
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -10611,7 +10611,7 @@ window.QUIZ_BANK = [
       "locator": "K005#s3p9"
     },
     "answer_source_verified": false,
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -10658,7 +10658,7 @@ window.QUIZ_BANK = [
       "locator": "K005#s3p10"
     },
     "answer_source_verified": false,
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -10705,7 +10705,7 @@ window.QUIZ_BANK = [
       "locator": "K005#s3p8"
     },
     "answer_source_verified": false,
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -11328,7 +11328,7 @@ window.QUIZ_BANK = [
     },
     "answer_source_verified": false,
     "answer_verification_basis": "题干目标词 target 在所引原文句中出现（语义答案需人工复核）",
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -11377,7 +11377,7 @@ window.QUIZ_BANK = [
     },
     "answer_source_verified": false,
     "answer_verification_basis": "题干目标词 target 在所引原文句中出现（语义答案需人工复核）",
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -11426,7 +11426,7 @@ window.QUIZ_BANK = [
     },
     "answer_source_verified": false,
     "answer_verification_basis": "题干目标词 target 在所引原文句中出现（语义答案需人工复核）",
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -11475,7 +11475,7 @@ window.QUIZ_BANK = [
     },
     "answer_source_verified": false,
     "answer_verification_basis": "题干目标词 target 在所引原文句中出现（语义答案需人工复核）",
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -11524,7 +11524,7 @@ window.QUIZ_BANK = [
     },
     "answer_source_verified": false,
     "answer_verification_basis": "题干目标词 target 在所引原文句中出现（语义答案需人工复核）",
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -11573,7 +11573,7 @@ window.QUIZ_BANK = [
     },
     "answer_source_verified": false,
     "answer_verification_basis": "题干目标词 target 在所引原文句中出现（语义答案需人工复核）",
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -11622,7 +11622,7 @@ window.QUIZ_BANK = [
     },
     "answer_source_verified": false,
     "answer_verification_basis": "题干目标词 target 在所引原文句中出现（语义答案需人工复核）",
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -11671,7 +11671,7 @@ window.QUIZ_BANK = [
     },
     "answer_source_verified": false,
     "answer_verification_basis": "题干目标词 target 在所引原文句中出现（语义答案需人工复核）",
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -11720,7 +11720,7 @@ window.QUIZ_BANK = [
     },
     "answer_source_verified": false,
     "answer_verification_basis": "题干目标词 target 在所引原文句中出现（语义答案需人工复核）",
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -11769,7 +11769,7 @@ window.QUIZ_BANK = [
     },
     "answer_source_verified": false,
     "answer_verification_basis": "题干目标词 target 在所引原文句中出现（语义答案需人工复核）",
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -11818,7 +11818,7 @@ window.QUIZ_BANK = [
     },
     "answer_source_verified": false,
     "answer_verification_basis": "题干目标词 target 在所引原文句中出现（语义答案需人工复核）",
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -11867,7 +11867,7 @@ window.QUIZ_BANK = [
     },
     "answer_source_verified": false,
     "answer_verification_basis": "题干目标词 target 在所引原文句中出现（语义答案需人工复核）",
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -11915,7 +11915,7 @@ window.QUIZ_BANK = [
       "locator": "T001#s19p1"
     },
     "answer_source_verified": false,
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -11963,7 +11963,7 @@ window.QUIZ_BANK = [
       "locator": "T001#s74p0"
     },
     "answer_source_verified": false,
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -12011,7 +12011,7 @@ window.QUIZ_BANK = [
       "locator": "T001#s28p0"
     },
     "answer_source_verified": false,
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -12059,7 +12059,7 @@ window.QUIZ_BANK = [
       "locator": "T001#s79p0"
     },
     "answer_source_verified": false,
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -12107,7 +12107,7 @@ window.QUIZ_BANK = [
       "locator": "T002#s9p0"
     },
     "answer_source_verified": false,
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -12155,7 +12155,7 @@ window.QUIZ_BANK = [
       "locator": "T002#s45p10"
     },
     "answer_source_verified": false,
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -12203,7 +12203,7 @@ window.QUIZ_BANK = [
       "locator": "T003#s28p0"
     },
     "answer_source_verified": false,
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -12251,7 +12251,7 @@ window.QUIZ_BANK = [
       "locator": "T003#s46p0"
     },
     "answer_source_verified": false,
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -12299,7 +12299,7 @@ window.QUIZ_BANK = [
       "locator": "T004#s1p2"
     },
     "answer_source_verified": false,
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -12347,7 +12347,7 @@ window.QUIZ_BANK = [
       "locator": "T004#s4p3"
     },
     "answer_source_verified": false,
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -12395,7 +12395,7 @@ window.QUIZ_BANK = [
       "locator": "T001#s25p0"
     },
     "answer_source_verified": false,
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -12443,7 +12443,7 @@ window.QUIZ_BANK = [
       "locator": "T003#s33p0"
     },
     "answer_source_verified": false,
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -12491,7 +12491,7 @@ window.QUIZ_BANK = [
       "locator": "T002#s9p0"
     },
     "answer_source_verified": false,
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -12539,7 +12539,7 @@ window.QUIZ_BANK = [
       "locator": "T003#s2p1"
     },
     "answer_source_verified": false,
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -12587,7 +12587,7 @@ window.QUIZ_BANK = [
       "locator": "T004#s4p5"
     },
     "answer_source_verified": false,
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -12634,7 +12634,7 @@ window.QUIZ_BANK = [
       "locator": "T002#s39p2"
     },
     "answer_source_verified": false,
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -12682,7 +12682,7 @@ window.QUIZ_BANK = [
       "locator": "T003#s26p0"
     },
     "answer_source_verified": false,
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -12730,7 +12730,7 @@ window.QUIZ_BANK = [
       "locator": "T002#s17p0"
     },
     "answer_source_verified": false,
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   }

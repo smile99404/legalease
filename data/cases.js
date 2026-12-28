@@ -66,7 +66,7 @@ window.CONTENT.cases = [
     "review_state": "pending_review",
     "verification_status": "Pending review",
     "verification_note": "案件名称、案号/日期、来源链接等来源元数据已与官方页面核对一致（已核对官方日期与文号）；facts/holding/reasoning 等为团队教学研读摘要，未作为判决逐字原文核验，故标记为待核验。",
-    "last_verified_at": "2026-12-28T18:40:45+08:00"
+    "last_verified_at": "2026-12-28T19:11:57+08:00"
   },
   {
     "id": "CA002",
@@ -125,7 +125,7 @@ window.CONTENT.cases = [
     "review_state": "pending_review",
     "verification_status": "Pending review",
     "verification_note": "案件名称、案号/日期、来源链接等来源元数据已与官方页面核对一致（已核对官方日期与文号）；facts/holding/reasoning 等为团队教学研读摘要，未作为判决逐字原文核验，故标记为待核验。",
-    "last_verified_at": "2026-12-28T18:40:45+08:00"
+    "last_verified_at": "2026-12-28T19:11:57+08:00"
   },
   {
     "id": "CA003",
@@ -186,7 +186,7 @@ window.CONTENT.cases = [
     "review_state": "pending_review",
     "verification_status": "Pending review",
     "verification_note": "案件名称、案号/日期、来源链接等来源元数据已与官方页面核对一致（已核对官方日期与文号）；facts/holding/reasoning 等为团队教学研读摘要，未作为判决逐字原文核验，故标记为待核验。当前 sourceUrl 指向 WTO 官方《Dispute Settlement: One-Page Case Summaries 1995–2025》摘要汇编 PDF，已另补 official_decision_url 指向对应上诉机构报告原件 PDF。",
-    "last_verified_at": "2026-12-28T18:40:45+08:00"
+    "last_verified_at": "2026-12-28T19:11:57+08:00"
   },
   {
     "id": "CA004",
@@ -246,7 +246,7 @@ window.CONTENT.cases = [
     "review_state": "pending_review",
     "verification_status": "Pending review",
     "verification_note": "案件名称、案号/日期、来源链接等来源元数据已与官方页面核对一致（已核对官方日期与文号）；facts/holding/reasoning 等为团队教学研读摘要，未作为判决逐字原文核验，故标记为待核验。当前 sourceUrl 指向 WTO 官方《Dispute Settlement: One-Page Case Summaries 1995–2025》摘要汇编 PDF，已另补 official_decision_url 指向对应上诉机构报告原件 PDF。",
-    "last_verified_at": "2026-12-28T18:40:45+08:00"
+    "last_verified_at": "2026-12-28T19:11:57+08:00"
   },
   {
     "id": "CA005",
@@ -306,7 +306,7 @@ window.CONTENT.cases = [
     "review_state": "pending_review",
     "verification_status": "Pending review",
     "verification_note": "案件名称、案号/日期、来源链接等来源元数据已与官方页面核对一致（已核对官方日期与文号）；facts/holding/reasoning 等为团队教学研读摘要，未作为判决逐字原文核验，故标记为待核验。另：ICJ 判决 PDF 原文此前受 Cloudflare 拦截未能直连核验，本次已核实官方案件概述页（LaGrand、27 June 2001）。",
-    "last_verified_at": "2026-12-28T18:40:45+08:00"
+    "last_verified_at": "2026-12-28T19:11:57+08:00"
   },
   {
     "id": "CA006",
@@ -362,7 +362,7 @@ window.CONTENT.cases = [
     "review_state": "verified",
     "verification_status": "Text verified",
     "verification_note": "该条为法律文件（条约/示范法）研读材料而非判例，已在 kind 与 instrument 类型字段中明确区分；官方文本链接已核对。",
-    "last_verified_at": "2026-12-28T18:40:45+08:00"
+    "last_verified_at": "2026-12-28T19:11:57+08:00"
   },
   {
     "id": "CA007",
@@ -420,7 +420,7 @@ window.CONTENT.cases = [
     "review_state": "verified",
     "verification_status": "Text verified",
     "verification_note": "该条为法律文件（条约/示范法）研读材料而非判例，已在 kind 与 instrument 类型字段中明确区分；官方文本链接已核对。",
-    "last_verified_at": "2026-12-28T18:40:45+08:00"
+    "last_verified_at": "2026-12-28T19:11:57+08:00"
   },
   {
     "id": "CA008",
@@ -478,6 +478,6 @@ window.CONTENT.cases = [
     "review_state": "verified",
     "verification_status": "Text verified",
     "verification_note": "该条为法律文件（条约/示范法）研读材料而非判例，已在 kind 与 instrument 类型字段中明确区分；官方文本链接已核对。",
-    "last_verified_at": "2026-12-28T18:40:45+08:00"
+    "last_verified_at": "2026-12-28T19:11:57+08:00"
   }
 ];

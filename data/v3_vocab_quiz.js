@@ -45,7 +45,7 @@ window.V3_VOCAB_QUIZ = [
     },
     "answer_source_verified": true,
     "answer_verification_basis": "正确选项词形与原文挖空词 blankText 一致（DICT_FORMS 词形还原核对）",
-    "verification_status": "Update required",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "3 个干扰项解析为通用模板，需按语境细化"
   },
@@ -94,7 +94,7 @@ window.V3_VOCAB_QUIZ = [
     },
     "answer_source_verified": true,
     "answer_verification_basis": "正确选项词形与原文挖空词 blankText 一致（DICT_FORMS 词形还原核对）",
-    "verification_status": "Update required",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "3 个干扰项解析为通用模板，需按语境细化"
   },
@@ -143,7 +143,7 @@ window.V3_VOCAB_QUIZ = [
     },
     "answer_source_verified": true,
     "answer_verification_basis": "正确选项词形与原文挖空词 blankText 一致（DICT_FORMS 词形还原核对）",
-    "verification_status": "Update required",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "3 个干扰项解析为通用模板，需按语境细化"
   },
@@ -192,7 +192,7 @@ window.V3_VOCAB_QUIZ = [
     },
     "answer_source_verified": true,
     "answer_verification_basis": "正确选项词形与原文挖空词 blankText 一致（DICT_FORMS 词形还原核对）",
-    "verification_status": "Update required",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "3 个干扰项解析为通用模板，需按语境细化"
   },
@@ -241,7 +241,7 @@ window.V3_VOCAB_QUIZ = [
     },
     "answer_source_verified": true,
     "answer_verification_basis": "正确选项词形与原文挖空词 blankText 一致（DICT_FORMS 词形还原核对）",
-    "verification_status": "Update required",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "3 个干扰项解析为通用模板，需按语境细化"
   },
@@ -290,7 +290,7 @@ window.V3_VOCAB_QUIZ = [
     },
     "answer_source_verified": true,
     "answer_verification_basis": "正确选项词形与原文挖空词 blankText 一致（DICT_FORMS 词形还原核对）",
-    "verification_status": "Update required",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "3 个干扰项解析为通用模板，需按语境细化"
   },
@@ -339,7 +339,7 @@ window.V3_VOCAB_QUIZ = [
     },
     "answer_source_verified": true,
     "answer_verification_basis": "正确选项词形与原文挖空词 blankText 一致（DICT_FORMS 词形还原核对）",
-    "verification_status": "Update required",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "3 个干扰项解析为通用模板，需按语境细化"
   },
@@ -388,7 +388,7 @@ window.V3_VOCAB_QUIZ = [
     },
     "answer_source_verified": true,
     "answer_verification_basis": "正确选项词形与原文挖空词 blankText 一致（DICT_FORMS 词形还原核对）",
-    "verification_status": "Update required",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "3 个干扰项解析为通用模板，需按语境细化"
   },
@@ -437,7 +437,7 @@ window.V3_VOCAB_QUIZ = [
     },
     "answer_source_verified": true,
     "answer_verification_basis": "正确选项词形与原文挖空词 blankText 一致（DICT_FORMS 词形还原核对）",
-    "verification_status": "Update required",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "3 个干扰项解析为通用模板，需按语境细化"
   },
@@ -486,7 +486,7 @@ window.V3_VOCAB_QUIZ = [
     },
     "answer_source_verified": true,
     "answer_verification_basis": "正确选项词形与原文挖空词 blankText 一致（DICT_FORMS 词形还原核对）",
-    "verification_status": "Update required",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "3 个干扰项解析为通用模板，需按语境细化"
   },
@@ -535,7 +535,7 @@ window.V3_VOCAB_QUIZ = [
     },
     "answer_source_verified": true,
     "answer_verification_basis": "正确选项词形与原文挖空词 blankText 一致（DICT_FORMS 词形还原核对）",
-    "verification_status": "Update required",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "3 个干扰项解析为通用模板，需按语境细化"
   },
@@ -546,6 +546,7 @@ window.V3_VOCAB_QUIZ = [
     "errorCat": "词汇",
     "category": "合同法",
     "tags": [
+      "indemnification",
       "indemnity"
     ],
     "prompt": "根据句意，选择能表达「赔偿、补偿（补偿他方所受损失）」这一法律含义的英文术语",
@@ -555,14 +556,14 @@ window.V3_VOCAB_QUIZ = [
       "warranty",
       "damages",
       "liability",
-      "indemnity"
+      "indemnification"
     ],
     "answer": 3,
     "explanations": [
       "warranty 指「保证、担保承诺」，与本句语境所需含义不符，属同领域易混词，应注意辨析。",
       "damages 指「损害赔偿金」，与本句语境所需含义不符，属同领域易混词，应注意辨析。",
       "liability 指「法律责任、责任负担」，与本句语境所需含义不符，属同领域易混词，应注意辨析。",
-      "应选 indemnity，意为「赔偿、补偿（补偿损失）」，与本句法律语境及题干中文含义提示完全吻合。"
+      "应选 indemnification（名词 indemnity 亦为赔偿、补偿之意，但原句此处用词为 indemnification），与原句挖空处及题干中文含义一致。"
     ],
     "summaryZh": "本题核心含义为赔偿、补偿（补偿损失），须结合句中具体搭配排除同领域近义干扰项。",
     "sourceRef": {
@@ -582,10 +583,11 @@ window.V3_VOCAB_QUIZ = [
       "heading": "Indemnification Procedures",
       "locator": "C004#s33p0"
     },
-    "answer_source_verified": false,
-    "verification_status": "Update required",
-    "review_state": "update_required",
-    "review_note": "原句挖空词为 indemnification，但预设正确选项为 indemnity；二者并非同一词形，答案不能逐字还原原文，需人工裁定修订"
+    "answer_source_verified": true,
+    "verification_status": "Pending review",
+    "review_state": "pending_review",
+    "answer_verification_basis": "正确选项词形与原文挖空词 blankText 一致（DICT_FORMS 词形还原核对）",
+    "review_note": "3 个干扰项解析为通用模板，需按语境细化"
   },
   {
     "id": "QV013",
@@ -632,7 +634,7 @@ window.V3_VOCAB_QUIZ = [
     },
     "answer_source_verified": true,
     "answer_verification_basis": "正确选项词形与原文挖空词 blankText 一致（DICT_FORMS 词形还原核对）",
-    "verification_status": "Update required",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "3 个干扰项解析为通用模板，需按语境细化"
   },
@@ -681,7 +683,7 @@ window.V3_VOCAB_QUIZ = [
     },
     "answer_source_verified": true,
     "answer_verification_basis": "正确选项词形与原文挖空词 blankText 一致（DICT_FORMS 词形还原核对）",
-    "verification_status": "Update required",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "3 个干扰项解析为通用模板，需按语境细化"
   },
@@ -730,7 +732,7 @@ window.V3_VOCAB_QUIZ = [
     },
     "answer_source_verified": true,
     "answer_verification_basis": "正确选项词形与原文挖空词 blankText 一致（DICT_FORMS 词形还原核对）",
-    "verification_status": "Update required",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "3 个干扰项解析为通用模板，需按语境细化"
   },
@@ -779,7 +781,7 @@ window.V3_VOCAB_QUIZ = [
     },
     "answer_source_verified": true,
     "answer_verification_basis": "正确选项词形与原文挖空词 blankText 一致（DICT_FORMS 词形还原核对）",
-    "verification_status": "Update required",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "3 个干扰项解析为通用模板，需按语境细化"
   },
@@ -828,7 +830,7 @@ window.V3_VOCAB_QUIZ = [
     },
     "answer_source_verified": true,
     "answer_verification_basis": "正确选项词形与原文挖空词 blankText 一致（DICT_FORMS 词形还原核对）",
-    "verification_status": "Update required",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "3 个干扰项解析为通用模板，需按语境细化"
   },
@@ -877,7 +879,7 @@ window.V3_VOCAB_QUIZ = [
     },
     "answer_source_verified": true,
     "answer_verification_basis": "正确选项词形与原文挖空词 blankText 一致（DICT_FORMS 词形还原核对）",
-    "verification_status": "Update required",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "3 个干扰项解析为通用模板，需按语境细化"
   },
@@ -926,7 +928,7 @@ window.V3_VOCAB_QUIZ = [
     },
     "answer_source_verified": true,
     "answer_verification_basis": "正确选项词形与原文挖空词 blankText 一致（DICT_FORMS 词形还原核对）",
-    "verification_status": "Update required",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "3 个干扰项解析为通用模板，需按语境细化"
   },
@@ -975,7 +977,7 @@ window.V3_VOCAB_QUIZ = [
     },
     "answer_source_verified": true,
     "answer_verification_basis": "正确选项词形与原文挖空词 blankText 一致（DICT_FORMS 词形还原核对）",
-    "verification_status": "Update required",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "3 个干扰项解析为通用模板，需按语境细化"
   },
@@ -1024,7 +1026,7 @@ window.V3_VOCAB_QUIZ = [
     },
     "answer_source_verified": true,
     "answer_verification_basis": "正确选项词形与原文挖空词 blankText 一致（DICT_FORMS 词形还原核对）",
-    "verification_status": "Update required",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "3 个干扰项解析为通用模板，需按语境细化"
   },
@@ -1073,7 +1075,7 @@ window.V3_VOCAB_QUIZ = [
     },
     "answer_source_verified": true,
     "answer_verification_basis": "正确选项词形与原文挖空词 blankText 一致（DICT_FORMS 词形还原核对）",
-    "verification_status": "Update required",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "3 个干扰项解析为通用模板，需按语境细化"
   },
@@ -1122,7 +1124,7 @@ window.V3_VOCAB_QUIZ = [
     },
     "answer_source_verified": true,
     "answer_verification_basis": "正确选项词形与原文挖空词 blankText 一致（DICT_FORMS 词形还原核对）",
-    "verification_status": "Update required",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "3 个干扰项解析为通用模板，需按语境细化"
   },
@@ -1171,7 +1173,7 @@ window.V3_VOCAB_QUIZ = [
     },
     "answer_source_verified": true,
     "answer_verification_basis": "正确选项词形与原文挖空词 blankText 一致（DICT_FORMS 词形还原核对）",
-    "verification_status": "Update required",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "3 个干扰项解析为通用模板，需按语境细化"
   },
@@ -1219,7 +1221,7 @@ window.V3_VOCAB_QUIZ = [
     },
     "answer_source_verified": false,
     "answer_verification_basis": "挖空词在原文中确认；中文义项选项需人工确认",
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -1267,7 +1269,7 @@ window.V3_VOCAB_QUIZ = [
     },
     "answer_source_verified": false,
     "answer_verification_basis": "挖空词在原文中确认；中文义项选项需人工确认",
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -1315,7 +1317,7 @@ window.V3_VOCAB_QUIZ = [
     },
     "answer_source_verified": false,
     "answer_verification_basis": "挖空词在原文中确认；中文义项选项需人工确认",
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -1363,7 +1365,7 @@ window.V3_VOCAB_QUIZ = [
     },
     "answer_source_verified": false,
     "answer_verification_basis": "挖空词在原文中确认；中文义项选项需人工确认",
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -1411,7 +1413,7 @@ window.V3_VOCAB_QUIZ = [
     },
     "answer_source_verified": false,
     "answer_verification_basis": "挖空词在原文中确认；中文义项选项需人工确认",
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -1459,7 +1461,7 @@ window.V3_VOCAB_QUIZ = [
     },
     "answer_source_verified": false,
     "answer_verification_basis": "挖空词在原文中确认；中文义项选项需人工确认",
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -1507,7 +1509,7 @@ window.V3_VOCAB_QUIZ = [
     },
     "answer_source_verified": false,
     "answer_verification_basis": "挖空词在原文中确认；中文义项选项需人工确认",
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -1555,7 +1557,7 @@ window.V3_VOCAB_QUIZ = [
     },
     "answer_source_verified": false,
     "answer_verification_basis": "挖空词在原文中确认；中文义项选项需人工确认",
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -1603,7 +1605,7 @@ window.V3_VOCAB_QUIZ = [
     },
     "answer_source_verified": false,
     "answer_verification_basis": "挖空词在原文中确认；中文义项选项需人工确认",
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -1651,7 +1653,7 @@ window.V3_VOCAB_QUIZ = [
     },
     "answer_source_verified": false,
     "answer_verification_basis": "挖空词在原文中确认；中文义项选项需人工确认",
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -1699,7 +1701,7 @@ window.V3_VOCAB_QUIZ = [
     },
     "answer_source_verified": false,
     "answer_verification_basis": "挖空词在原文中确认；中文义项选项需人工确认",
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -1747,7 +1749,7 @@ window.V3_VOCAB_QUIZ = [
     },
     "answer_source_verified": false,
     "answer_verification_basis": "挖空词在原文中确认；中文义项选项需人工确认",
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -1795,7 +1797,7 @@ window.V3_VOCAB_QUIZ = [
     },
     "answer_source_verified": false,
     "answer_verification_basis": "挖空词在原文中确认；中文义项选项需人工确认",
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -1843,7 +1845,7 @@ window.V3_VOCAB_QUIZ = [
     },
     "answer_source_verified": false,
     "answer_verification_basis": "挖空词在原文中确认；中文义项选项需人工确认",
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -1891,7 +1893,7 @@ window.V3_VOCAB_QUIZ = [
     },
     "answer_source_verified": false,
     "answer_verification_basis": "挖空词在原文中确认；中文义项选项需人工确认",
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -1939,7 +1941,7 @@ window.V3_VOCAB_QUIZ = [
     },
     "answer_source_verified": false,
     "answer_verification_basis": "挖空词在原文中确认；中文义项选项需人工确认",
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -1987,7 +1989,7 @@ window.V3_VOCAB_QUIZ = [
     },
     "answer_source_verified": false,
     "answer_verification_basis": "挖空词在原文中确认；中文义项选项需人工确认",
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -2035,7 +2037,7 @@ window.V3_VOCAB_QUIZ = [
     },
     "answer_source_verified": false,
     "answer_verification_basis": "挖空词在原文中确认；中文义项选项需人工确认",
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -2083,7 +2085,7 @@ window.V3_VOCAB_QUIZ = [
     },
     "answer_source_verified": false,
     "answer_verification_basis": "挖空词在原文中确认；中文义项选项需人工确认",
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -2131,7 +2133,7 @@ window.V3_VOCAB_QUIZ = [
     },
     "answer_source_verified": false,
     "answer_verification_basis": "挖空词在原文中确认；中文义项选项需人工确认",
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -2179,7 +2181,7 @@ window.V3_VOCAB_QUIZ = [
     },
     "answer_source_verified": false,
     "answer_verification_basis": "挖空词在原文中确认；中文义项选项需人工确认",
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -2227,7 +2229,7 @@ window.V3_VOCAB_QUIZ = [
     },
     "answer_source_verified": false,
     "answer_verification_basis": "挖空词在原文中确认；中文义项选项需人工确认",
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -2275,7 +2277,7 @@ window.V3_VOCAB_QUIZ = [
     },
     "answer_source_verified": false,
     "answer_verification_basis": "挖空词在原文中确认；中文义项选项需人工确认",
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -2323,7 +2325,7 @@ window.V3_VOCAB_QUIZ = [
     },
     "answer_source_verified": false,
     "answer_verification_basis": "挖空词在原文中确认；中文义项选项需人工确认",
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -2371,7 +2373,7 @@ window.V3_VOCAB_QUIZ = [
     },
     "answer_source_verified": false,
     "answer_verification_basis": "挖空词在原文中确认；中文义项选项需人工确认",
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -2419,7 +2421,7 @@ window.V3_VOCAB_QUIZ = [
     },
     "answer_source_verified": false,
     "answer_verification_basis": "挖空词在原文中确认；中文义项选项需人工确认",
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -2467,7 +2469,7 @@ window.V3_VOCAB_QUIZ = [
     },
     "answer_source_verified": false,
     "answer_verification_basis": "挖空词在原文中确认；中文义项选项需人工确认",
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -2515,7 +2517,7 @@ window.V3_VOCAB_QUIZ = [
     },
     "answer_source_verified": false,
     "answer_verification_basis": "挖空词在原文中确认；中文义项选项需人工确认",
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -2563,7 +2565,7 @@ window.V3_VOCAB_QUIZ = [
     },
     "answer_source_verified": false,
     "answer_verification_basis": "挖空词在原文中确认；中文义项选项需人工确认",
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -2611,7 +2613,7 @@ window.V3_VOCAB_QUIZ = [
     },
     "answer_source_verified": false,
     "answer_verification_basis": "挖空词在原文中确认；中文义项选项需人工确认",
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -2659,7 +2661,7 @@ window.V3_VOCAB_QUIZ = [
     },
     "answer_source_verified": false,
     "answer_verification_basis": "挖空词在原文中确认；中文义项选项需人工确认",
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -2707,7 +2709,7 @@ window.V3_VOCAB_QUIZ = [
     },
     "answer_source_verified": false,
     "answer_verification_basis": "挖空词在原文中确认；中文义项选项需人工确认",
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -2755,7 +2757,7 @@ window.V3_VOCAB_QUIZ = [
     },
     "answer_source_verified": false,
     "answer_verification_basis": "挖空词在原文中确认；中文义项选项需人工确认",
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -2803,7 +2805,7 @@ window.V3_VOCAB_QUIZ = [
     },
     "answer_source_verified": false,
     "answer_verification_basis": "挖空词在原文中确认；中文义项选项需人工确认",
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -2851,7 +2853,7 @@ window.V3_VOCAB_QUIZ = [
     },
     "answer_source_verified": false,
     "answer_verification_basis": "挖空词在原文中确认；中文义项选项需人工确认",
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -2899,7 +2901,7 @@ window.V3_VOCAB_QUIZ = [
     },
     "answer_source_verified": false,
     "answer_verification_basis": "挖空词在原文中确认；中文义项选项需人工确认",
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -2947,7 +2949,7 @@ window.V3_VOCAB_QUIZ = [
     },
     "answer_source_verified": false,
     "answer_verification_basis": "挖空词在原文中确认；中文义项选项需人工确认",
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -2995,7 +2997,7 @@ window.V3_VOCAB_QUIZ = [
     },
     "answer_source_verified": false,
     "answer_verification_basis": "挖空词在原文中确认；中文义项选项需人工确认",
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -3043,7 +3045,7 @@ window.V3_VOCAB_QUIZ = [
     },
     "answer_source_verified": false,
     "answer_verification_basis": "挖空词在原文中确认；中文义项选项需人工确认",
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -3091,7 +3093,7 @@ window.V3_VOCAB_QUIZ = [
     },
     "answer_source_verified": false,
     "answer_verification_basis": "挖空词在原文中确认；中文义项选项需人工确认",
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -3139,7 +3141,7 @@ window.V3_VOCAB_QUIZ = [
     },
     "answer_source_verified": false,
     "answer_verification_basis": "挖空词在原文中确认；中文义项选项需人工确认",
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -3187,7 +3189,7 @@ window.V3_VOCAB_QUIZ = [
     },
     "answer_source_verified": false,
     "answer_verification_basis": "挖空词在原文中确认；中文义项选项需人工确认",
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -3235,7 +3237,7 @@ window.V3_VOCAB_QUIZ = [
     },
     "answer_source_verified": false,
     "answer_verification_basis": "挖空词在原文中确认；中文义项选项需人工确认",
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -3283,7 +3285,7 @@ window.V3_VOCAB_QUIZ = [
     },
     "answer_source_verified": false,
     "answer_verification_basis": "挖空词在原文中确认；中文义项选项需人工确认",
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -3331,7 +3333,7 @@ window.V3_VOCAB_QUIZ = [
     },
     "answer_source_verified": false,
     "answer_verification_basis": "挖空词在原文中确认；中文义项选项需人工确认",
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -3379,7 +3381,7 @@ window.V3_VOCAB_QUIZ = [
     },
     "answer_source_verified": false,
     "answer_verification_basis": "挖空词在原文中确认；中文义项选项需人工确认",
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -3427,7 +3429,7 @@ window.V3_VOCAB_QUIZ = [
     },
     "answer_source_verified": false,
     "answer_verification_basis": "挖空词在原文中确认；中文义项选项需人工确认",
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   },
@@ -3475,7 +3477,7 @@ window.V3_VOCAB_QUIZ = [
     },
     "answer_source_verified": false,
     "answer_verification_basis": "挖空词在原文中确认；中文义项选项需人工确认",
-    "verification_status": "Text verified",
+    "verification_status": "Pending review",
     "review_state": "pending_review",
     "review_note": "原文定位已核对，正确选项语义答案待人工确认"
   }

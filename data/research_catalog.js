@@ -63,7 +63,7 @@ window.RESEARCH_CATALOG = [
     "verification_status": "Text verified",
     "source_url": "https://uncitral.un.org/sites/default/files/media-documents/uncitral/en/new-york-convention-e.pdf",
     "link_http_ok": true,
-    "last_verified_at": "2026-12-28T18:40:45+08:00",
+    "last_verified_at": "2026-12-28T19:11:57+08:00",
     "content_verification_note": "摘录已在官方页面/PDF 中核对一致（匹配位置：主来源链接）",
     "content_verified_url": "https://uncitral.un.org/sites/default/files/media-documents/uncitral/en/new-york-convention-e.pdf",
     "contentScopeLabel": "摘录原文已与官方来源核对（不代表 editorNoteZh 法律分析已经专家审校）"
@@ -132,7 +132,7 @@ window.RESEARCH_CATALOG = [
     "verification_status": "Text verified",
     "source_url": "https://uncitral.un.org/sites/default/files/media-documents/uncitral/en/19-09951_e_ebook.pdf",
     "link_http_ok": true,
-    "last_verified_at": "2026-12-28T18:40:45+08:00",
+    "last_verified_at": "2026-12-28T19:11:57+08:00",
     "content_verification_note": "摘录已在官方页面/PDF 中核对一致（匹配位置：主来源链接）",
     "content_verified_url": "https://uncitral.un.org/sites/default/files/media-documents/uncitral/en/19-09951_e_ebook.pdf",
     "contentScopeLabel": "摘录原文已与官方来源核对（不代表 editorNoteZh 法律分析已经专家审校）"
@@ -200,7 +200,7 @@ window.RESEARCH_CATALOG = [
     "verification_status": "Text verified",
     "source_url": "https://uncitral.un.org/sites/default/files/media-documents/uncitral/en/19-09955_e_ebook.pdf",
     "link_http_ok": true,
-    "last_verified_at": "2026-12-28T18:40:45+08:00",
+    "last_verified_at": "2026-12-28T19:11:57+08:00",
     "content_verification_note": "摘录已在官方页面/PDF 中核对一致（匹配位置：主来源链接）",
     "content_verified_url": "https://uncitral.un.org/sites/default/files/media-documents/uncitral/en/19-09955_e_ebook.pdf",
     "contentScopeLabel": "摘录原文已与官方来源核对（不代表 editorNoteZh 法律分析已经专家审校）"
@@ -269,7 +269,7 @@ window.RESEARCH_CATALOG = [
     "verification_status": "Text verified",
     "source_url": "https://legal.un.org/ilc/texts/instruments/english/conventions/1_1_1969.pdf",
     "link_http_ok": true,
-    "last_verified_at": "2026-12-28T18:40:45+08:00",
+    "last_verified_at": "2026-12-28T19:11:57+08:00",
     "content_verification_note": "摘录已在官方页面/PDF 中核对一致（匹配位置：主来源链接）",
     "content_verified_url": "https://legal.un.org/ilc/texts/instruments/english/conventions/1_1_1969.pdf",
     "contentScopeLabel": "摘录原文已与官方来源核对（不代表 editorNoteZh 法律分析已经专家审校）"
@@ -342,7 +342,7 @@ window.RESEARCH_CATALOG = [
     "verification_status": "Text verified",
     "source_url": "https://icsid.worldbank.org/sites/default/files/documents/ICSID_Convention.pdf",
     "link_http_ok": true,
-    "last_verified_at": "2026-12-28T18:40:45+08:00",
+    "last_verified_at": "2026-12-28T19:11:57+08:00",
     "content_verification_note": "摘录已在官方页面/PDF 中核对一致（匹配位置：主来源链接）",
     "content_verified_url": "https://icsid.worldbank.org/sites/default/files/documents/ICSID_Convention.pdf",
     "contentScopeLabel": "摘录原文已与官方来源核对（不代表 editorNoteZh 法律分析已经专家审校）"
@@ -412,7 +412,7 @@ window.RESEARCH_CATALOG = [
     "verification_status": "Text verified",
     "source_url": "https://uncitral.un.org/sites/default/files/media-documents/uncitral/en/arb-rules-revised-2010-e.pdf",
     "link_http_ok": true,
-    "last_verified_at": "2026-12-28T18:40:45+08:00",
+    "last_verified_at": "2026-12-28T19:11:57+08:00",
     "content_verification_note": "摘录已在官方页面/PDF 中核对一致（匹配位置：主来源链接）",
     "content_verified_url": "https://uncitral.un.org/sites/default/files/media-documents/uncitral/en/arb-rules-revised-2010-e.pdf",
     "contentScopeLabel": "摘录原文已与官方来源核对（不代表 editorNoteZh 法律分析已经专家审校）"
@@ -482,7 +482,7 @@ window.RESEARCH_CATALOG = [
     "verification_status": "Text verified",
     "source_url": "https://www.hcch.net/en/instruments/conventions/full-text/?cid=98",
     "link_http_ok": true,
-    "last_verified_at": "2026-12-28T18:40:45+08:00",
+    "last_verified_at": "2026-12-28T19:11:57+08:00",
     "content_verification_note": "摘录已在官方页面/PDF 中核对一致（匹配位置：主来源链接）",
     "content_verified_url": "https://www.hcch.net/en/instruments/conventions/full-text/?cid=98",
     "contentScopeLabel": "摘录原文已与官方来源核对（不代表 editorNoteZh 法律分析已经专家审校）"
@@ -554,7 +554,7 @@ window.RESEARCH_CATALOG = [
     "verification_status": "Text verified",
     "source_url": "https://uncitral.un.org/en/texts/arbitration/conventions/transparency",
     "link_http_ok": true,
-    "last_verified_at": "2026-12-28T18:40:45+08:00",
+    "last_verified_at": "2026-12-28T19:11:57+08:00",
     "content_verification_note": "摘录已在官方页面/PDF 中核对一致（匹配位置：补充来源链接）",
     "content_verified_url": "https://uncitral.un.org/sites/default/files/media-documents/uncitral/en/transparency-convention-e.pdf",
     "contentScopeLabel": "摘录原文已与官方来源核对（不代表 editorNoteZh 法律分析已经专家审校）"
@@ -626,7 +626,7 @@ window.RESEARCH_CATALOG = [
     "verification_status": "Text verified",
     "source_url": "https://www.wto.org/english/docs_e/legal_e/dsu_e.htm",
     "link_http_ok": true,
-    "last_verified_at": "2026-12-28T18:40:45+08:00",
+    "last_verified_at": "2026-12-28T19:11:57+08:00",
     "content_verification_note": "摘录已在官方页面/PDF 中核对一致（匹配位置：主来源链接）",
     "content_verified_url": "https://www.wto.org/english/docs_e/legal_e/dsu_e.htm",
     "contentScopeLabel": "摘录原文已与官方来源核对（不代表 editorNoteZh 法律分析已经专家审校）"
@@ -685,7 +685,7 @@ window.RESEARCH_CATALOG = [
     "verification_status": "Original verified",
     "source_url": "http://www.npc.gov.cn/c2/c30834/202509/t20250912_447762.html",
     "link_http_ok": true,
-    "last_verified_at": "2026-12-28T18:40:45+08:00",
+    "last_verified_at": "2026-12-28T19:11:57+08:00",
     "content_verification_note": "摘录已在官方页面/PDF 中核对一致（匹配位置：主来源链接）",
     "content_verified_url": "http://www.npc.gov.cn/c2/c30834/202509/t20250912_447762.html",
     "contentScopeLabel": "摘录原文已与官方来源核对（不代表 editorNoteZh 法律分析已经专家审校）"
@@ -743,7 +743,7 @@ window.RESEARCH_CATALOG = [
     "verification_status": "Original verified",
     "source_url": "http://www.npc.gov.cn/c2/c30834/202509/t20250912_447762.html",
     "link_http_ok": true,
-    "last_verified_at": "2026-12-28T18:40:45+08:00",
+    "last_verified_at": "2026-12-28T19:11:57+08:00",
     "content_verification_note": "摘录已在官方页面/PDF 中核对一致（匹配位置：主来源链接）",
     "content_verified_url": "http://www.npc.gov.cn/c2/c30834/202509/t20250912_447762.html",
     "contentScopeLabel": "摘录原文已与官方来源核对（不代表 editorNoteZh 法律分析已经专家审校）"
@@ -808,7 +808,7 @@ window.RESEARCH_CATALOG = [
     "verification_status": "Original verified",
     "source_url": "https://www.spp.gov.cn/zdgz/202006/t20200602_463886.shtml",
     "link_http_ok": true,
-    "last_verified_at": "2026-12-28T18:40:45+08:00",
+    "last_verified_at": "2026-12-28T19:11:57+08:00",
     "content_verification_note": "摘录已在官方页面/PDF 中核对一致（匹配位置：主来源链接）",
     "content_verified_url": "https://www.spp.gov.cn/zdgz/202006/t20200602_463886.shtml",
     "contentScopeLabel": "摘录原文已与官方来源核对（不代表 editorNoteZh 法律分析已经专家审校）"
@@ -871,7 +871,7 @@ window.RESEARCH_CATALOG = [
     "verification_status": "Original verified",
     "source_url": "http://npc.gov.cn/npc/c2/c30834/201905/t20190521_297827.html",
     "link_http_ok": true,
-    "last_verified_at": "2026-12-28T18:40:45+08:00",
+    "last_verified_at": "2026-12-28T19:11:57+08:00",
     "content_verification_note": "摘录已在官方页面/PDF 中核对一致（匹配位置：主来源链接）",
     "content_verified_url": "http://npc.gov.cn/npc/c2/c30834/201905/t20190521_297827.html",
     "contentScopeLabel": "摘录原文已与官方来源核对（不代表 editorNoteZh 法律分析已经专家审校）"
@@ -943,7 +943,7 @@ window.RESEARCH_CATALOG = [
     "verification_status": "Text verified",
     "source_url": "https://www.mfa.gov.cn/web/wjb_673085/zfxxgk_674865/zcfg/fl/202309/t20230901_11137076.shtml",
     "link_http_ok": true,
-    "last_verified_at": "2026-12-28T18:40:45+08:00",
+    "last_verified_at": "2026-12-28T19:11:57+08:00",
     "content_verification_note": "摘录已在官方页面/PDF 中核对一致（匹配位置：主来源链接）",
     "content_verified_url": "https://www.mfa.gov.cn/web/wjb_673085/zfxxgk_674865/zcfg/fl/202309/t20230901_11137076.shtml",
     "contentScopeLabel": "摘录原文已与官方来源核对（不代表 editorNoteZh 法律分析已经专家审校）"
@@ -1003,7 +1003,7 @@ window.RESEARCH_CATALOG = [
     "review_state": "verified",
     "verification_status": "Original verified",
     "link_http_ok": true,
-    "last_verified_at": "2026-12-28T18:40:45+08:00",
+    "last_verified_at": "2026-12-28T19:11:57+08:00",
     "content_verification_note": "摘录已在官方页面/PDF 中核对一致（匹配位置：主来源链接）",
     "content_verified_url": "https://cicc.court.gov.cn/html/1//218/62/83/443.html",
     "contentScopeLabel": "摘录原文已与官方来源核对（不代表 editorNoteZh 法律分析已经专家审校）"
@@ -1076,7 +1076,7 @@ window.RESEARCH_CATALOG = [
     "verification_status": "Text verified",
     "source_url": "https://cicc.court.gov.cn/html/1/218/62/83/442.html",
     "link_http_ok": true,
-    "last_verified_at": "2026-12-28T18:40:45+08:00",
+    "last_verified_at": "2026-12-28T19:11:57+08:00",
     "content_verification_note": "摘录已在官方页面/PDF 中核对一致（匹配位置：补充来源链接）",
     "content_verified_url": "http://cicc.court.gov.cn/html/1/219/199/200/649.html",
     "contentScopeLabel": "摘录原文已与官方来源核对（不代表 editorNoteZh 法律分析已经专家审校）"
@@ -1135,7 +1135,7 @@ window.RESEARCH_CATALOG = [
     "verification_status": "Original verified",
     "source_url": "https://www.court.gov.cn/fabu/xiangqing/384791.html",
     "link_http_ok": true,
-    "last_verified_at": "2026-12-28T18:40:45+08:00",
+    "last_verified_at": "2026-12-28T19:11:57+08:00",
     "content_verification_note": "摘录已在官方页面/PDF 中核对一致（匹配位置：主来源链接）",
     "content_verified_url": "https://www.court.gov.cn/fabu/xiangqing/384791.html",
     "contentScopeLabel": "摘录原文已与官方来源核对（不代表 editorNoteZh 法律分析已经专家审校）"
@@ -1198,7 +1198,7 @@ window.RESEARCH_CATALOG = [
     "verification_status": "Original verified",
     "source_url": "https://www.court.gov.cn/zixun/xiangqing/423292.html",
     "link_http_ok": true,
-    "last_verified_at": "2026-12-28T18:40:45+08:00",
+    "last_verified_at": "2026-12-28T19:11:57+08:00",
     "content_verification_note": "摘录已在官方页面/PDF 中核对一致（匹配位置：主来源链接）",
     "content_verified_url": "https://www.court.gov.cn/zixun/xiangqing/423292.html",
     "contentScopeLabel": "摘录原文已与官方来源核对（不代表 editorNoteZh 法律分析已经专家审校）"
@@ -1261,7 +1261,7 @@ window.RESEARCH_CATALOG = [
     "verification_status": "Text verified",
     "source_url": "https://www.elegislation.gov.hk/hk/cap609!en/s5",
     "link_http_ok": true,
-    "last_verified_at": "2026-12-28T18:40:45+08:00",
+    "last_verified_at": "2026-12-28T19:11:57+08:00",
     "content_verification_note": "摘录已在官方页面中核对一致（通过 Edge 浏览器渲染核对，匹配 主来源链接）",
     "content_verified_url": "https://www.elegislation.gov.hk/hk/cap609!en/s5",
     "contentScopeLabel": "摘录原文已与官方来源核对（不代表 editorNoteZh 法律分析已经专家审校）"
@@ -1326,7 +1326,7 @@ window.RESEARCH_CATALOG = [
     "verification_status": "Text verified",
     "source_url": "https://www.elegislation.gov.hk/hk/cap71!en",
     "link_http_ok": true,
-    "last_verified_at": "2026-12-28T18:40:45+08:00",
+    "last_verified_at": "2026-12-28T19:11:57+08:00",
     "content_verification_note": "摘录已在官方页面中核对一致（通过 Edge 浏览器渲染核对，匹配 主来源链接）",
     "content_verified_url": "https://www.elegislation.gov.hk/hk/cap71!en",
     "contentScopeLabel": "摘录原文已与官方来源核对（不代表 editorNoteZh 法律分析已经专家审校）"
@@ -1390,7 +1390,7 @@ window.RESEARCH_CATALOG = [
     "verification_status": "Text verified",
     "source_url": "https://www.elegislation.gov.hk/hk/cap26!en",
     "link_http_ok": true,
-    "last_verified_at": "2026-12-28T18:40:45+08:00",
+    "last_verified_at": "2026-12-28T19:11:57+08:00",
     "content_verification_note": "摘录已在官方页面中核对一致（通过 Edge 浏览器渲染核对，匹配 主来源链接）",
     "content_verified_url": "https://www.elegislation.gov.hk/hk/cap26!en",
     "contentScopeLabel": "摘录原文已与官方来源核对（不代表 editorNoteZh 法律分析已经专家审校）"
@@ -1463,7 +1463,7 @@ window.RESEARCH_CATALOG = [
     "verification_status": "Text verified",
     "source_url": "https://www.elegislation.gov.hk/hk/cap623!en",
     "link_http_ok": true,
-    "last_verified_at": "2026-12-28T18:40:45+08:00",
+    "last_verified_at": "2026-12-28T19:11:57+08:00",
     "content_verification_note": "摘录已在官方页面中核对一致（通过 Edge 浏览器渲染核对，匹配 主来源链接）",
     "content_verified_url": "https://www.elegislation.gov.hk/hk/cap623!en",
     "contentScopeLabel": "摘录原文已与官方来源核对（不代表 editorNoteZh 法律分析已经专家审校）"
@@ -1530,7 +1530,7 @@ window.RESEARCH_CATALOG = [
     "verification_status": "Text verified",
     "source_url": "https://www.elegislation.gov.hk/hk/cap284!en",
     "link_http_ok": true,
-    "last_verified_at": "2026-12-28T18:40:45+08:00",
+    "last_verified_at": "2026-12-28T19:11:57+08:00",
     "content_verification_note": "摘录已在官方页面中核对一致（通过 Edge 浏览器渲染核对，匹配 主来源链接）",
     "content_verified_url": "https://www.elegislation.gov.hk/hk/cap284!en",
     "contentScopeLabel": "摘录原文已与官方来源核对（不代表 editorNoteZh 法律分析已经专家审校）"
@@ -1596,7 +1596,7 @@ window.RESEARCH_CATALOG = [
     "verification_status": "Text verified",
     "source_url": "https://www.govinfo.gov/content/pkg/USCODE-2023-title9/html/USCODE-2023-title9-chap1-sec2.htm",
     "link_http_ok": true,
-    "last_verified_at": "2026-12-28T18:40:45+08:00",
+    "last_verified_at": "2026-12-28T19:11:57+08:00",
     "content_verification_note": "摘录已在官方页面/PDF 中核对一致（匹配位置：主来源链接）",
     "content_verified_url": "https://www.govinfo.gov/content/pkg/USCODE-2023-title9/html/USCODE-2023-title9-chap1-sec2.htm",
     "contentScopeLabel": "摘录原文已与官方来源核对（不代表 editorNoteZh 法律分析已经专家审校）"
@@ -1667,7 +1667,7 @@ window.RESEARCH_CATALOG = [
     "verification_status": "Text verified",
     "source_url": "https://www.govinfo.gov/content/pkg/USCODE-2023-title28/html/USCODE-2023-title28-partV-chap117-sec1782.htm",
     "link_http_ok": true,
-    "last_verified_at": "2026-12-28T18:40:45+08:00",
+    "last_verified_at": "2026-12-28T19:11:57+08:00",
     "content_verification_note": "摘录已在官方页面/PDF 中核对一致（匹配位置：主来源链接）",
     "content_verified_url": "https://www.govinfo.gov/content/pkg/USCODE-2023-title28/html/USCODE-2023-title28-partV-chap117-sec1782.htm",
     "contentScopeLabel": "摘录原文已与官方来源核对（不代表 editorNoteZh 法律分析已经专家审校）"
@@ -1732,7 +1732,7 @@ window.RESEARCH_CATALOG = [
     "verification_status": "Text verified",
     "source_url": "https://tile.loc.gov/storage-services/service/ll/usrep/usrep563/usrep563333/usrep563333.pdf",
     "link_http_ok": true,
-    "last_verified_at": "2026-12-28T18:40:45+08:00",
+    "last_verified_at": "2026-12-28T19:11:57+08:00",
     "content_verification_note": "摘录已在官方页面/PDF 中核对一致（匹配位置：主来源链接）",
     "content_verified_url": "https://tile.loc.gov/storage-services/service/ll/usrep/usrep563/usrep563333/usrep563333.pdf",
     "contentScopeLabel": "摘录原文已与官方来源核对（不代表 editorNoteZh 法律分析已经专家审校）"
@@ -1803,7 +1803,7 @@ window.RESEARCH_CATALOG = [
     "verification_status": "Text verified",
     "source_url": "https://tile.loc.gov/storage-services/service/ll/usrep/usrep326/usrep326310/usrep326310.pdf",
     "link_http_ok": true,
-    "last_verified_at": "2026-12-28T18:40:45+08:00",
+    "last_verified_at": "2026-12-28T19:11:57+08:00",
     "content_verification_note": "摘录已在官方页面/PDF 中核对一致（匹配位置：主来源链接）",
     "content_verified_url": "https://tile.loc.gov/storage-services/service/ll/usrep/usrep326/usrep326310/usrep326310.pdf",
     "contentScopeLabel": "摘录原文已与官方来源核对（不代表 editorNoteZh 法律分析已经专家审校）"
@@ -1867,7 +1867,7 @@ window.RESEARCH_CATALOG = [
     "verification_status": "Text verified",
     "source_url": "https://tile.loc.gov/storage-services/service/ll/usrep/usrep473/usrep473614/usrep473614.pdf",
     "link_http_ok": true,
-    "last_verified_at": "2026-12-28T18:40:45+08:00",
+    "last_verified_at": "2026-12-28T19:11:57+08:00",
     "content_verification_note": "摘录已在官方页面/PDF 中核对一致（匹配位置：主来源链接）",
     "content_verified_url": "https://tile.loc.gov/storage-services/service/ll/usrep/usrep473/usrep473614/usrep473614.pdf",
     "contentScopeLabel": "摘录原文已与官方来源核对（不代表 editorNoteZh 法律分析已经专家审校）"
@@ -1928,7 +1928,7 @@ window.RESEARCH_CATALOG = [
     "verification_status": "Text verified",
     "source_url": "https://www.legislation.gov.uk/ukpga/1996/23/section/5",
     "link_http_ok": true,
-    "last_verified_at": "2026-12-28T18:40:45+08:00",
+    "last_verified_at": "2026-12-28T19:11:57+08:00",
     "content_verification_note": "摘录已在官方页面中核对一致（通过 Edge 浏览器渲染核对，匹配 主来源链接）",
     "content_verified_url": "https://www.legislation.gov.uk/ukpga/1996/23/section/5",
     "contentScopeLabel": "摘录原文已与官方来源核对（不代表 editorNoteZh 法律分析已经专家审校）"
@@ -1994,7 +1994,7 @@ window.RESEARCH_CATALOG = [
     "verification_status": "Text verified",
     "source_url": "https://www.legislation.gov.uk/ukpga/1996/23/section/7",
     "link_http_ok": true,
-    "last_verified_at": "2026-12-28T18:40:45+08:00",
+    "last_verified_at": "2026-12-28T19:11:57+08:00",
     "content_verification_note": "摘录已在官方页面中核对一致（通过 Edge 浏览器渲染核对，匹配 主来源链接）",
     "content_verified_url": "https://www.legislation.gov.uk/ukpga/1996/23/section/7",
     "contentScopeLabel": "摘录原文已与官方来源核对（不代表 editorNoteZh 法律分析已经专家审校）"
@@ -2060,7 +2060,7 @@ window.RESEARCH_CATALOG = [
     "verification_status": "Text verified",
     "source_url": "https://www.legislation.gov.uk/ukpga/1999/31/section/1",
     "link_http_ok": true,
-    "last_verified_at": "2026-12-28T18:40:45+08:00",
+    "last_verified_at": "2026-12-28T19:11:57+08:00",
     "content_verification_note": "摘录已在官方页面中核对一致（通过 Edge 浏览器渲染核对，匹配 主来源链接）",
     "content_verified_url": "https://www.legislation.gov.uk/ukpga/1999/31/section/1",
     "contentScopeLabel": "摘录原文已与官方来源核对（不代表 editorNoteZh 法律分析已经专家审校）"
@@ -2133,7 +2133,7 @@ window.RESEARCH_CATALOG = [
     "verification_status": "Text verified",
     "source_url": "https://www.legislation.gov.uk/ukpga/1979/54/section/14",
     "link_http_ok": true,
-    "last_verified_at": "2026-12-28T18:40:45+08:00",
+    "last_verified_at": "2026-12-28T19:11:57+08:00",
     "content_verification_note": "摘录已在官方页面中核对一致（通过 Edge 浏览器渲染核对，匹配 主来源链接）",
     "content_verified_url": "https://www.legislation.gov.uk/ukpga/1979/54/section/14",
     "contentScopeLabel": "摘录原文已与官方来源核对（不代表 editorNoteZh 法律分析已经专家审校）"
@@ -2199,7 +2199,7 @@ window.RESEARCH_CATALOG = [
     "verification_status": "Text verified",
     "source_url": "https://www.legislation.gov.uk/ukpga/1977/50/section/11",
     "link_http_ok": true,
-    "last_verified_at": "2026-12-28T18:40:45+08:00",
+    "last_verified_at": "2026-12-28T19:11:57+08:00",
     "content_verification_note": "摘录已在官方页面中核对一致（通过 Edge 浏览器渲染核对，匹配 主来源链接）",
     "content_verified_url": "https://www.legislation.gov.uk/ukpga/1977/50/section/11",
     "contentScopeLabel": "摘录原文已与官方来源核对（不代表 editorNoteZh 法律分析已经专家审校）"
@@ -2272,7 +2272,7 @@ window.RESEARCH_CATALOG = [
     "verification_status": "Text verified",
     "source_url": "https://supremecourt.uk/cases/uksc-2020-0091",
     "link_http_ok": true,
-    "last_verified_at": "2026-12-28T18:40:45+08:00",
+    "last_verified_at": "2026-12-28T19:11:57+08:00",
     "content_verification_note": "摘录与英国最高法院官网新闻摘要（Press Summary）PDF 逐字一致（officialUrl 案件页内链接该 PDF；注意系新闻摘要而非判决书正文）",
     "content_verified_url": "https://supremecourt.uk/uploads/uksc_2020_0091_press_summary_8f6c7dc341.pdf",
     "contentScopeLabel": "摘录原文已与官方来源核对（不代表 editorNoteZh 法律分析已经专家审校）"
@@ -2339,7 +2339,7 @@ window.RESEARCH_CATALOG = [
     "verification_status": "Text verified",
     "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32008R0593",
     "link_http_ok": true,
-    "last_verified_at": "2026-12-28T18:40:45+08:00",
+    "last_verified_at": "2026-12-28T19:11:57+08:00",
     "content_verification_note": "摘录已在官方页面中核对一致（通过 Edge 浏览器渲染核对，匹配 主来源链接）",
     "content_verified_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32008R0593",
     "contentScopeLabel": "摘录原文已与官方来源核对（不代表 editorNoteZh 法律分析已经专家审校）"
@@ -2409,7 +2409,7 @@ window.RESEARCH_CATALOG = [
     "verification_status": "Text verified",
     "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32012R1215",
     "link_http_ok": true,
-    "last_verified_at": "2026-12-28T18:40:45+08:00",
+    "last_verified_at": "2026-12-28T19:11:57+08:00",
     "content_verification_note": "摘录已在官方页面中核对一致（通过 Edge 浏览器渲染核对，匹配 主来源链接）",
     "content_verified_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32012R1215",
     "contentScopeLabel": "摘录原文已与官方来源核对（不代表 editorNoteZh 法律分析已经专家审校）"
@@ -2481,7 +2481,7 @@ window.RESEARCH_CATALOG = [
     "verification_status": "Text verified",
     "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32016R0679",
     "link_http_ok": true,
-    "last_verified_at": "2026-12-28T18:40:45+08:00",
+    "last_verified_at": "2026-12-28T19:11:57+08:00",
     "content_verification_note": "摘录已在官方页面中核对一致（通过 Edge 浏览器渲染核对，匹配 主来源链接）",
     "content_verified_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32016R0679",
     "contentScopeLabel": "摘录原文已与官方来源核对（不代表 editorNoteZh 法律分析已经专家审校）"
@@ -2557,7 +2557,7 @@ window.RESEARCH_CATALOG = [
     "verification_status": "Text verified",
     "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32011L0007",
     "link_http_ok": true,
-    "last_verified_at": "2026-12-28T18:40:45+08:00",
+    "last_verified_at": "2026-12-28T19:11:57+08:00",
     "content_verification_note": "摘录已在官方页面中核对一致（通过 Edge 浏览器渲染核对，匹配 主来源链接）",
     "content_verified_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32011L0007",
     "contentScopeLabel": "摘录原文已与官方来源核对（不代表 editorNoteZh 法律分析已经专家审校）"
@@ -2622,7 +2622,7 @@ window.RESEARCH_CATALOG = [
     "verification_status": "Text verified",
     "source_url": "https://sso.agc.gov.sg/Act/IAA1994",
     "link_http_ok": true,
-    "last_verified_at": "2026-12-28T18:40:45+08:00",
+    "last_verified_at": "2026-12-28T19:11:57+08:00",
     "content_verification_note": "摘录已在官方页面/PDF 中核对一致（匹配位置：主来源链接）",
     "content_verified_url": "https://sso.agc.gov.sg/Act/IAA1994",
     "contentScopeLabel": "摘录原文已与官方来源核对（不代表 editorNoteZh 法律分析已经专家审校）"
@@ -2687,7 +2687,7 @@ window.RESEARCH_CATALOG = [
     "verification_status": "Text verified",
     "source_url": "https://sso.agc.gov.sg/Act/UCTA1977",
     "link_http_ok": true,
-    "last_verified_at": "2026-12-28T18:40:45+08:00",
+    "last_verified_at": "2026-12-28T19:11:57+08:00",
     "content_verification_note": "摘录已在官方页面/PDF 中核对一致（匹配位置：主来源链接）",
     "content_verified_url": "https://sso.agc.gov.sg/Act/UCTA1977",
     "contentScopeLabel": "摘录原文已与官方来源核对（不代表 editorNoteZh 法律分析已经专家审校）"
@@ -2758,7 +2758,7 @@ window.RESEARCH_CATALOG = [
     "verification_status": "Text verified",
     "source_url": "https://www.elitigation.sg/gd/s/2025_SGCA_5",
     "link_http_ok": true,
-    "last_verified_at": "2026-12-28T18:40:45+08:00",
+    "last_verified_at": "2026-12-28T19:11:57+08:00",
     "content_verification_note": "摘录已在官方页面/PDF 中核对一致（匹配位置：主来源链接）",
     "content_verified_url": "https://www.elitigation.sg/gd/s/2025_SGCA_5",
     "contentScopeLabel": "摘录原文已与官方来源核对（不代表 editorNoteZh 法律分析已经专家审校）"
@@ -2828,7 +2828,7 @@ window.RESEARCH_CATALOG = [
     "verification_status": "Text verified",
     "source_url": "https://www.elitigation.sg/gd/sic/2026_SGCAI_4",
     "link_http_ok": true,
-    "last_verified_at": "2026-12-28T18:40:45+08:00",
+    "last_verified_at": "2026-12-28T19:11:57+08:00",
     "content_verification_note": "摘录已在官方页面/PDF 中核对一致（匹配位置：主来源链接）",
     "content_verified_url": "https://www.elitigation.sg/gd/sic/2026_SGCAI_4",
     "contentScopeLabel": "摘录原文已与官方来源核对（不代表 editorNoteZh 法律分析已经专家审校）"
