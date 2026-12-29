@@ -1,3 +1,1431 @@
+// ===== Phase 2 Lexi Local Legal Rules Engine (verbatim from .research/phase2_legal_rules.md) =====
+window.LELegalEngines = (function () {
+// ===== Block A: 通用工具 =====
+var PELocalCommon = (function () {
+  function norm(text) {
+    return String(text == null ? "" : text)
+      .replace(/[‘’]/g, "'")
+      .replace(/[“”]/g, '"')
+      .replace(/\u00a0/g, " ")
+      .replace(/[ \t]+/g, " ");
+  }
+  function normFlat(text) {
+    return norm(text).replace(/\s+/g, " ").trim();
+  }
+  function snip(text, max) {
+    var s = normFlat(text);
+    return s.length > max ? s.slice(0, max) + "…" : s;
+  }
+  function findAll(reStr, text, flags) {
+    var f = flags || "gi";
+    if (f.indexOf("g") < 0) f += "g"; // 强制全局，防止只传 "i" 时 lastIndex 不前进导致死循环
+    var re = new RegExp(reStr, f);
+    var out = [], m;
+    while ((m = re.exec(text)) !== null) {
+      out.push({ text: m[0], index: m.index, end: m.index + m[0].length, groups: m.slice(1) });
+      if (m[0].length === 0) re.lastIndex = m.index + 1;
+    }
+    return out;
+  }
+  // 切分为句/分号级 segment（避免 lookbehind，兼容更多浏览器）；交叉引用的小数点如 Section 2.1 不切
+  function segments(text) {
+    var s = normFlat(text), parts = [], start = 0, re = /[.;]\s+(?=[A-Z"(\[])|;\s*/g, m;
+    while ((m = re.exec(s)) !== null) {
+      var piece = s.slice(start, m.index).trim();
+      if (piece) parts.push({ text: piece, start: start });
+      start = m.index + m[0].length;
+    }
+    var tail = s.slice(start).trim();
+    if (tail) parts.push({ text: tail, start: start });
+    return parts;
+  }
+  function matchAny(reStrs, text, flags) {
+    var hits = [];
+    (reStrs || []).forEach(function (r) {
+      var m = new RegExp(r, flags || "i").exec(text);
+      if (m) hits.push(m[0]);
+    });
+    return hits;
+  }
+  function test(reStr, text, flags) {
+    return new RegExp(reStr, flags || "i").test(text);
+  }
+  var MONEY_RE = "(?:(?:USD|US\\$|EUR|GBP)\\s*|[$€£]\\s*)((?:\\d{1,3}(?:,\\d{3})+|\\d+)(?:\\.\\d+)?)(?:\\s*(million|billion|thousand))?";
+  function moneyVals(segText) {
+    var re = new RegExp(MONEY_RE, "gi"), m, out = [];
+    while ((m = re.exec(segText)) !== null) {
+      var n = parseFloat(m[1].replace(/,/g, ""));
+      var mult = m[2] ? (m[2].toLowerCase() === "million" ? 1e6 : m[2].toLowerCase() === "billion" ? 1e9 : 1e3) : 1;
+      var cur = m[0].slice(0, m[0].indexOf(m[1])).replace(/\s+/g, " ").trim();
+      out.push({ raw: m[0], currency: cur, value: n * mult });
+    }
+    return out;
+  }
+  function daysVals(segText) {
+    var re = /\b(\d+)\s*(calendar|business)?\s*days\b/gi, m, out = [];
+    while ((m = re.exec(segText)) !== null) {
+      out.push({ n: parseInt(m[1], 10), kind: m[2] ? m[2].toLowerCase() : "unspecified", raw: m[0] });
+    }
+    return out;
+  }
+  function durationDays(segText) {
+    // 仅用于保修期等明确时长（month=30/year=365 近似折算并标 approx）
+    var re = /\b(\d+)\s*(days?|months?|years?)\b/gi, m, out = [];
+    while ((m = re.exec(segText)) !== null) {
+      var n = parseInt(m[1], 10), u = m[2].toLowerCase();
+      var factor = u.charAt(0) === "d" ? 1 : (u.charAt(0) === "m" ? 30 : 365);
+      out.push({ raw: m[0], approxDays: n * factor, exactDays: factor === 1, unit: u });
+    }
+    return out;
+  }
+  function hasOverlap(a1, a2, b1, b2) { return a1 < b2 && b1 < a2; }
+  return {
+    norm: norm, normFlat: normFlat, snip: snip, findAll: findAll, segments: segments,
+    matchAny: matchAny, test: test, moneyVals: moneyVals, daysVals: daysVals,
+    durationDays: durationDays, hasOverlap: hasOverlap, MONEY_RE: MONEY_RE
+  };
+})();
+
+
+// ===== Block B: Part 1 十个维度规则配置与比较引擎 =====
+var PEClauseRules = [
+  {
+    id: "liability_cap", nameZh: "责任上限", enName: "Limitation of Liability / Aggregate Cap",
+    relatedTopicIds: ["limitation-liability"],
+    matchPatterns: [
+      "\\blimitation of liability\\b",
+      "\\b(?:aggregate|total|maximum|overall)\\s+(?:liability|liabilities)\\b",
+      "\\bliability\\s+(?:shall\\s+not\\s+exceed|shall\\s+in\\s+no\\s+event\\s+exceed|is\\s+limited\\s+to|shall\\s+be\\s+limited\\s+to)\\b",
+      "\\bin\\s+no\\s+event\\s+shall\\b[^.;]{0,120}?\\b(?:exceed|liable|liability)\\b"
+    ],
+    signals: {
+      uncapped: "\\bunlimited\\b|\\bnot\\s+subject\\s+to\\s+any\\s+(?:limitation|cap|limitation\\s+of\\s+liability)",
+      aggregate: "\\bin\\s+the\\s+aggregate\\b|\\baggregate\\s+liability\\b",
+      perClaim: "\\bper\\s+(?:claim|occurrence|event)\\b",
+      broadCarve: "\\bany\\s+(?:and\\s+all\\s+)?breach\\b[^.;]{0,40}\\bnot\\s+(?:subject|apply)|\\bnot\\s+subject\\s+to\\b[^.;]{0,40}\\bany\\s+(?:and\\s+all\\s+)?breach",
+      carveCtx: "\\b(?:except|notwithstanding|subject\\s+to|shall\\s+not\\s+apply\\s+to|excluded\\s+from)\\b"
+    },
+    carveTerms: [
+      ["fraud", "\\bfraud\\b"], ["gross_negligence", "\\bgross\\s+negligence\\b"],
+      ["willful_misconduct", "\\b(?:willful|wilful)\\s+misconduct\\b"],
+      ["confidentiality", "\\b(?:breach\\s+of\\s+)?confidentiality\\b"],
+      ["ip", "\\b(?:intellectual\\s+property|IP)\\s+(?:infringement\\s+)?(?:claims?\\s+)?"],
+      ["indemnity", "\\bindemnif(?:y|ication|ications|ied)\\s+obligations\\b|\\bindemnification\\b"],
+      ["injury", "\\bdeath\\s+or\\s+personal\\s+injury\\b"]
+    ],
+    riskTemplateZh: "相较基准文本 A，对照文本 B 的责任上限{capChange}（{baseCap} → {targetCap}），{directionDesc}；请同步核对例外清单及赔偿义务是否被排除在上限之外。",
+    suggestions: [
+      { en: "Subject to the carve-outs set forth in Section [X], each party's total aggregate liability arising out of or relating to this Agreement shall not exceed the fees actually paid or payable to the Supplier under this Agreement during the [twelve (12)] months immediately preceding the event giving rise to liability.",
+        zh: "把 cap 绑定明确基数（责任事件前 12 个月已付/应付费用）并双向适用，避免只写数字却未写费用期间口径。" },
+      { en: "Nothing in this Section [X] shall limit or exclude either party's liability for fraud, fraudulent misrepresentation, gross negligence or willful misconduct, or for death or personal injury caused by its negligence.",
+        zh: "用独立但书保留欺诈、重大过失、故意不当行为等底线例外，避免一切违约不封顶架空 cap；术语含义依准据法核对。" }
+    ]
+  },
+  {
+    id: "consequential_damages", nameZh: "间接损失排除", enName: "Consequential / Indirect Damages Waiver",
+    relatedTopicIds: ["limitation-liability"],
+    matchPatterns: [
+      "\\bconsequential damages\\b",
+      "\\b(?:indirect|special|incidental|punitive|exemplary) damages\\b",
+      "\\b(?:lost profits|loss of profits|loss of revenue|loss of data|loss of goodwill)\\b",
+      "\\b(?:waive[sd]?|disclaim(?:s|ed)?|exclude[sd]?|not\\s+be\\s+liable\\s+for|not\\s+liable\\s+for)\\b[^.;]{0,120}\\b(?:consequential|indirect|special|punitive)"
+    ],
+    signals: {
+      exclusion: "\\b(?:waive[sd]?|disclaim(?:s|ed)?|exclude[sd]?|shall\\s+not\\s+be\\s+liable|not\\s+liable|under\\s+no\\s+circumstances[^.;]{0,20}liable)\\b",
+      affirmativeLiability: "\\bshall\\s+be\\s+liable\\s+for\\b[^.;]{0,60}\\b(?:consequential|indirect|all\\s+damages)",
+      mutual: "\\b(?:neither\\s+party|either\\s+party|both\\s+parties|each\\s+party|in\\s+no\\s+event\\s+shall\\s+either\\s+party)\\b",
+      carveCtx: "\\b(?:except|provided\\s+that|not\\s+apply\\s+to|shall\\s+not\\s+apply)\\b"
+    },
+    lossTerms: [
+      ["consequential", "\\bconsequential\\s+damages\\b"], ["indirect", "\\bindirect\\s+damages\\b"],
+      ["special", "\\bspecial\\s+damages\\b"], ["punitive", "\\b(?:punitive|exemplary)\\s+damages\\b"],
+      ["lost_profits", "\\b(?:lost\\s+profits|loss\\s+of\\s+(?:anticipated\\s+)?profits)\\b"],
+      ["revenue", "\\bloss\\s+of\\s+revenue\\b"], ["data", "\\bloss\\s+of\\s+data\\b"], ["goodwill", "\\bloss\\s+of\\s+goodwill\\b"]
+    ],
+    carveTerms: [
+      ["confidentiality", "\\bconfidentiality\\b"], ["indemnity", "\\bindemnif\\w+\\b"],
+      ["ip", "\\bintellectual\\s+property\\b"], ["gross_negligence", "\\bgross\\s+negligence\\b"],
+      ["fraud_or_willful", "\\b(?:fraud|willful|wilful)\\b"]
+    ],
+    riskTemplateZh: "相较基准文本 A，对照文本 B 的间接损失排除{exclChange}（相互性：{mutualDesc}；覆盖范围与例外：{scopeDesc}），{directionDesc}。",
+    suggestions: [
+      { en: "Subject to the exceptions expressly set out below, neither party shall be liable to the other for any indirect, incidental, special, punitive or consequential damages, or for loss of anticipated profits, goodwill or data, arising out of or relating to this Agreement.",
+        zh: "用 neither party 明确双向排除并点名 lost profits 等具体损失，减少 consequential 外延分歧。" },
+      { en: "The exclusions in Section [X] shall not apply to a party's indemnification obligations for third-party intellectual property claims or to losses caused by its gross negligence, fraud or willful misconduct.",
+        zh: "明确第三方 IP 索赔赔偿或重大过失是否不受间接损失豁免限制；若保护义务方则应收窄例外。" }
+    ]
+  },
+  {
+    id: "indemnification", nameZh: "赔偿与抗辩", enName: "Indemnification / Hold Harmless / Defend",
+    relatedTopicIds: ["indemnity"],
+    matchPatterns: [
+      "\\bindemnif(?:y|ies|ied|ication|ications)\\b",
+      "\\bhold\\s+harmless\\b",
+      "\\bdefend\\b[^.;]{0,30}\\b(?:against|from)\\b"
+    ],
+    weakPatterns: ["\\bthird[- ]party\\s+claims?\\b"],
+    signals: {
+      mutual: "\\beach\\s+party\\s+shall\\s+indemnify\\b|\\bmutual(?:ly)?\\s+indemnif\\w+",
+      thirdPartyOnly: "\\bthird[- ]party\\s+claims\\b",
+      broadClaims: "\\bany\\s+and\\s+all\\s+(?:claims|losses)\\b|\\ball\\s+claims\\b",
+      fees: "\\battorneys'?\\s+fees\\b|\\blegal\\s+costs\\b",
+      causBroad: "\\b(?:arising\\s+out\\s+of\\s+or\\s+relating\\s+to|in\\s+any\\s+way\\s+arising|in\\s+connection\\s+with)\\b",
+      causNarrow: "\\b(?:solely|directly)\\s+(?:caused|resulting)\\s+(?:by|from)\\b|\\bto\\s+the\\s+extent\\s+(?:arising|caused|attributable)",
+      notice: "\\b(?:prompt\\s+written\\s+notice|written\\s+notice\\s+within\\s+\\d+\\s+days|timely\\s+written\\s+notice)\\b",
+      control: "\\b(?:control|conduct)\\s+of\\s+(?:the\\s+)?defen[cs]e\\b",
+      consentReasonable: "\\bnot\\s+to\\s+be\\s+unreasonably\\s+withheld\\b",
+      consentSole: "\\b(?:consent|approval)\\s+(?:in|at)\\s+its\\s+sole\\s+discretion\\b",
+      outsideCap: "\\bindemnif\\w+[^.;]{0,80}\\bnot\\s+subject\\s+to\\b[^.;]{0,50}\\b(?:limit|cap|limitation)"
+    },
+    riskTemplateZh: "相较基准文本 A，对照文本 B 的赔偿条款{scopeChange}（范围：{claimScopeDesc}；因果限制：{causationDesc}；通知与和解：{procedureDesc}），{directionDesc}。",
+    suggestions: [
+      { en: "Indemnitor shall indemnify, defend and hold harmless Indemnitee from and against third-party claims, liabilities, damages and reasonable attorneys' fees to the extent arising out of [the specific cause], provided that Indemnitee gives Indemnitor prompt written notice of such claim.",
+        zh: "用 to the extent 限定因果与比例，以 provided that 把及时书面通知设为触发条件；替换已定义当事人称谓。" },
+      { en: "Indemnitor shall have the right to control the defense and settlement of a third-party claim, provided that it shall not settle or compromise any claim in a manner that imposes non-indemnified liability or non-monetary obligations on Indemnitee without Indemnitee's prior written consent, such consent not to be unreasonably withheld.",
+        zh: "区分抗辩控制权与和解同意权，未获赔偿的责任或非金钱义务和解须被赔偿人同意且不得无理拒绝。" }
+    ]
+  },
+  {
+    id: "termination_suspension", nameZh: "单方终止/中止权", enName: "Unilateral Termination / Suspension",
+    relatedTopicIds: ["termination"],
+    matchPatterns: [
+      "\\bterminate[sd]?\\b[^.;]{0,40}\\bfor\\s+(?:convenience|cause)",
+      "\\btermination\\s+for\\s+(?:convenience|cause)",
+      "\\b(?:may|shall\\s+have\\s+the\\s+right\\s+to|has\\s+the\\s+right\\s+to|can)\\s+(?:terminate|suspend)\\b",
+      "\\bterminate\\s+(?:this\\s+Agreement\\s+)?(?:at\\s+any\\s+time|without\\s+(?:any\\s+)?cause|in\\s+its\\s+(?:sole\\s+)?discretion)\\b"
+    ],
+    signals: {
+      convenience: "\\bfor\\s+convenience\\b|\\bwithout\\s+(?:any\\s+)?cause\\b",
+      materialBreach: "\\bmaterial\\s+breach\\b",
+      anyBreach: "\\bany\\s+breach\\b|\\bbreach\\s+of\\s+any\\b",
+      soleDiscretion: "\\b(?:in\\s+its\\s+)?sole\\s+discretion\\b",
+      reasonable: "\\b(?:acting\\s+)?reasonabl\\w+",
+      mutual: "\\beither\\s+party\\b|\\bboth\\s+parties\\b",
+      immediately: "\\bimmediately\\b|\\bwith\\s+immediate\\s+effect\\b",
+      noNotice: "\\bwithout\\s+(?:prior\\s+)?(?:written\\s+)?notice\\b",
+      suspend: "\\bsuspend(?:s|ed|sion)?\\b"
+    },
+    riskTemplateZh: "相较基准文本 A，对照文本 B 的终止/中止权{changeDesc}（触发：{triggerDesc}；通知：{noticeDesc}；主体：{holderDesc}），{directionDesc}。",
+    suggestions: [
+      { en: "Either party may terminate this Agreement for convenience upon not less than [thirty (30)] days' prior written notice to the other party, and such termination shall not relieve either party of payment obligations accrued prior to the effective date of termination.",
+        zh: "任意终止权宜双向对等并设最短通知期，同时保留终止前已累积付款义务。" },
+      { en: "A non-breaching party may terminate this Agreement for cause only if the other party commits a material breach of this Agreement and fails to cure such breach within [thirty (30)] days after receiving written notice describing the breach in reasonable detail.",
+        zh: "把因故终止锁定在 material breach 并要求书面说明与充分补救期，联动修改维度 5。" }
+    ]
+  },
+  {
+    id: "cure_period_time", nameZh: "履行期限与补救宽限期", enName: "Cure Period / Time for Performance",
+    relatedTopicIds: ["termination"],
+    matchPatterns: [
+      "\\bcure\\s+period\\b|\\bperiod\\s+to\\s+cure\\b|\\bto\\s+cure\\b",
+      "\\b(?:cure|remedy|rectify)\\w*\\s+(?:a\\s+|an\\s+|such\\s+|the\\s+|any\\s+)?(?:breach|default|failure)",
+      "\\bfail(?:s|ed|ure)?\\s+to\\s+cure\\b",
+      "\\bwithin\\s+\\d+\\s+(?:calendar\\s+|business\\s+)?days\\b[^.;]{0,60}\\b(?:cure|remedy|perform|deliver|pay)"
+    ],
+    signals: {
+      cureCtx: "\\bcure\\b|\\bremedy\\b[^.;]{0,30}\\bbreach\\b|\\brectif\\w+\\b",
+      deadlineCtx: "\\b(?:deliver|pay|perform|complete)\\w*\\b",
+      noCure: "\\bwithout\\s+(?:notice\\s+or\\s+)?(?:opportunity\\s+to\\s+)?cure\\b|\\bimmediate(?:ly)?\\s+terminat\\w+"
+    },
+    riskTemplateZh: "相较基准文本 A，对照文本 B 的{periodKind}为 {baseDays} → {targetDays}（口径：{unitDesc}），{directionDesc}。",
+    suggestions: [
+      { en: "The breaching party shall have [thirty (30)] calendar days after receipt of written notice specifying the breach to cure it, or, if such breach is not reasonably curable within that period, such additional period not exceeding [thirty (30)] additional calendar days as is necessary to cure it, provided that the breaching party diligently pursues such cure.",
+        zh: "明确日历日口径、收到通知起算点及勤勉补救延展机制，防止复杂违约机械到期即解约。" },
+      { en: "Time is of the essence only with respect to the delivery dates expressly set forth in Schedule [A], and any failure to meet a non-material milestone shall be subject to the cure procedure set forth in Section [X].",
+        zh: "把 time is of the essence 限定到关键日期附件，一般节点回到普通补救程序；具体后果依准据法。" }
+    ]
+  },
+  {
+    id: "conditions_precedent", nameZh: "先决条件与前置通知", enName: "Conditions Precedent / Prior Consent & Notice",
+    relatedTopicIds: ["conditions"],
+    matchPatterns: [
+      "\\bconditions?\\s+precedent\\b",
+      "\\bunless\\s+and\\s+until\\b",
+      "\\bprovided\\s+(?:always\\s+)?that\\b",
+      "\\b(?:prior\\s+written\\s+consent|prior\\s+written\\s+approval|prior\\s+written\\s+notice|prior\\s+consent|prior\\s+approval)\\b",
+      "\\bsubject\\s+to\\b[^.;]{0,80}\\b(?:prior\\s+(?:consent|approval)|satisfaction\\s+of|receipt\\s+of|completion\\s+of)"
+    ],
+    signals: {
+      expressCp: "\\bconditions?\\s+precedent\\b",
+      unlessUntil: "\\bunless\\s+and\\s+until\\b",
+      soleConsent: "\\b(?:consent|approval)\\s+(?:in|at)\\s+its\\s+sole\\s+discretion\\b|\\bsole\\s+discretion\\b[^.;]{0,30}\\b(?:consent|approval)",
+      reasonableConsent: "\\bnot\\s+to\\s+be\\s+unreasonably\\s+withheld",
+      priorWritten: "\\bprior\\s+written\\s+(?:consent|approval|notice)",
+      subsequent: "\\bconditions?\\s+subsequent\\b"
+    },
+    riskTemplateZh: "相较基准文本 A，对照文本 B 的先决条件/前置同意要求{cpChange}（具体表述：{cpDetail}），{directionDesc}。",
+    suggestions: [
+      { en: "The obligations of [Party A] under Section [X] are expressly subject to the satisfaction, on or before the Closing Date, of the conditions precedent set forth in Schedule [Y]; provided that such conditions may be waived only by express written instrument of the party entitled to their benefit.",
+        zh: "用 expressly 加附件清单明确条件边界，放弃条件须受益方书面作出，减少默示放弃争议。" },
+      { en: "Where any consent or approval of a party is required under this Agreement, such consent or approval shall not be unreasonably withheld, conditioned or delayed and shall be deemed given if not refused in writing with reasons within [ten (10)] business days.",
+        zh: "合理性限制加逾期视为同意可防止同意权拖延交易；需评估商业可接受度与送达举证。" }
+    ]
+  },
+  {
+    id: "set_off", nameZh: "单方抵销与扣款", enName: "Set-off / Deduction / Withholding",
+    relatedTopicIds: [],
+    matchPatterns: [
+      "\\bset[- ]off\\b|\\bsetoff\\b",
+      "\\boffset\\s+against\\b",
+      "\\b(?:withhold|deduct)\\b[^.;]{0,60}\\b(?:payment|payments|amounts?\\s+(?:due|owed|payable)|invoices?)"
+    ],
+    signals: {
+      prohibit: "\\bwithout\\s+(?:any\\s+)?(?:set[- ]off|deduction|withholding)|\\bno\\s+(?:right\\s+(?:of|to)\\s+)?set[- ]off\\b|\\bnot\\s+(?:be\\s+)?entitled\\s+to\\s+(?:any\\s+)?set[- ]off\\b|\\bshall\\s+not\\s+(?:be\\s+entitled\\s+to\\s+)?(?:set[- ]off|deduct|withhold)|\\bmay\\s+not\\s+(?:set[- ]off|deduct|withhold)",
+      permit: "\\b(?:may|shall\\s+have\\s+the\\s+right\\s+to|is\\s+entitled\\s+to|entitled\\s+to)\\b[^.;]{0,50}?\\b(?:set[- ]off|setoff|deduct|offset|withhold)",
+      crossAgreement: "\\b(?:any\\s+other|other)\\s+(?:agreement|contract)\\b",
+      restricted: "\\b(?:undisputed|finally\\s+(?:determined|adjudicated)|mutually\\s+agreed)\\b",
+      tax: "\\btax(?:es|ation)?\\b"
+    },
+    riskTemplateZh: "相较基准文本 A，对照文本 B 的抵销安排由「{basePolarity}」变为「{targetPolarity}」（范围：{scopeDesc}），{directionDesc}；请区分合同抵销与税务预提。",
+    suggestions: [
+      { en: "Except as set forth in this Section [X], all payments under this Agreement shall be made without any deduction, withholding (other than as required by applicable tax law), counterclaim or set-off of any kind.",
+        zh: "保护收款方时写全 deduction、counterclaim、set-off，并单列税务法定预提例外。" },
+      { en: "A party may set off against amounts payable under this Agreement only those counterclaims that have been finally adjudicated by a court or arbitral tribunal of competent jurisdiction or expressly agreed to in writing by the other party.",
+        zh: "把可抵债权限定在终局裁判确认或书面认可的债权，阻止凭单方争议主张扣款。" }
+    ]
+  },
+  {
+    id: "force_majeure", nameZh: "不可抗力", enName: "Force Majeure",
+    relatedTopicIds: ["force-majeure"],
+    matchPatterns: [
+      "\\bforce\\s+majeure\\b",
+      "\\bacts?\\s+of\\s+God\\b",
+      "\\bbeyond\\s+(?:the\\s+)?reasonable\\s+control\\b",
+      "\\bexcused\\s+(?:from\\s+)?(?:performance|liability)\\b"
+    ],
+    weakPatterns: ["\\b(?:epidemic|pandemic|earthquake|flood|fire|war|terrorism|strikes?|riots?|embargo)\\b"],
+    signals: {
+      nonExhaustive: "\\bincluding\\s+(?:but\\s+not\\s+limited\\s+to|without\\s+limitation)\\b|\\binter\\s+alia\\b",
+      exhaustive: "\\blimited\\s+to\\b|\\bonly\\s+(?:the\\s+)?(?:following|events|circumstances)\\b",
+      preventOnly: "\\bprevent(?:s|ed|ion)?\\b",
+      delayHinder: "\\b(?:delay|delays|delayed|hinder|hinders|impede|impedes)\\b",
+      hardship: "\\b(?:uneconomical|more\\s+costly|economic\\s+hardship|increased\\s+costs?)\\b",
+      mitigation: "\\b(?:mitigat\\w+|reasonable\\s+(?:efforts|endeavours|endeavors))\\b",
+      notice: "\\bnotice\\b",
+      terminat: "\\bterminat\\w+\\b",
+      payExcuse: "\\bpayment\\s+obligations\\b[^.;]{0,60}\\b(?:excused|suspend\\w*|reliev\\w+)"
+    },
+    riskTemplateZh: "相较基准文本 A，对照文本 B 的不可抗力范围/门槛{fmChange}（列举：{listDesc}；障碍标准：{thresholdDesc}；解约持续期：{termDaysDesc}），{directionDesc}。",
+    suggestions: [
+      { en: "Force Majeure Event means an event or circumstance beyond the reasonable control of the affected party that prevents, and not merely delays or renders more costly, the performance of its non-monetary obligations, including [list], provided that lack of funds or changes in market prices shall not constitute a Force Majeure Event.",
+        zh: "区分不能履行与变慢/变贵并排除资金短缺；普通法下不可抗力主要依赖合同定义本身。" },
+      { en: "The affected party shall give written notice of a Force Majeure Event within [five (5)] business days after becoming aware of it and shall use commercially reasonable efforts to mitigate its effects; if the event continues for more than [sixty (60)] consecutive days, either party may terminate this Agreement upon [ten (10)] days' written notice.",
+        zh: "配套通知期限、减损义务与长期事件退出机制；持续期越短越早获得解约出口。" }
+    ]
+  },
+  {
+    id: "governing_dispute", nameZh: "法律适用与争议解决", enName: "Governing Law / Jurisdiction / Venue / Arbitration",
+    relatedTopicIds: ["governing-law", "dispute-resolution", "jurisdiction-scope"],
+    matchPatterns: [
+      "\\b(?:governed\\s+by|construed\\s+(?:and\\s+interpreted\\s+)?in\\s+accordance\\s+with)\\b[^.;]{0,120}",
+      "\\b(?:exclusive|non[- ]exclusive)\\s+jurisdiction\\b",
+      "\\bsubmit\\s+to\\s+the\\s+(?:exclusive\\s+|non[- ]exclusive\\s+)?jurisdiction\\b",
+      "\\barbitrat(?:e|es|ed|ion|or|ors|ing)?\\b|\\barbitral\\b",
+      "\\bjurisdiction\\s+of\\s+the\\s+courts\\b"
+    ],
+    signals: {
+      law: "\\b(?:governed\\s+by|construed\\s+in\\s+accordance\\s+with)\\s+(?:the\\s+)?laws?\\s+of\\s+(?:the\\s+)?([^,.;]{2,70})",
+      noConflicts: "\\bwithout\\s+(?:giving\\s+effect\\s+to\\s+)?(?:any\\s+)?conflict[- ]of[- ]laws?\\s+(?:principles|rules)\\b",
+      exclusive: "\\bexclusive\\s+jurisdiction\\b",
+      nonExclusive: "\\bnon[- ]exclusive\\s+jurisdiction\\b",
+      courtForum: "\\bcourts?\\s+(?:of|located\\s+in)\\s+([^,.;]{2,50})|\\bsubmit\\s+to\\s+the\\s+(?:exclusive\\s+)?jurisdiction\\s+of\\s+([^,.;]{2,50})",
+      arb: "\\barbitrat(?:e|es|ed|ion|or|ors|ing)?\\b|\\barbitral\\b",
+      arbSeat: "\\b(?:seat|place)\\s+of\\s+(?:the\\s+)?arbitration\\s+(?:shall\\s+be\\s+|is\\s+)?(?:in\\s+)?([^,.;]{2,40})|\\barbitration\\s+(?:shall\\s+take\\s+place|shall\\s+be\\s+held|takes\\s+place)\\s+in\\s+([^,.;]{2,40})",
+      arbLang: "\\blanguage\\s+of\\s+(?:the\\s+)?arbitration\\s+(?:shall\\s+be\\s+)?([^,.;]{2,30})",
+      juryWaiver: "\\bwaiv(?:e|es|ed|er)\\b[^.;]{0,50}\\bjury\\b|\\bjury\\s+trial\\s+(?:is\\s+)?waiv",
+      injunctive: "\\b(?:injunctive|equitable)\\s+relief\\b"
+    },
+    instRe: "\\b(?:ICC|ICDR|AAA|LCIA|SIAC|HKIAC|CIETAC|UNCITRAL|ICSID)\\b",
+    riskTemplateZh: "相较基准文本 A，对照文本 B：准据法「{baseLaw} → {targetLaw}」；解纷/论坛「{baseForum} → {targetForum}」（排他性：{exclDesc}；仲裁地/语言：{seatLangDesc}；陪审团：{juryDesc}）。准据法、管辖法院与仲裁地需分别判断。",
+    suggestions: [
+      { en: "This Agreement and any non-contractual obligations arising out of or in connection with it shall be governed by and construed in accordance with the laws of [jurisdiction], without regard to its conflict-of-laws principles.",
+        zh: "准据法覆盖非合同义务并排除冲突规范转引，减少合同与侵权之诉准据法分裂。" },
+      { en: "Any dispute arising out of or in connection with this Agreement shall be finally resolved by arbitration administered by [institution] in accordance with its rules then in effect; the seat of arbitration shall be [city/country], and the language of arbitration shall be [language]. Either party may apply to the competent courts in [court venue] for interim or conservatory measures without waiving arbitration.",
+        zh: "分写机构、seat、语言与法院临时措施地点，不混淆 venue、seat 与 governing law。" }
+    ]
+  },
+  {
+    id: "warranties_disclaimer", nameZh: "保证与责任排除", enName: "Warranties / Disclaimer",
+    relatedTopicIds: ["warranties"],
+    matchPatterns: [
+      "\\brepresentations?\\s+and\\s+warranties\\b",
+      "\\bwarrant(?:s|ed)?\\s+(?:and\\s+represents?\\s+)?that\\b",
+      "\\bwarrant(?:y|ies)\\b",
+      "\\bdisclaim(?:s|ed|er)?\\b[^.;]{0,100}\\b(?:warrant\\w*|merchantability|fitness)"
+    ],
+    signals: {
+      disclaim: "\\b(?:disclaim\\w*|exclud\\w*)\\b[^.;]{0,140}?\\b(?:warrant\\w*|merchantability|fitness|non[- ]infringement)\\b|\\bwithout\\s+(?:any\\s+)?warrant\\w*\\b|\\bno\\s+(?:other\\s+)?warrant(?:y|ies)\\b",
+      asIs: "\\bas[ -]is\\b",
+      affirm: "\\b(?:warrants?\\s+(?:and\\s+represents?\\s+)?that|represents?\\s+and\\s+warrants?\\s+that)\\b",
+      knowledgeQual: "\\bto\\s+(?:the\\s+)?(?:best\\s+of\\s+\\w+\\s+)?knowledge\\b|\\bafter\\s+due\\s+inquiry\\b",
+      materialQual: "\\bmaterial(?:ly)?\\s+(?:conform|comply|defect|breach)\\w*",
+      merch: "\\bmerchantability\\b",
+      fitness: "\\bfitness\\s+for\\s+(?:a\\s+)?particular\\s+purpose\\b",
+      nonInfr: "\\bnon[- ]infringement\\b",
+      soleRemedy: "\\bsole\\s+and\\s+exclusive\\s+remedy\\b",
+      repairReplace: "\\brepair\\s+or\\s+replace\\w*\\b",
+      refund: "\\brefund\\b",
+      periodCtx: "\\bwarranty\\s+period\\b|\\bwarrant\\w*\\b"
+    },
+    riskTemplateZh: "相较基准文本 A，对照文本 B 的保证保护{warChange}（免责强度：{discDesc}；限定词：{qualDesc}；保证期：{periodDesc}；救济：{remedyDesc}），{directionDesc}。",
+    suggestions: [
+      { en: "Provider warrants that, for a period of [twelve (12)] months from delivery, the Deliverables shall materially conform to the specifications expressly set forth in Schedule [X]; Provider's sole obligation, and Customer's exclusive remedy, for breach of this warranty shall be, at Provider's option, repair, replacement or refund of the fees paid for the non-conforming Deliverables, except to the extent otherwise required by applicable law.",
+        zh: "明确保修期起算点、客观规格基准与修/换/退阶梯救济；代表客户时可争取 Customer's option。" },
+      { en: "EXCEPT FOR THE EXPRESS WARRANTIES SET FORTH IN SECTION [X], AND TO THE MAXIMUM EXTENT PERMITTED BY APPLICABLE LAW, EACH PARTY DISCLAIMS ALL OTHER WARRANTIES, WHETHER EXPRESS, IMPLIED OR STATUTORY, INCLUDING IMPLIED WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NON-INFRINGEMENT.",
+        zh: "典型排除默示保证的大写显著句式；代表买方时建议删去 non-infringement 排除或另设知产保证，并核对 UCC 显著性要求。" }
+    ]
+  }
+];
+
+
+// ===== Block C: Part 1 比较引擎（输入 A/B 完整文本，返回逐维度法律效果差异） =====
+function createClauseComparator(C, rules) {
+  function relSegs(text, rule) {
+    var segs = C.segments(text);
+    return segs.filter(function (s) { return C.matchAny(rule.matchPatterns, s.text).length > 0; });
+  }
+  function sigOn(ruleRef, name, txt) {
+    var r = typeof ruleRef === "string" ? rulesById[ruleRef] : ruleRef;
+    return r && r.signals && r.signals[name] ? C.test(r.signals[name], txt) : false;
+  }
+  function hitTerms(terms, txt) {
+    return (terms || []).filter(function (t) { return C.test(t[1], txt); }).map(function (t) { return t[0]; });
+  }
+  function diffArr(a, b) {
+    return {
+      added: b.filter(function (x) { return a.indexOf(x) < 0; }),
+      removed: a.filter(function (x) { return b.indexOf(x) < 0; })
+    };
+  }
+  function segQuote(txt) { return C.snip(txt, 150); }
+  function daysInCtx(text, rule, ctxReStr) {
+    var segs = C.segments(text), vals = [];
+    segs.forEach(function (s) {
+      if (C.test(ctxReStr, s.text)) {
+        C.daysVals(s.text).forEach(function (d) { vals.push({ n: d.n, kind: d.kind, raw: d.raw, seg: segQuote(s.text) }); });
+      }
+    });
+    return vals;
+  }
+  // 临近窗口提取天数：只抓与特定词（cure 或 notice）相邻的 N days，避免同句另一个期限混入
+  function windowDays(text, reStr) {
+    var flat = C.normFlat(text), out = [];
+    C.findAll(reStr, flat, "gi").forEach(function (m) {
+      var g = m.groups;
+      // 形如两组分支 (N kind days ... keyword) | (keyword ... N kind days)，分别取非空组
+      if (g[0] != null) out.push({ n: parseInt(g[0], 10), kind: g[1] ? g[1].toLowerCase() : "unspecified", raw: m.text, seg: segQuote(m.text) });
+      else if (g[2] != null) out.push({ n: parseInt(g[2], 10), kind: g[3] ? g[3].toLowerCase() : "unspecified", raw: m.text, seg: segQuote(m.text) });
+    });
+    return out;
+  }
+  function cureDaysNear(text) {
+    // 覆盖 "10 business days to cure" 与 "cure ... within 30 calendar days" 两种常见语序
+    return windowDays(text, "(\\d+)\\s*(calendar|business)?\\s*days\\b[^.;]{0,30}?\\bto\\s+cure\\b|\\bcure\\s+(?:period\\s+of\\s+|within\\s+)?(\\d+)\\s*(calendar|business)?\\s*days\\b");
+  }
+  function termNoticeDaysNear(text) {
+    // 在提到 terminat/convenience 的 segment 中，提取紧邻 notice 的 days
+    var segs = C.segments(text), out = [];
+    segs.forEach(function (s) {
+      if (!/\b(?:terminat\w*|convenience)\b/i.test(s.text)) return;
+      out = out.concat(windowDays(s.text, "(\\d+)\\s*(calendar|business)?\\s*days['’]?\\s*(?:prior\\s+)?(?:written\\s+)?notice\\b|\\bnotice\\s+of\\s+(\\d+)\\s*(calendar|business)?\\s*days\\b"));
+    });
+    return out;
+  }
+  function daysCompare(baseV, targetV) {
+    if (!baseV.length || !targetV.length) return null;
+    var b = baseV[0], t = targetV[0];
+    var unitChanged = b.kind !== t.kind && b.kind !== "unspecified" && t.kind !== "unspecified";
+    var ratio = b.n ? (t.n - b.n) / b.n : 0;
+    return { b: b, t: t, unitChanged: unitChanged, ratio: ratio, shorter: t.n < b.n, longer: t.n > b.n };
+  }
+
+  var comparators = {
+    liability_cap: function (aTxt, bTxt, ra, rb) {
+      var out = { risk: "low", direction: "中性或方向不明", reasons: [], params: {} };
+      var bMoney = [], tMoney = [], bLook = [], tLook = [];
+      ra.forEach(function (s) { bMoney = bMoney.concat(C.moneyVals(s.text)); C.findAll("\\b(?:preceding|prior|last)\\s+(\\d+)\\s+(months?|years)", s.text).forEach(function (m) { bLook.push(m.groups[0] + " " + m.groups[1]); }); });
+      rb.forEach(function (s) { tMoney = tMoney.concat(C.moneyVals(s.text)); C.findAll("\\b(?:preceding|prior|last)\\s+(\\d+)\\s+(months?|years)", s.text).forEach(function (m) { tLook.push(m.groups[0] + " " + m.groups[1]); }); });
+      var bCarveTxt = ra.filter(function (s) { return sigOn("liability_cap", "carveCtx", s.text); }).map(function (s) { return s.text; }).join(" ");
+      var tCarveTxt = rb.filter(function (s) { return sigOn("liability_cap", "carveCtx", s.text); }).map(function (s) { return s.text; }).join(" ");
+      var bc = hitTerms(rulesById.liability_cap.carveTerms, bCarveTxt), tc = hitTerms(rulesById.liability_cap.carveTerms, tCarveTxt);
+      var cd = diffArr(bc, tc);
+      var bCap = bMoney.length ? bMoney.map(function (m) { return m.raw; }).join(" / ") : "未自动提取到金额";
+      var tCap = tMoney.length ? tMoney.map(function (m) { return m.raw; }).join(" / ") : "未自动提取到金额";
+      out.params = { baseCap: bCap, targetCap: tCap, addedCarveouts: cd.added, removedCarveouts: cd.removed, baseLookback: bLook, targetLookback: tLook };
+
+      var bUncap = ra.some(function (s) { return sigOn("liability_cap", "uncapped", s.text); });
+      var tUncap = rb.some(function (s) { return sigOn("liability_cap", "uncapped", s.text); });
+      var tBroad = rb.some(function (s) { return C.test("\\bany\\s+(?:and\\s+all\\s+)?breach\\b", s.text) && C.test(ruleById("liability_cap").signals.carveCtx, s.text); });
+      var bAgg = ra.some(function (s) { return sigOn("liability_cap", "aggregate", s.text); }), tAgg = rb.some(function (s) { return sigOn("liability_cap", "aggregate", s.text); });
+      var bPc = ra.some(function (s) { return sigOn("liability_cap", "perClaim", s.text); }), tPc = rb.some(function (s) { return sigOn("liability_cap", "perClaim", s.text); });
+
+      if (tUncap && !bUncap) { out.risk = "high"; out.direction = "对承担责任方不利（责任无上限风险）"; out.reasons.push("B 出现无限责任/不受上限约束表述"); }
+      else if (tBroad) { out.risk = "high"; out.direction = "对承担责任方不利（宽泛违约例外架空上限）"; out.reasons.push("B 例外条款出现 any breach 类宽泛不封顶表述"); }
+      else if (cd.added.length) { out.risk = "high"; out.direction = "对承担责任方不利（更多索赔不封顶）"; out.reasons.push("B 新增不封顶例外：" + cd.added.join("、")); }
+      else if (cd.removed.length) { out.risk = "medium"; out.direction = "对承担责任方有利（不封顶例外减少）"; out.reasons.push("B 减少例外项：" + cd.removed.join("、")); }
+      else if (bMoney.length && tMoney.length && bMoney[0].currency === tMoney[0].currency) {
+        var bv = bMoney[0].value, tv = tMoney[0].value, chg = bv ? (tv - bv) / bv : 0;
+        out.params.capChangePct = Math.round(chg * 1000) / 10;
+        if (chg > 0) { out.risk = Math.abs(chg) >= 0.5 ? "high" : "medium"; out.direction = "对索赔方有利、对承担赔偿责任方不利（可赔上限提高）"; out.reasons.push("同币种上限金额由 " + bCap + " 变为 " + tCap); }
+        else if (chg < 0) { out.risk = Math.abs(chg) >= 0.5 ? "high" : "medium"; out.direction = "对承担赔偿责任方有利（可赔上限降低），索赔方回收空间变小"; out.reasons.push("同币种上限金额由 " + bCap + " 变为 " + tCap); }
+      } else if (bMoney.length && tMoney.length && bMoney[0].currency !== tMoney[0].currency) {
+        out.risk = "medium"; out.direction = "币种与金额均变，未做汇率换算，需人工评估"; out.reasons.push("币种前缀不同（" + bMoney[0].currency + " vs " + tMoney[0].currency + "），不直接比较数值大小");
+      } else if ((bAgg && !tAgg && tPc) || (!bPc && bAgg === false && tPc)) {
+        out.risk = "high"; out.direction = "对承担赔偿责任方不利（累计封顶变为按单次索赔封顶或上限结构放宽）"; out.reasons.push("cap 结构由 aggregate 转向 per-claim/per-occurrence 或累计限定消失");
+      } else if (tAgg && !bAgg && bPc) {
+        out.risk = "medium"; out.direction = "对承担赔偿责任方有利（改为累计总额封顶）"; out.reasons.push("由按次限额转为 aggregate 累计限额");
+      }
+      if (bLook.length && tLook.length && bLook[0] !== tLook[0]) {
+        out.reasons.push("费用回溯窗口由 " + bLook[0] + " 变为 " + tLook[0] + "（窗口缩短通常会压低以费用为基数的 cap）");
+        if (out.risk === "low") out.risk = "medium";
+      }
+      if (!out.reasons.length) out.reasons.push("未检出金额、无限责任或 carve-out 清单的明确变化（标题或基数表述微调仍需人工复核）");
+      out.capChange = out.risk === "low" ? "表述微调但未检出金额/例外变化" : (tUncap ? "变为无上限或新增无上限例外" : "调整");
+      out.directionDesc = out.direction;
+      return out;
+    },
+
+    consequential_damages: function (aTxt, bTxt, ra, rb) {
+      var out = { risk: "low", direction: "中性或方向不明", reasons: [] };
+      var R = ruleById("consequential_damages");
+      var bEx = ra.filter(function (s) { return sigOn("consequential_damages", "exclusion", s.text); });
+      var tEx = rb.filter(function (s) { return sigOn("consequential_damages", "exclusion", s.text); });
+      var bMut = ra.some(function (s) { return sigOn("consequential_damages", "mutual", s.text); });
+      var tMut = rb.some(function (s) { return sigOn("consequential_damages", "mutual", s.text); });
+      var bLoss = hitTerms(R.lossTerms, bEx.map(function (s) { return s.text; }).join(" "));
+      var tLoss = hitTerms(R.lossTerms, tEx.map(function (s) { return s.text; }).join(" "));
+      var ld = diffArr(bLoss, tLoss);
+      var bCt = ra.filter(function (s) { return sigOn("consequential_damages", "carveCtx", s.text); }).map(function (s) { return s.text; }).join(" ");
+      var tCt = rb.filter(function (s) { return sigOn("consequential_damages", "carveCtx", s.text); }).map(function (s) { return s.text; }).join(" ");
+      var bCarve = hitTerms(R.carveTerms, bCt), tCarve = hitTerms(R.carveTerms, tCt);
+      var cd = diffArr(bCarve, tCarve);
+      out.params = { baseLossTypes: bLoss, targetLossTypes: tLoss, addedCarveouts: cd.added };
+      if (bEx.length && !tEx.length) {
+        out.risk = "high"; out.direction = "对义务方不利（间接损失排除机制在 B 未检出，可能被扩大索赔范围）"; out.exclChange = "未检出同等排除条款";
+      } else if (!bEx.length && tEx.length) {
+        out.risk = "high"; out.direction = "对承担损害赔偿义务方有利（新增间接损失豁免）；对索赔方追偿范围不利"; out.exclChange = "新增排除保护";
+      } else if (cd.added.length) {
+        out.risk = "medium"; out.direction = "对索赔方有利、对义务方不利（豁免的例外增多，更多损失可索赔）"; out.exclChange = "新增豁免例外";
+      } else if (cd.removed.length) {
+        out.risk = "medium"; out.direction = "对义务方有利（豁免的例外减少，保护更完整）"; out.exclChange = "减少豁免例外";
+      } else if (bMut !== tMut) {
+        out.risk = "medium"; out.direction = tMut ? "由单向豁免转为双向豁免（保护对称化）" : "由双向豁免收窄为特定主体豁免（豁免向特定主体倾斜）"; out.exclChange = "调整适用主体";
+      } else if (ld.added.length || ld.removed.length) {
+        out.risk = "medium"; out.direction = ld.added.length ? "排除损失类型增多，偏向潜在被告/义务方" : "排除损失类型减少，索赔方可主张类型增多"; out.exclChange = "调整列举的损失类型";
+      } else { out.exclChange = "未见明确范围变化"; out.direction = "双方均排除间接损失且未检出例外清单实质变化"; }
+      if (out.reasons.length === 0) out.reasons.push("排除覆盖类型 A: " + (bLoss.join("/") || "未列明") + " vs B: " + (tLoss.join("/") || "未列明") + "；新增豁免例外: " + (cd.added.join("/") || "无"));
+      out.mutualDesc = (bMut ? "A 双向" : "A 未明写双向") + " / " + (tMut ? "B 双向" : "B 未明写双向");
+      out.scopeDesc = out.reasons[0];
+      out.directionDesc = out.direction;
+      return out;
+    },
+
+    indemnification: function (aTxt, bTxt, ra, rb) {
+      var out = { risk: "low", direction: "中性或方向不明", reasons: [] };
+      function profile(rs) {
+        var all = rs.map(function (s) { return s.text; }).join(" ");
+        var relie = C.findAll("(?:shall|will)\\s+(not\\s+)?be\\s+(?:relieved|excused)", all).map(function (m) { return m.groups[0] ? "未通知不免除义务" : "未通知可免除义务"; });
+        return {
+          mutual: rs.some(function (s) { return sigOn("indemnification", "mutual", s.text); }),
+          broad: sigOn("indemnification", "broadClaims", all), third: sigOn("indemnification", "thirdPartyOnly", all),
+          fees: sigOn("indemnification", "fees", all), broadCaus: sigOn("indemnification", "causBroad", all),
+          narrowCaus: sigOn("indemnification", "causNarrow", all), notice: sigOn("indemnification", "notice", all),
+          control: sigOn("indemnification", "control", all), cReason: sigOn("indemnification", "consentReasonable", all),
+          cSole: sigOn("indemnification", "consentSole", all), outsideCap: sigOn("indemnification", "outsideCap", all),
+          relie: relie.join("/")
+        };
+      }
+      var bp = profile(ra), tp = profile(rb);
+      out.params = { base: bp, target: tp };
+      var scoreB = 0, scoreT = 0;
+      function tick(cond, w, txt) { if (cond) { scoreT += w; if (txt) out.reasons.push(txt); } }
+      if (tp.outsideCap && !bp.outsideCap) { out.risk = "high"; out.reasons.push("B 新增赔偿义务不受责任上限约束（outsideCap）"); scoreT += 5; }
+      if (!bp.broad && tp.broad) { scoreT += 3; out.reasons.push("索赔范围从特定第三方索赔扩大到 any and all claims / all claims"); }
+      if (bp.third && !tp.third && tp.broad) scoreT += 1;
+      if (!bp.fees && tp.fees) { scoreT += 1; out.reasons.push("B 新增律师费/法律成本（attorneys' fees / legal costs）纳入赔偿"); }
+      if (!bp.broadCaus && tp.broadCaus && (bp.narrowCaus || !tp.narrowCaus)) { scoreT += 2; out.reasons.push("因果连接词放宽（如新增 arising out of or relating to / in connection with）"); }
+      if (bp.broadCaus && !tp.broadCaus && tp.narrowCaus) { scoreB += 2; out.reasons.push("B 改用窄因果连接（solely caused / to the extent），赔偿义务范围收窄"); }
+      if (bp.cReason && !tp.cReason) { scoreT += 1; out.reasons.push("删除同意不得不合理拒绝（not to be unreasonably withheld）限制"); }
+      if (tp.cSole && !bp.cSole) { scoreT += 1; out.reasons.push("新增 sole discretion 同意裁量"); }
+      if (!bp.mutual && tp.mutual) { out.reasons.push("赔偿结构由单方赔偿转为相互赔偿（原非赔偿方现在也承担赔偿义务）"); }
+      if (!bp.notice && tp.notice) out.reasons.push("B 新增及时书面通知要求（保护赔偿方抗辩程序）");
+      if (scoreT >= 4) out.risk = "high"; else if (scoreT > 0 || scoreB > 0 || bp.mutual !== tp.mutual) out.risk = "medium";
+      if (scoreT > scoreB) out.direction = "总体上加重赔偿义务人（indemnitor）责任、增强被赔偿人（indemnitee）保护";
+      else if (scoreB > scoreT) out.direction = "总体上减轻赔偿义务人责任、限制被赔偿人索赔便利";
+      else if (bp.mutual !== tp.mutual) { out.risk = "medium"; out.direction = "赔偿义务在双方之间重新分配（由单向改相互或反向），对原单方受益方风险上升"; }
+      else { out.direction = "未检出明确的赔偿风险分配偏移（措辞差异仍需人工核对）"; }
+      out.scopeChange = (bp.broad ? "宽泛索赔" : "限定索赔") + " → " + (tp.broad ? "宽泛索赔" : "限定索赔");
+      out.claimScopeDesc = "A: " + (bp.broad ? "any/all claims" : bp.third ? "third-party claims" : "特定范围") + "；B: " + (tp.broad ? "any/all claims" : tp.third ? "third-party claims" : "特定范围") + "；律师费 B=" + (tp.fees ? "含" : "未检出");
+      out.causationDesc = "宽因果 B=" + (tp.broadCaus ? "是" : "否") + "，窄/比例限制 B=" + (tp.narrowCaus ? "有" : "无");
+      out.procedureDesc = "通知: " + (bp.notice ? "A有" : "A无") + "→" + (tp.notice ? "B有" : "B无") + "；和解同意限制: " + (bp.cReason ? "A有" : "A无") + "→" + (tp.cReason ? "B有" : "B无");
+      out.directionDesc = out.direction;
+      return out;
+    },
+
+    termination_suspension: function (aTxt, bTxt, ra, rb) {
+      var out = { risk: "low", direction: "中性或方向不明", reasons: [] };
+      var bd = termNoticeDaysNear(aTxt), td = termNoticeDaysNear(bTxt);
+      var bConv = ra.some(function (s) { return sigOn("termination_suspension", "convenience", s.text); });
+      var tConv = rb.some(function (s) { return sigOn("termination_suspension", "convenience", s.text); });
+      var bMut = ra.some(function (s) { return sigOn("termination_suspension", "mutual", s.text); });
+      var tMut = rb.some(function (s) { return sigOn("termination_suspension", "mutual", s.text); });
+      var bMat = ra.some(function (s) { return sigOn("termination_suspension", "materialBreach", s.text); });
+      var tAny = rb.some(function (s) { return sigOn("termination_suspension", "anyBreach", s.text); });
+      var tImm = rb.some(function (s) { return (sigOn("termination_suspension", "immediately", s.text) || sigOn("termination_suspension", "noNotice", s.text)) && (sigOn("termination_suspension", "suspend", s.text) || C.test("\\bterminat\\w+", s.text)); });
+      var dc = daysCompare(bd, td);
+      out.params = { noticeDaysA: bd.map(function (x) { return x.raw; }), noticeDaysB: td.map(function (x) { return x.raw; }), convenienceA: bConv, convenienceB: tConv };
+      if (tImm) { out.risk = "high"; out.direction = "对履约/被中止方不利（出现 immediately 或 without notice 的终止/中止表述）"; out.reasons.push("B 含即时或免通知终止/中止措辞"); }
+      else if (!bConv && tConv) {
+        out.risk = "high"; out.reasons.push("B 新增 for convenience / without cause 任意终止权");
+        out.direction = tMut ? "新增双向任意退出权（退出自由度增加，长期确定性下降）" : "新增单方任意终止权，权利向持有该权的单方主体集中（需核对条款主语）";
+      } else if (bMat && tAny) {
+        out.risk = "high"; out.direction = "对可能被解约方不利、对终止权人有利（解除触发从 material breach 降为 any breach）"; out.reasons.push("违约触发门槛由 material breach 降为 any breach");
+      } else if (dc && dc.shorter) {
+        out.risk = dc.ratio <= -0.5 || dc.t.n <= 5 ? "high" : "medium";
+        out.direction = "对终止权人有利（可更快退出），对被终止方准备时间缩短"; out.reasons.push("终止通知期由 " + dc.b.raw + " 缩至 " + dc.t.raw + "（" + dc.b.kind + "→" + dc.t.kind + "）");
+      } else if (dc && dc.longer) {
+        out.risk = "medium"; out.direction = "对被终止方有利（获得更多交接与准备时间）"; out.reasons.push("终止通知期由 " + dc.b.raw + " 延至 " + dc.t.raw);
+      } else if (bConv && !tConv) {
+        out.risk = "medium"; out.direction = "任意终止便利减少，合同关系稳定性增强（限制原退出权人）"; out.reasons.push("B 未检出原 convenience 任意终止表述");
+      } else if (bMut !== tMut) {
+        out.risk = "medium"; out.direction = tMut ? "终止/中止权扩展为双方均可行使" : "终止/中止权从双向收窄为特定主体行使"; out.reasons.push("权利行使主体范围（either party 等）变化");
+      }
+      if (!out.reasons.length) out.reasons.push("未检出 convenience、触发违约门槛或终止通知天数的明确变化");
+      out.changeDesc = (bConv ? "有任意终止" : "未明写任意终止") + " → " + (tConv ? "有任意终止" : "未明写任意终止");
+      out.triggerDesc = (bMat ? "A 见 material breach" : "A 未检 material breach") + " / B " + (tAny ? "见 any breach" : "未检 any breach");
+      out.noticeDesc = out.params.noticeDaysA.join(",") + " → " + out.params.noticeDaysB.join(",");
+      out.holderDesc = (bMut ? "A 双向" : "A 未明写双向") + " / " + (tMut ? "B 双向" : "B 未明写双向");
+      out.directionDesc = out.direction;
+      return out;
+    },
+
+    cure_period_time: function (aTxt, bTxt, ra, rb) {
+      var out = { risk: "low", direction: "中性或方向不明", reasons: [] };
+      var bc = cureDaysNear(aTxt), tc = cureDaysNear(bTxt);
+      // 若 cure 窗口未取到天数，回退到含 cure 的 segment 中的天数；再否则比较履行期限天数
+      if (!bc.length) bc = daysInCtx(aTxt, null, ruleById("cure_period_time").signals.cureCtx);
+      if (!tc.length) tc = daysInCtx(bTxt, null, ruleById("cure_period_time").signals.cureCtx);
+      var bDeadline = daysInCtx(aTxt, null, ruleById("cure_period_time").signals.deadlineCtx);
+      var tDeadline = daysInCtx(bTxt, null, ruleById("cure_period_time").signals.deadlineCtx);
+      var usingCure = bc.length && tc.length;
+      var dc = daysCompare(usingCure ? bc : bDeadline, usingCure ? tc : tDeadline);
+      var noCureB = rb.some(function (s) { return sigOn("cure_period_time", "noCure", s.text); });
+      var noCureA = ra.some(function (s) { return sigOn("cure_period_time", "noCure", s.text); });
+      out.params = { cureDaysA: bc.map(function (x) { return x.raw; }), cureDaysB: tc.map(function (x) { return x.raw; }) };
+      out.periodKind = usingCure ? "补救宽限期（cure days）" : "履行/交付期限天数（deadline days）";
+      if (noCureB && !noCureA) {
+        out.risk = "high"; out.direction = "对违约/履约方不利（B 出现取消通知或补救机会即解除的表述）"; out.reasons.push("B 检出 without opportunity to cure / immediately terminate 信号");
+      } else if (dc) {
+        out.baseDays = dc.b.raw; out.targetDays = dc.t.raw; out.unitDesc = dc.b.kind + " → " + dc.t.kind;
+        if (dc.shorter) {
+          out.risk = dc.ratio <= -0.5 || dc.t.n <= 5 ? "high" : "medium";
+          out.direction = usingCure ? "缩短违约方自救窗口，使守约方更早取得解约/追责条件" : "缩短履行方交付/履行时间，义务方履约压力增大";
+          out.reasons.push(out.periodKind + "由 " + dc.b.raw + " 缩短至 " + dc.t.raw);
+        } else if (dc.longer) {
+          out.risk = "low"; out.direction = usingCure ? "延长违约方补救时间，对违约/义务方更有利" : "延长履行期限，对承担交付/履行义务方更有利";
+          out.reasons.push(out.periodKind + "由 " + dc.b.raw + " 延长至 " + dc.t.raw + "（非违约方等待时间相应变长）");
+        } else if (dc.unitChanged) {
+          out.risk = "medium"; out.direction = "天数数值未变但 calendar/business 口径改变，实际时间跨度不同";
+          out.reasons.push("期限口径由 " + dc.b.kind + " 变为 " + dc.t.kind + "（需按日历换算核对）");
+        }
+        if (dc.b.kind === "unspecified" || dc.t.kind === "unspecified") out.reasons.push("存在未注明 calendar/business 的 days，最终解释取决于定义条款与准据法");
+      } else {
+        out.baseDays = bc.length ? bc[0].raw : "未提取到"; out.targetDays = tc.length ? tc[0].raw : "未提取到"; out.unitDesc = "片段归属不足";
+        out.reasons.push("A、B 未能在同一类型（cure 或履行期限）片段中同时提取到天数，请人工核对跨句期限");
+      }
+      out.directionDesc = out.direction;
+      return out;
+    },
+
+    conditions_precedent: function (aTxt, bTxt, ra, rb) {
+      var out = { risk: "low", direction: "中性或方向不明", reasons: [] };
+      function prof(rs) {
+        var all = rs.map(function (s) { return s.text; }).join(" ");
+        return {
+          cp: sigOn("conditions_precedent", "expressCp", all), uu: sigOn("conditions_precedent", "unlessUntil", all),
+          sole: sigOn("conditions_precedent", "soleConsent", all), reasonable: sigOn("conditions_precedent", "reasonableConsent", all),
+          written: sigOn("conditions_precedent", "priorWritten", all), subseq: sigOn("conditions_precedent", "subsequent", all)
+        };
+      }
+      var bp = prof(ra), tp = prof(rb);
+      if ((tp.sole && !bp.sole) || ((tp.cp || tp.uu) && !bp.cp && !bp.uu && tp.sole)) {
+        out.risk = "high"; out.direction = "限制义务履行请求权人（义务变成需经对方自由裁量同意/前提满足后才产生）"; out.reasons.push("B 新增强自由裁量的同意前提或先决条件叠加 sole discretion");
+      } else if ((tp.cp || tp.uu) && !(bp.cp || bp.uu)) {
+        out.risk = "medium"; out.direction = "承担先决条件的一方获得履行缓冲/抗辩前提；对方的直接履行请求权被条件推迟"; out.reasons.push("B 新增明示 condition precedent 或 unless and until 前提");
+      } else if (bp.reasonable && !tp.reasonable) {
+        out.risk = "medium"; out.direction = "同意权人否决自由度增加，需取得同意的一方地位变弱"; out.reasons.push("B 删除 not to be unreasonably withheld 合理性限制");
+      } else if (!bp.reasonable && tp.reasonable) {
+        out.risk = "low"; out.direction = "需取得同意的一方受保护增强（同意不得不合理拒绝）"; out.reasons.push("B 新增 not to be unreasonably withheld");
+      } else if (!bp.written && tp.written) {
+        out.risk = "medium"; out.direction = "同意/通知程序形式要求提高（需 prior written 形式），偏向程序合规与举证清晰"; out.reasons.push("B 将前置同意/通知明确为事先书面形式");
+      }
+      if (tp.subseq) out.reasons.push("检出 condition subsequent（事后失效条件），请勿与 condition precedent（先决条件）混同");
+      if (!out.reasons.length) out.reasons.push("未检出先决条件强度、同意裁量或书面形式要求的明确变化");
+      out.cpChange = (bp.cp || bp.uu ? "有明示前提" : "未见明示前提") + " → " + (tp.cp || tp.uu ? "有明示前提" : "未见明示前提");
+      out.cpDetail = out.reasons.join("；");
+      out.directionDesc = out.direction;
+      return out;
+    },
+
+    set_off: function (aTxt, bTxt, ra, rb) {
+      var R = ruleById("set_off"), out = { risk: "low", direction: "中性或方向不明", reasons: [] };
+      function pol(rs) {
+        var hasPro = false, hasPer = false, cross = false, restricted = false;
+        rs.forEach(function (s) {
+          if (sigOn("set_off", "tax", s.text) && !C.test("\\bset[- ]off\\b", s.text)) return; // 税务预提排除
+          var pro = C.findAll(R.signals.prohibit, s.text, "i");
+          var per = C.findAll(R.signals.permit, s.text, "i").filter(function (p) {
+            return !pro.some(function (q) { return C.hasOverlap(p.index, p.end, q.index, q.end); });
+          });
+          if (pro.length) hasPro = true;
+          if (per.length) hasPer = true;
+          if (sigOn("set_off", "crossAgreement", s.text)) cross = true;
+          if (sigOn("set_off", "restricted", s.text)) restricted = true;
+        });
+        var label = hasPer && hasPro ? "许可与限制并存（需看 but/except 范围）" : hasPer ? "允许抵销" : hasPro ? "禁止抵销" : "未判定";
+        return { hasPro: hasPro, hasPer: hasPer, text: label, cross: cross, restricted: restricted };
+      }
+      var bp = pol(ra), tp = pol(rb);
+      if (bp.hasPro && !bp.hasPer && tp.hasPer) {
+        if (!tp.restricted || tp.cross) {
+          out.risk = "high"; out.direction = "对享有抵销权的一方有利、对收款方资金回收不利（由禁止抵销转为可单方扣款）"; out.reasons.push("抵销极性由禁止转为允许");
+        } else {
+          out.risk = "medium"; out.direction = "由全面禁止抵销转为允许抵销（但限于无争议/终局确认债权），原抵销禁止保护部分放松"; out.reasons.push("抵销由完全禁止转为受限许可（undisputed/final 限定仍在）");
+        }
+      } else if (tp.cross && !bp.cross && tp.hasPer) {
+        out.risk = "high"; out.direction = "对享有抵销权一方权利大幅扩张（跨合同债权可相互抵销），对收款方不利"; out.reasons.push("B 新增跨合同（other agreement）抵销范围");
+      } else if (bp.restricted && !tp.restricted && tp.hasPer) {
+        out.risk = "high"; out.direction = "允许抵销的范围不再限于无争议/终局确认债权，收款方面临被凭争议扣款风险"; out.reasons.push("B 删除 undisputed / finally adjudicated 限制");
+      } else if (bp.hasPer && !bp.hasPro && tp.hasPro && !tp.hasPer) {
+        out.risk = "medium"; out.direction = "抵销权被剥夺或收紧，保护收款方现金流、限制原抵销权人"; out.reasons.push("抵销由允许转为禁止");
+      }
+      if (!out.reasons.length) out.reasons.push("未检出抵销许可/禁止极性或可抵债权范围的明确变化");
+      out.basePolarity = bp.text; out.targetPolarity = tp.text;
+      out.scopeDesc = "跨合同: A=" + (bp.cross ? "是" : "否") + "/B=" + (tp.cross ? "是" : "否") + "；限无争议: A=" + (bp.restricted ? "是" : "否") + "/B=" + (tp.restricted ? "是" : "否");
+      out.directionDesc = out.direction;
+      return out;
+    },
+
+    force_majeure: function (aTxt, bTxt, ra, rb) {
+      var out = { risk: "low", direction: "中性或方向不明", reasons: [] };
+      function prof(rs) {
+        var all = rs.map(function (s) { return s.text; }).join(" ");
+        var noticeSegs = rs.filter(function (s) { return sigOn("force_majeure", "notice", s.text); }).map(function (s) { return s.text; });
+        var termSegs = rs.filter(function (s) { return sigOn("force_majeure", "terminat", s.text); }).map(function (s) { return s.text; });
+        return {
+          nonEx: sigOn("force_majeure", "nonExhaustive", all), ex: sigOn("force_majeure", "exhaustive", all),
+          prev: sigOn("force_majeure", "preventOnly", all), dh: sigOn("force_majeure", "delayHinder", all),
+          hard: sigOn("force_majeure", "hardship", all), mit: sigOn("force_majeure", "mitigation", all),
+          payEx: sigOn("force_majeure", "payExcuse", all),
+          noticeDays: noticeSegs.length ? C.daysVals(noticeSegs.join(" ")) : [],
+          termDays: termSegs.length ? C.daysVals(termSegs.join(" ")) : []
+        };
+      }
+      var bp = prof(ra), tp = prof(rb);
+      if (tp.payEx && !bp.payEx) {
+        out.risk = "high"; out.direction = "对收款方/交易相对方高关注（金钱付款义务被纳入不可抗力免责或中止）"; out.reasons.push("B 出现 payment obligations 与 excused/suspended 共现");
+      } else if (!bp.hard && tp.hard) {
+        out.risk = "high"; out.direction = "免责门槛放宽至不经济/成本增加，偏向受影响方（义务人），把商业成本风险部分转嫁相对方"; out.reasons.push("B 将 uneconomical / more costly / economic hardship 纳入 FM 触发标准");
+      } else if (!bp.dh && tp.dh && bp.prev) {
+        out.risk = "medium"; out.direction = "FM 触发从不能履行放宽到迟延/受阻也可援引（偏向受影响方）"; out.reasons.push("B 将 delay/hinder 纳入 FM 触发标准");
+      } else if (bp.nonEx && tp.ex && !tp.nonEx) {
+        out.risk = "medium"; out.direction = "FM 事件列举由非穷尽改为穷尽限定，免责抗辩空间收窄（偏向要求继续履行方）"; out.reasons.push("B 改为 limited to / only 穷尽列举");
+      } else {
+        if (tp.dh && !bp.dh) { out.risk = "medium"; out.direction = "新增迟延/受阻亦可援引 FM，偏向受影响义务方"; out.reasons.push("B 新增 delay/hinder 触发标准"); }
+        var ndc = daysCompare(bp.noticeDays, tp.noticeDays);
+        if (ndc && ndc.shorter) { out.risk = out.risk === "medium" ? "medium" : "low"; out.reasons.push("FM 通知天数缩短 " + ndc.b.raw + " → " + ndc.t.raw + "（对未及时通知的受影响方更严格）"); out.direction = "通知程序收紧，逾期通知可能使受影响方丧失或受限 FM 抗辩"; }
+        var tdc = daysCompare(bp.termDays, tp.termDays);
+        if (tdc && tdc.shorter) { out.risk = "medium"; out.reasons.push("FM 持续解约门槛缩短 " + tdc.b.raw + " → " + tdc.t.raw + "（更早触发退出权）"); out.direction = "长期不可抗力僵局更早获得解约出口（偏向希望退出的双方/一方）"; }
+      }
+      if (!out.reasons.length) out.reasons.push("未检出列举开放性、障碍门槛、通知或持续解约天数的明确变化");
+      out.fmChange = out.reasons.length && out.risk !== "low" ? "调整" : "未见明确参数偏移";
+      out.listDesc = (bp.nonEx ? "非穷尽" : bp.ex ? "穷尽" : "未明写") + " → " + (tp.nonEx ? "非穷尽" : tp.ex ? "穷尽" : "未明写");
+      out.thresholdDesc = out.reasons.join("；");
+      out.termDaysDesc = bp.termDays.map(function (d) { return d.raw; }).join(",") + " → " + tp.termDays.map(function (d) { return d.raw; }).join(",");
+      out.directionDesc = out.direction;
+      return out;
+    },
+
+    governing_dispute: function (aTxt, bTxt, ra, rb) {
+      var R = ruleById("governing_dispute"), out = { risk: "low", direction: "方向取决于准据法与诉讼立场，需人工结合外部法律判断", reasons: [] };
+      function firstCap(reStr, txt) { var m = new RegExp(reStr, "i").exec(txt); if (!m) return ""; return (m[1] || m[2] || "").trim().replace(/^(?:the)\s+/i, ""); }
+      function prof(text, rs) {
+        var all = rs.map(function (s) { return s.text; }).join(" ");
+        var law = firstCap(R.signals.law, text) || firstCap(R.signals.law, all);
+        var hasArb = C.test(R.signals.arb, all);
+        var hasCourt = C.test(R.signals.courtForum, all) || C.test("\\bsubmit\\s+to\\b[^.;]{0,40}\\bjurisdiction\\b|\\bcourts?\\s+of\\b", all);
+        var forum = hasArb && hasCourt ? "arbitration + court carve-out" : hasArb ? "arbitration" : hasCourt ? "court litigation" : "未明写论坛";
+        var inst = C.findAll(R.instRe, text, "g").map(function (m) { return m.text; }).filter(function (v, i, arr) { return arr.indexOf(v) === i; });
+        var excl = sigOn("governing_dispute", "exclusive", all) ? "exclusive" : sigOn("governing_dispute", "nonExclusive", all) ? "non-exclusive" : "未明写";
+        return {
+          law: law || "未自动提取", noConf: sigOn("governing_dispute", "noConflicts", all), forum: forum, excl: excl,
+          courtPlace: firstCap(R.signals.courtForum, all), inst: inst.join("/") || "未识别缩写",
+          seat: firstCap(R.signals.arbSeat, all) || "未自动提取", lang: firstCap(R.signals.arbLang, all) || "未自动提取",
+          jury: sigOn("governing_dispute", "juryWaiver", all), inj: sigOn("governing_dispute", "injunctive", all)
+        };
+      }
+      var bp = prof(aTxt, ra), tp = prof(bTxt, rb);
+      out.params = { base: bp, target: tp };
+      if (bp.law !== tp.law && !(bp.law === "未自动提取" && tp.law === "未自动提取")) {
+        out.risk = "high"; out.reasons.push("准据法表述变化：" + bp.law + " → " + tp.law + "（具体实体影响须查目标法域外部法律）"); out.direction = "实体裁判规则法域改变，优劣方向依具体法域法律与争议类型而定";
+      }
+      if (bp.forum !== tp.forum && (bp.forum !== "未明写论坛" || tp.forum !== "未明写论坛") && !(bp.forum.indexOf("未明写") >= 0)) {
+        out.risk = "high"; out.reasons.push("解纷论坛类型变化：" + bp.forum + " → " + tp.forum + "（法院诉讼与仲裁的程序公开性、上诉/撤裁机制不同）");
+      }
+      if (!bp.jury && tp.jury) { out.risk = "high"; out.reasons.push("B 新增陪审团审判放弃（jury trial waiver），属于重大程序权利让渡"); out.direction = "放弃陪审团权利，偏向希望由职业法官裁判的一方"; }
+      if (bp.excl !== tp.excl && bp.excl !== "未明写" && tp.excl !== "未明写") {
+        out.risk = out.risk === "high" ? "high" : "medium"; out.reasons.push("管辖排他性由 " + bp.excl + " 变为 " + tp.excl + (tp.excl === "non-exclusive" ? "（原告保留更多法院选择空间）" : "（锁定排他法院）"));
+      }
+      if (bp.seat !== tp.seat || bp.inst !== tp.inst || bp.lang !== tp.lang) {
+        if (bp.seat !== "未自动提取" || tp.seat !== "未自动提取") out.reasons.push("仲裁地(seat)候选: " + bp.seat + " → " + tp.seat + "（影响仲裁程序法与监督法院）");
+        if (bp.inst !== tp.inst) out.reasons.push("仲裁机构缩写: " + bp.inst + " → " + tp.inst);
+        if (bp.lang !== tp.lang) out.reasons.push("仲裁语言: " + bp.lang + " → " + tp.lang);
+        if (out.risk === "low") out.risk = "medium";
+      }
+      if (bp.inj && !tp.inj) { out.risk = out.risk === "high" ? "high" : "medium"; out.reasons.push("B 未检出 injunction/equitable relief 表述，需核对是否保留紧急禁令救济通道"); }
+      if (bp.noConf !== tp.noConf) { if (out.risk === "low") out.risk = "low"; out.reasons.push("排除冲突规范（conflict-of-laws）措辞有增删（低-中度影响，涉及转引与强制性规定）"); }
+      if (!out.reasons.length) out.reasons.push("准据法、论坛类型、排他性、仲裁地/机构/语言与陪审团条款未检出明确变化");
+      out.baseLaw = bp.law; out.targetLaw = tp.law; out.baseForum = bp.forum; out.targetForum = tp.forum;
+      out.exclDesc = bp.excl + " → " + tp.excl; out.seatLangDesc = bp.seat + "/" + bp.lang + " → " + tp.seat + "/" + tp.lang;
+      out.juryDesc = "A=" + (bp.jury ? "有放弃" : "未检出") + "/B=" + (tp.jury ? "有放弃" : "未检出");
+      out.directionDesc = out.direction;
+      return out;
+    },
+
+    warranties_disclaimer: function (aTxt, bTxt, ra, rb) {
+      var R = ruleById("warranties_disclaimer"), out = { risk: "low", direction: "中性或方向不明", reasons: [] };
+      function prof(text) {
+        var segs = C.segments(text);
+        var wSegs = segs.filter(function (s) { return sigOn("warranties_disclaimer", "affirm", s.text); });
+        var dSegs = segs.filter(function (s) { return sigOn("warranties_disclaimer", "disclaim", s.text) || sigOn("warranties_disclaimer", "asIs", s.text); });
+        var wTxt = wSegs.map(function (s) { return s.text; }).join(" "), dTxt = dSegs.map(function (s) { return s.text; }).join(" ");
+        var pSegs = segs.filter(function (s) { return C.test("\\bwarranty\\s+period\\b", s.text) || (C.test("\\bwarrant", s.text) && C.test("\\b(?:months?|years?)\\b", s.text)); });
+        var durs = pSegs.length ? C.durationDays(pSegs.map(function (s) { return s.text; }).join(" ")) : [];
+        return {
+          wN: wSegs.length, dN: dSegs.length,
+          asIs: C.test(R.signals.asIs, text), kw: C.test(R.signals.knowledgeQual, wTxt), mat: C.test(R.signals.materialQual, wTxt),
+          merch: C.test(R.signals.merch, dTxt), fit: C.test(R.signals.fitness, dTxt), nonInfr: C.test(R.signals.nonInfr, dTxt),
+          soleFix: C.test(R.signals.soleRemedy, wTxt) && C.test(R.signals.repairReplace, wTxt), refund: C.test(R.signals.refund, wTxt),
+          dur: durs[0] || null
+        };
+      }
+      var bp = prof(aTxt), tp = prof(bTxt);
+      out.params = { base: bp, target: tp };
+      if (!bp.asIs && tp.asIs) { out.risk = "high"; out.direction = "按现状（AS IS）整体交付，买方/接受方保护大幅下降，偏向卖方/提供方"; out.reasons.push("B 新增 as is / as-is 按现状免责"); }
+      else if (tp.dN > bp.dN && tp.dN > 0) { out.risk = "medium"; out.direction = "免责声明增多/强化，偏向卖方/保证人"; out.reasons.push("B 保证排除型表述片段增多（A=" + bp.dN + " → B=" + tp.dN + "）"); }
+      if (!bp.kw && tp.kw) { out.risk = out.risk === "high" ? "high" : "medium"; out.direction = "新增知情限定（to knowledge / after due inquiry），保证人不知情即不承担保证责任，偏向保证人"; out.reasons.push("B 在保证句中新增 knowledge 限定词"); }
+      if (!bp.mat && tp.mat) { out.risk = out.risk === "high" ? "high" : "medium"; out.reasons.push("B 在保证标准中加入 material/materially 限定（轻微不符不构成违约），偏向保证人"); }
+      if ((!bp.merch && tp.merch) || (!bp.fit && tp.fit) || (!bp.nonInfr && tp.nonInfr)) { out.reasons.push("B 免责声明明确点名排除更多默示保证（merchantability/fitness/non-infringement）"); if (out.risk === "low") out.risk = "medium"; }
+      if (bp.dur && tp.dur) {
+        out.params.durA = bp.dur.raw; out.params.durB = tp.dur.raw;
+        var ratio = bp.dur.approxDays ? (tp.dur.approxDays - bp.dur.approxDays) / bp.dur.approxDays : 0;
+        if (ratio < 0) { out.risk = ratio <= -0.5 ? "high" : (out.risk === "high" ? "high" : "medium"); out.direction = "保修期缩短，买方在保证期内主张免费救济的时间窗口变小（偏向保证人）"; out.reasons.push("保修期由 " + bp.dur.raw + " 缩至 " + tp.dur.raw + "（按月30/年365近似折算）"); }
+        else if (ratio > 0) { out.reasons.push("保修期延长 " + bp.dur.raw + " → " + tp.dur.raw + "（偏向买方保护）"); if (out.risk === "low") out.direction = "保修期延长对买方/被保证方更有利"; }
+      }
+      if (!bp.soleFix && tp.soleFix && !tp.refund) { out.risk = out.risk === "high" ? "high" : "medium"; out.reasons.push("B 限定 sole and exclusive remedy 为 repair or replace 且未见 refund，买方救济渠道收窄"); }
+      if (!out.reasons.length) out.reasons.push("未检出 as-is、默示保证排除点名、知识/重大性限定词或保修期长度的明确变化");
+      out.warChange = out.risk === "low" ? "未见实质变化" : "保护强度或范围调整";
+      out.discDesc = "A 免责段 " + bp.dN + " 处(asIs=" + bp.asIs + ") → B " + tp.dN + " 处(asIs=" + tp.asIs + ")";
+      out.qualDesc = "knowledge: " + (bp.kw ? "A有" : "A无") + "→" + (tp.kw ? "B有" : "B无") + "；material: " + (bp.mat ? "A有" : "A无") + "→" + (tp.mat ? "B有" : "B无");
+      out.periodDesc = (bp.dur ? bp.dur.raw : "未提取") + " → " + (tp.dur ? tp.dur.raw : "未提取");
+      out.remedyDesc = tp.soleFix ? "sole remedy 限修换(refund=" + tp.refund + ")" : "未检出 sole repair/replace 限定";
+      out.directionDesc = out.direction;
+      return out;
+    }
+  };
+
+  var rulesById = {};
+  rules.forEach(function (r) { rulesById[r.id] = r; });
+  function ruleById(id) { return rulesById[id]; }
+
+  // 预计算的风险级别微调与统一返回结构包装
+  function normalizeRisk(rule, cmp, aPresent, bPresent, ra, rb) {
+    var risk = cmp.risk || "low";
+    var status = aPresent && bPresent ? "both" : (!aPresent && bPresent ? "added_in_b" : (aPresent && !bPresent ? "missing_in_b" : "none"));
+    if (status === "added_in_b") {
+      if (["liability_cap", "termination_suspension", "conditions_precedent"].indexOf(rule.id) < 0) {
+        if (risk === "low") risk = "medium";
+      }
+      if (rule.id === "liability_cap" && risk === "low") risk = "medium";
+    }
+    if (status === "missing_in_b") {
+      if (rule.id !== "consequential_damages" && rule.id !== "set_off") risk = rule.id === "warranties_disclaimer" ? risk : "high";
+      // set_off 若 A 是许可而 B 未检出，也可能是转为默认禁止，风险提示已覆盖
+      if (rule.id === "liability_cap" || rule.id === "termination_suspension" || rule.id === "indemnification" || rule.id === "warranties_disclaimer") {
+        cmp.reasons.push("注意：B 未检出关键词不等于 B 全文必然无该机制（可能换用措辞或写入其他章节），须人工通读 B 确认");
+      }
+    }
+    if (status === "none") risk = "none";
+    return { status: status, risk: risk };
+  }
+
+  function compare(aText, bText, opts) {
+    opts = opts || {};
+    var A = String(aText == null ? "" : aText), B = String(bText == null ? "" : bText);
+    var cards = [], highRiskConjunctionChange = false;
+    rules.forEach(function (rule) {
+      var ra = relSegs(A, rule), rb = relSegs(B, rule);
+      var aPresent = ra.length > 0, bPresent = rb.length > 0;
+      var weakA = rule.weakPatterns ? C.matchAny(rule.weakPatterns, A).length : 0;
+      var weakB = rule.weakPatterns ? C.matchAny(rule.weakPatterns, B).length : 0;
+      if (!aPresent && !bPresent) {
+        cards.push({ id: rule.id, nameZh: rule.nameZh, status: "none", risk: "none", reasons: weakA || weakB ? ["仅命中弱上下文词（如灾害名词或 third-party claims），未形成完整机制匹配"] : [], weakOnly: true, messageZh: "A、B 均未检出该机制强匹配（如有异议请结合全文人工核对）。", suggestions: rule.suggestions, templateZh: rule.riskTemplateZh });
+        return;
+      }
+      var cmp = comparators[rule.id](A, B, ra, rb) || { risk: "low", reasons: ["已命中机制关键词，需人工比较具体措辞"], direction: "需人工判断" };
+      var nr = normalizeRisk(rule, cmp, aPresent, bPresent, ra, rb);
+      var msg = cmp.messageZh || buildMessage(rule, cmp, nr.risk, nr.status);
+      cards.push({
+        id: rule.id, nameZh: rule.nameZh, enName: rule.enName, status: nr.status, risk: nr.risk,
+        direction: cmp.direction, reasons: cmp.reasons, params: cmp.params || {},
+        evidenceA: ra.slice(0, 2).map(function (s) { return segQuote(s.text); }),
+        evidenceB: rb.slice(0, 2).map(function (s) { return segQuote(s.text); }),
+        messageZh: msg, templateZh: rule.riskTemplateZh, suggestions: rule.suggestions
+      });
+    });
+
+    // 全局人工复核提醒（与维度卡片并存展示，不与「未识别到特定法律机制变化」混为同一句话）
+    var manualFlags = [];
+    var rawFlatA = C.normFlat(A), rawFlatB = C.normFlat(B);
+    var xRefs = [];
+    if (rawFlatA !== rawFlatB) {
+      var andA = C.findAll("\\band\\b", rawFlatA).length, andB = C.findAll("\\band\\b", rawFlatB).length;
+      var orA = C.findAll("\\bor\\b", rawFlatA).length, orB = C.findAll("\\bor\\b", rawFlatB).length;
+      // 仅在 and 与 or 呈反向一增一减时视为「and ↔ or 替换」，避免单纯新增列举项里的 or 误报
+      if ((andA > andB && orB > orA) || (orA > orB && andB > andA)) {
+        manualFlags.push("and 与 or 出现反向一增一减（and: " + andA + "→" + andB + "，or: " + orA + "→" + orB + "），可能存在并列条件改为选择条件（或反之）的法律逻辑变化，需人工核对");
+      }
+      var negA = C.findAll("\\b(?:not|no|never|neither|nothing)\\b", rawFlatA).length, negB = C.findAll("\\b(?:not|no|never|neither|nothing)\\b", rawFlatB).length;
+      if (negA !== negB) manualFlags.push("否定词（not/no/never/neither/nothing）计数变化（A=" + negA + ", B=" + negB + "），请确认变化是否落在已展示维度的极性判断内，并排除双重否定歧义");
+      ["notwithstanding", "subject to", "without prejudice to", "save for"].forEach(function (w) {
+        var re = "\\b" + w.replace(" ", "\\s+") + "\\b";
+        var n1 = C.findAll(re, rawFlatA).length, n2 = C.findAll(re, rawFlatB).length;
+        if (n1 !== n2) manualFlags.push("连接/优先限定语 " + w + " 出现次数变化（A=" + n1 + " → B=" + n2 + "），需人工确认其修饰范围");
+      });
+      var secA = C.findAll("\\b(?:Sections?|Articles?|Schedules?|Exhibits?)\\s+[0-9A-Z]+(?:\\.\\d+)*[a-z]?", rawFlatA).map(function (m) { return m.text; });
+      var secB = C.findAll("\\b(?:Sections?|Articles?|Schedules?|Exhibits?)\\s+[0-9A-Z]+(?:\\.\\d+)*[a-z]?", rawFlatB).map(function (m) { return m.text; });
+      if (secA.join("|") !== secB.join("|")) {
+        xRefs = secA.concat(secB.filter(function (x) { return secA.indexOf(x) < 0; }));
+        manualFlags.push("交叉引用编号有变化（" + secA.join(", ") + " → " + secB.join(", ") + "），请人工核对新引用目标条款的内容");
+      }
+      if (C.test("\\b(?:incorporated\\s+(?:herein\\s+)?by\\s+reference|as\\s+set\\s+forth\\s+in\\s+(?:Exhibit|Schedule|Annex))", A + " " + B, "i")) {
+        manualFlags.push("文本援引并入外部 Exhibit/Schedule/参考文件，外部文件内容未纳入比对");
+      }
+      if (A.length > 9000 || B.length > 9000) manualFlags.push("单条比对文本超过约 1500 词量级，请注意前端词级高亮是否发生截断（本规则匹配基于完整输入）");
+    }
+
+    var meaningful = cards.filter(function (c) { return c.risk !== "none"; });
+    var needManualNotice = false, needReasons = [];
+    if (meaningful.length === 0 && rawFlatA !== rawFlatB) {
+      needManualNotice = true; needReasons.push("词面存在差异，但 10 个核心法律机制维度均未检出明确机制变化");
+    } else if (meaningful.length > 0 && meaningful.every(function (c) { return c.risk === "low"; }) && rawFlatA !== rawFlatB) {
+      needManualNotice = true; needReasons.push("虽有维度关键词命中，但所有命中维度均未确认参数、极性或触发门槛变化（仅低关注措辞/未明范围差异）");
+    }
+
+    // 跨维度联动提示
+    var byId = {};
+    cards.forEach(function (c) { byId[c.id] = c; });
+    var crossNotes = [];
+    if ((byId.liability_cap.risk !== "none") && (byId.indemnification.risk !== "none" || byId.consequential_damages.risk !== "none")) {
+      crossNotes.push("联动提醒：责任上限、间接损失排除与赔偿义务必须合并阅读——若 indemnification 或特定保密/IP 违约被列为 cap 或 damages exclusion 的 carve-out，名义上的上限数字和豁免条款并不能限制该部分敞口。");
+    }
+
+    return {
+      noticeLabel: "本地规则辅助分析，仅供参考，非法律意见；由关键词与正则即时匹配生成，不构成 AI 或律师结论。",
+      directionConvention: "A 为基准文本、B 为对照文本；risk 表示需要人工复核的关注优先级，非对某一方‘绝对风险好坏’的裁决。",
+      summary: {
+        matchedDimensions: meaningful.length,
+        highCount: cards.filter(function (c) { return c.risk === "high"; }).length,
+        mediumCount: cards.filter(function (c) { return c.risk === "medium"; }).length,
+        needManualReviewNotice: needManualNotice,
+        manualNoticeText: needManualNotice ? "未识别到特定法律机制变化，需人工审阅完整条款" : "",
+        manualReasons: needReasons,
+        manualReviewCautions: manualFlags
+      },
+      crossMechanismNotes: crossNotes,
+      manualReviewCautions: manualFlags,
+      dimensions: cards
+    };
+  }
+
+  function buildMessage(rule, cmp, risk, status) {
+    var riskZh = { high: "高关注", medium: "中关注", low: "低关注", none: "未检出" }[risk] || risk;
+    var stZh = { added_in_b: "B 相对 A 新增检出", missing_in_b: "A 命中但 B 未检出", both: "双方均命中" }[status] || status;
+    var basePart = cmp.capChange ? cmp.capChange : (cmp.exclChange || cmp.changeDesc || cmp.periodKind || cmp.cpChange || cmp.fmChange || cmp.warChange || "");
+    var msg = "【" + riskZh + "】" + rule.nameZh + "（" + stZh + "）：相较 A，B " + (cmp.direction || "变化方向需人工核对");
+    if (basePart && typeof basePart === "string" && basePart.length < 30) {
+      var ab = basePart.split("→");
+      if (ab.length < 2 || ab[0].trim() !== ab[1].trim()) msg += "（" + basePart + "）";
+    }
+    var reasonStr = (cmp.reasons && cmp.reasons.length) ? cmp.reasons.slice(0, 2).join("；") : "详见下方参数与原文片段对比";
+    msg += "。要点：" + reasonStr;
+    return msg;
+  }
+
+  return { compare: compare, rulesById: rulesById };
+}
+
+
+// ===== Block D: Part 2 七类规则与逻辑链生成器 =====
+var PELogicRules = [
+  { id: "condition", labelZh: "前提条件", chainLabel: "前提条件", baseWeight: 3,
+    re: "\\bWhere\\s+|\\bIf\\s+|\\bOnly\\s+if\\b\\s*|\\bProvided\\s+(?:always\\s+)?that\\b|\\bSubject\\s+to\\b|\\bIn\\s+the\\s+event\\s+that\\b|\\bUpon\\s+condition\\s+that\\b",
+    explainTpl: "检测到前提引导语「{match}」：其后条件短语是主句权利义务生效的前提；注意后置条件可能仅修饰紧邻分句。" },
+  { id: "obligation", labelZh: "义务表达", chainLabel: "承担义务", baseWeight: 2,
+    re: "\\b(?:shall|must)(?:\\s+(?:not|hereby|duly|promptly|immediately|jointly|severally)){0,4}\\s+(?:be\\s+)?[a-z]{2,}\\b|\\b(?:be|is|are|was|were)\\s+(?:obliged|required|bound)\\s+to\\b|\\b(?:undertakes?|covenants?|agrees?)\\s+to\\b|\\b(?:undertake|covenant|agree)\\s+to\\b|\\bshall\\b(?=\\s*[,;])|\\bmust\\b(?=\\s*[,;])",
+    explainTpl: "检测到义务表达「{match}」：合同语境下通常设定义务或承诺，需核对义务主体、否定词与被动结构。" },
+  { id: "right", labelZh: "权利与裁量", chainLabel: "权利或裁量", baseWeight: 2,
+    re: "\\b(?:may|can)\\s+(?:not\\s+)?(?:be\\s+)?[a-z]{2,}\\b|\\b(?:shall\\s+be|is|are|be)\\s+entitled\\s+to\\b|\\b(?:shall\\s+have|has|have)\\s+the\\s+(?:right|option|power)\\s+to\\b|\\b(?:at|in)\\s+(?:its|their)\\s+(?:sole\\s+)?discretion\\b|\\breserves?\\s+the\\s+right\\s+to\\b|\\bmay\\b(?=\\s*[,;])",
+    explainTpl: "检测到权利/裁量信号「{match}」：通常授予特定主体选择权或行动权限（may 在结果语境也可能表示可能性）。" },
+  { id: "exception", labelZh: "例外与限制", chainLabel: "例外或限制", baseWeight: 3,
+    re: "\\b(?:unless|except(?:\\s+for|\\s+that|\\s+to\\s+the\\s+extent)?|save\\s+(?:for|that)|provided\\s+(?:always\\s+)?that|to\\s+the\\s+extent|subject\\s+to)\\b",
+    explainTpl: "检测到限制/但书信号「{match}」：一般权利或义务在此受例外、比例范围（to the extent）或否定条件限制。" },
+  { id: "breach_remedy", labelZh: "违约与救济", chainLabel: "违约或救济", baseWeight: 1,
+    re: "\\b(?:material\\s+|substantial\\s+|fundamental\\s+)?breach(?:es)?\\b|\\b(?:fail|fails|failed|failure)\\s+to\\s+(?:perform|pay|deliver|cure|comply)\\b|\\bevents?\\s+of\\s+default\\b|\\bdamages\\b|\\bindemnif(?:y|ies|ied|ication)\\b|\\bspecific\\s+performance\\b|\\bterminat(?:e|es|ed)\\s+[^,.;]{0,40}?\\bfor\\s+cause\\b|\\btermination\\s+for\\s+cause\\b|\\bliquidated\\s+damages\\b|\\binjunctive\\s+relief\\b|\\bequitable\\s+relief\\b",
+    explainTpl: "检测到违约/救济信号「{match}」：界定触发责任的不履行行为或救济后果，需核对多项救济是否可并用。" },
+  { id: "priority_exemption", labelZh: "优先顺位与免责", chainLabel: "优先或免责", baseWeight: 4,
+    re: "\\bnotwithstanding(?:\\s+anything\\s+to\\s+the\\s+contrary|\\s+the\\s+foregoing)?\\b|\\bin\\s+the\\s+event\\s+of\\s+(?:any\\s+)?conflict\\b|\\bconflict\\s+between\\b|\\bprevail(?:s|ing)?\\s+over\\b|\\blimitation\\s+of\\s+liability\\b|\\bconsequential\\s+damages\\b|\\bwaiv(?:e|es|ed|er)\\b|\\bwithout\\s+(?:any\\s+)?liability\\b|\\bshall\\s+not\\s+be\\s+liable\\b|\\bunder\\s+no\\s+circumstances\\s+(?:shall|will)\\b",
+    explainTpl: "检测到优先/免责信号「{match}」：notwithstanding 表示优先适用；waive 表示放弃权利；liability 类表示免责或限责。" },
+  { id: "deadline", labelZh: "期限与时点", chainLabel: "期限或时点", baseWeight: 3,
+    re: "\\bwithin\\s+(?:\\d+|one|two|three|four|five|six|seven|eight|nine|ten|fifteen|thirty|sixty)\\s+(?:calendar\\s+|business\\s+)?(?:days?|months?|years?|hours?)\\b|\\bprior\\s+to\\b|\\bno\\s+(?:later|earlier)\\s+than\\b|\\bnot\\s+later\\s+than\\b|\\bupon\\b|\\buntil\\b|\\beffective\\s+as\\s+of\\b|\\bon\\s+or\\s+(?:before|after)\\b|\\bpromptly\\b|\\bas\\s+soon\\s+as\\s+(?:reasonably\\s+)?practicable\\b",
+    explainTpl: "检测到时间/期限信号「{match}」：请核对起算事件（upon/after 后内容）及 calendar/business days 口径。" }
+];
+
+function analyzeLegalLogic(text, C) {
+  C = C || PELocalCommon;
+  var raw = String(text || "");
+  var byId = {};
+  PELogicRules.forEach(function (r) { byId[r.id] = r; });
+
+  function clauseWindow(start, end, maxLen, cat, matchText) {
+    var limit = maxLen || 95;
+    if (cat !== "condition" && cat !== "exception") {
+      // 普通短语直接展示精确命中词；只有裸情态动词（shall/may 后带插入语）向后多看 60 字符便于看到主动词
+      if (/^(?:shall|must|may)$/i.test(String(matchText || "").trim())) return C.snip(raw.slice(start, start + 60), 60);
+      return C.snip(raw.slice(start, end), 70);
+    }
+    var after = raw.slice(end, end + limit);
+    var stop = after.search(/[,;]/);
+    var ext = stop >= 0 ? after.slice(0, stop) : after;
+    return C.snip(raw.slice(start, end) + ext, limit);
+  }
+
+  var candidates = [];
+  PELogicRules.forEach(function (rule) {
+    C.findAll(rule.re, raw, "gi").forEach(function (m) {
+      var low = m.text.toLowerCase().replace(/\s+/g, " ").trim();
+      var cat = rule.id;
+      // 多义词分流
+      if (low.indexOf("subject to") === 0) {
+        var before = raw.slice(0, m.index);
+        var sinceBreak = before.split(/[.;]/).pop().replace(/\s+/g, "");
+        cat = sinceBreak.length === 0 ? "condition" : "exception";
+      } else if (low.indexOf("provided") === 0) {
+        var b2 = raw.slice(0, m.index).split(/[.;]/).pop().replace(/\s+/g, "");
+        cat = b2.length === 0 ? "condition" : "exception";
+      }
+      // 排除定义性 shall mean 及授权性 shall be entitled（后者归 right）
+      if (cat === "obligation" && (/^shall\s+mean\b/i.test(m.text) || /\bshall\s+be\s+entitled\b/i.test(m.text))) return;
+      // 排除非时间 upon
+      if (cat === "deadline" && /^upon\b/i.test(m.text)) {
+        var pre = raw.slice(Math.max(0, m.index - 20), m.index);
+        if (/\b(?:rely|relied|reliance|based)\s+$/i.test(pre)) return;
+      }
+
+      var weight = rule.baseWeight, shortLabel = byId[cat].chainLabel, extraNote = "";
+      if (cat === "breach_remedy") {
+        if (/\b(?:damages|indemnif\w*|specific performance|liquidated\w*|terminat\w*|injunctive relief|equitable relief)\b/i.test(m.text)) shortLabel = "救济或责任后果";
+        else shortLabel = "违约或不履行触发";
+        if (/specific performance|liquidated damages|terminat\w*\s+[^,.;]{0,40}?for\s+cause|injunctive relief|equitable relief/i.test(m.text)) weight = 4;
+      } else if (cat === "priority_exemption") {
+        shortLabel = /\b(?:notwithstanding|conflict|prevail)/i.test(m.text) ? "优先适用（排除冲突）" : "免责或责任限制";
+      } else if (cat === "deadline") {
+        if (/promptly|as\s+soon\s+as/i.test(m.text)) { shortLabel = "模糊期限（无固定天数）"; extraNote = "promptly / as soon as practicable 属合理期限标准，易生争议。"; }
+        else if (/within/i.test(m.text) && !/calendar|business/i.test(m.text)) extraNote = "未注明 calendar/business days 口径。";
+      } else if (cat === "right") {
+        if (/^may\s+(?:result|cause|lead|occur|vary|differ)\b/i.test(m.text)) { shortLabel = "可能性表述（may）"; extraNote = "此处 may 后接 result/cause 等词，更可能表示可能性而非授权。"; weight = 1; }
+        if (/sole\s+discretion/i.test(m.text)) { shortLabel = "单方自由裁量权"; weight = 3; }
+      } else if (cat === "obligation") {
+        if (/shall/i.test(m.text)) {
+          if (/\bshall\s+(?:be\s+)?(?:paid|delivered|performed|made|given|provided|done)\b/i.test(m.text)) extraNote = "被动语态：义务承担主体可能未在该片段直接明示。";
+          var subjRe = new RegExp("((?:Each|Either|Any|The)\\s+(?:Party|Buyer|Seller|Licensor|Licensee|Company|Contractor|Employer|Employee|Customer|Supplier|Indemnitor|Indemnitee|Lessor|Lessee|Borrower|Lender)\\b|The\\s+[A-Z][a-z]+(?:\\s+[A-Z][a-z]+){0,2})\\s+" + m.text.replace(/\s+/g, "\\s+"), "i");
+          var sm = subjRe.exec(raw.slice(Math.max(0, m.index - 70), m.end));
+          if (sm) shortLabel = "承担义务（主体：" + sm[1] + "）";
+        }
+      } else if (cat === "condition" || cat === "exception") {
+        if (cat === "condition") weight = 3;
+      }
+      candidates.push({ cat: cat, start: m.index, end: m.end, text: m.text, snippet: clauseWindow(m.index, m.end, 95, cat, m.text), weight: weight, shortLabel: shortLabel, extraNote: extraNote });
+    });
+  });
+
+  // 区间重叠消解：权重高者优先
+  candidates.sort(function (x, y) {
+    if (y.weight !== x.weight) return y.weight - x.weight;
+    if (x.start !== y.start) return x.start - y.start;
+    return (y.end - y.start) - (x.end - x.start);
+  });
+  var accepted = [];
+  candidates.forEach(function (c) {
+    var overlap = accepted.some(function (a) { return c.start < a.end && a.start < c.end; });
+    if (!overlap) accepted.push(c);
+  });
+  accepted.sort(function (x, y) { return x.start - y.start; });
+
+  // 细分标签（主被动/模糊期限等）在合并前保留到 orderedNodes 明细
+  var orderedNodes = accepted.map(function (n) {
+    var explain = byId[n.cat].explainTpl.replace("{match}", n.text);
+    if (n.extraNote) explain += " " + n.extraNote;
+    return {
+      cat: n.cat, labelZh: byId[n.cat].labelZh, chainLabel: n.shortLabel, start: n.start, end: n.end,
+      match: n.text, snippet: n.snippet, explainZh: explain
+    };
+  });
+
+  // 判断后置条件提示
+  var warnings = [];
+  for (var i = 0; i < orderedNodes.length; i++) {
+    var nd = orderedNodes[i];
+    if ((nd.cat === "condition" || nd.cat === "exception") && i > 0 && nd.start - orderedNodes[i - 1].end > 0) {
+      var between = raw.slice(orderedNodes[i - 1].end, nd.start);
+      if (/^[\s,]+$/.test(between) && orderedNodes[i - 1].start < nd.start) {
+        // 判断前面是否已经有 obligation / right / breach_remedy
+        var hasEarlierMain = orderedNodes.slice(0, i).some(function (p) { return p.cat === "obligation" || p.cat === "right" || p.cat === "breach_remedy"; });
+        if (hasEarlierMain && (nd.cat === "condition" || /^provided\s+that/i.test(nd.match))) {
+          nd.chainLabel = nd.cat === "condition" ? "后置条件（常修饰紧邻前项）" : nd.chainLabel;
+          warnings.push("末尾出现后置条件/但书「" + C.snip(nd.snippet, 60) + "」：很可能仅限定其紧邻的前项义务或权利，翻译时不宜机械整句前置。");
+          break;
+        }
+      }
+    }
+  }
+  if (/\b(?:promptly|as\s+soon\s+as\s+(?:reasonably\s+)?practicable)\b/i.test(raw)) warnings.push("句中含 promptly / as soon as practicable 模糊时间标准，未约定固定天数，履约及时性可能产生争议。");
+  var passiveOnlyObl = orderedNodes.some(function (n) { return n.cat === "obligation" && /被动语态/.test(n.explainZh); }) && orderedNodes.filter(function (n) { return n.cat === "obligation" && !/被动语态/.test(n.explainZh); }).length === 0;
+  if (passiveOnlyObl) warnings.push("本句义务表达均为被动语态（be + 过去分词），请重点确认动作执行者/付款义务人是谁。");
+  if (!/\b(?:days?)\b/i.test(raw) && /\b(?:upon|prior to)\b/i.test(raw)) warnings.push("句中期限以事件触发（upon/prior to）而非固定天数表示，义务时点取决于触发事件何时完成及是否有前置通知。");
+
+  // 视图 1：语序逻辑链（嵌套挂载例外，合并相邻同类）
+  var chainTokens = [];
+  orderedNodes.forEach(function (nd, idx) {
+    var prev = orderedNodes[idx - 1];
+    var label = nd.chainLabel;
+    var shortSnip = C.snip(nd.snippet, 44);
+    var isException = nd.cat === "exception";
+    if (isException && prev && ["obligation", "right", "breach_remedy"].indexOf(prev.cat) >= 0 && nd.start - prev.end <= 160 && chainTokens.length) {
+      // 挂载到前一个链 token 上
+      chainTokens[chainTokens.length - 1].extraLimit = shortSnip;
+      return;
+    }
+    chainTokens.push({ label: label, snip: shortSnip, snippets: [shortSnip], cat: nd.cat, count: 1 });
+    // 合并相邻同 cat 节点
+    var cur = chainTokens[chainTokens.length - 1];
+    var before = chainTokens[chainTokens.length - 2];
+    if (before && before.cat === cur.cat && !before.extraLimit && before.label === cur.label) {
+      before.count++;
+      if (before.snippets.length < 2) before.snippets.push(cur.snippets[0]);
+      before.snip = before.snippets.join("；");
+      chainTokens.pop();
+    }
+  });
+  var truncatedChain = chainTokens.length > 14;
+  var shownTokens = truncatedChain ? chainTokens.slice(0, 14) : chainTokens;
+  var chainText = shownTokens.map(function (t) {
+    var base = t.label + (t.count > 1 ? " ×" + t.count : "") + "（" + t.snip + "）";
+    if (t.extraLimit) base += "【受例外/限制：" + t.extraLimit + "】";
+    return base;
+  }).join(" → ");
+  if (truncatedChain) chainText += " → …（其余节点见下方明细）";
+
+  // 视图 2：五槽功能摘要
+  function nodesOf(cats) { return orderedNodes.filter(function (n) { return cats.indexOf(n.cat) >= 0; }); }
+  function fmtSlot(arr) {
+    if (!arr.length) return "";
+    return arr.slice(0, 3).map(function (n) { return C.snip(n.snippet, 55); }).join("；") + (arr.length > 3 ? " 等（共 " + arr.length + " 处）" : "");
+  }
+  var slotDefs = [
+    { key: "条件/前提", arr: nodesOf(["condition"]) },
+    { key: "义务主体与行为", arr: nodesOf(["obligation"]) },
+    { key: "权利/救济", arr: nodesOf(["right", "breach_remedy"]) },
+    { key: "例外与优先/免责", arr: nodesOf(["exception", "priority_exemption"]) },
+    { key: "期限/时点", arr: nodesOf(["deadline"]) }
+  ];
+  var presentSlots = [], missingSlots = [];
+  slotDefs.forEach(function (s) {
+    if (s.arr.length) presentSlots.push(s.key + "：" + fmtSlot(s.arr));
+    else missingSlots.push(s.key);
+  });
+  var functionalSummary = presentSlots.length ? presentSlots.join(" → ") : "未检出常见逻辑连接标记，可能为简单陈述句、定义句或独立标题，建议按主谓宾直接阅读。";
+  if (missingSlots.length && presentSlots.length) {
+    functionalSummary += "。（未检出标记的槽位：" + missingSlots.join("、") + "——未检出关键词不等于原文无隐含要素）";
+  }
+
+  return {
+    noticeLabel: "本地规则辅助分析，仅供参考，非法律意见；逻辑链为关键词定位拼接，嵌套从句修饰范围需人工判断。",
+    chainZh: chainText,
+    functionalSummaryZh: functionalSummary,
+    missingSlots: missingSlots,
+    warnings: warnings,
+    nodes: orderedNodes
+  };
+}
+
+
+// ===== Block E: Part 3 判例 Brief 五要素信号与锚点证据提取 =====
+var PEBriefRules = [
+  { key: "facts", anchorKeys: ["facts"], titleZh: "Facts 事实梳理",
+    oneSentenceZh: "法院采信的、与法律适用相关的案件事实与程序经过（谁、何时、做了什么及下级法院如何处理），不是当事人的全部陈述或法律评价。",
+    briefKey: "factsZh", stepIdx: 0,
+    signals: [
+      { re: "\\b(?:alleged(?:ly)?|factual\\s+background|statement\\s+of\\s+facts|procedural\\s+history)\\b", w: 3.5 },
+      { re: "\\b(?:filed\\s+(?:a\\s+)?(?:suit|complaint|action)|entered\\s+into|executed|purchased|employed|hired|shipped|delivered|leased)\\b", w: 2 },
+      { re: "\\b(?:on\\s+(?:or\\s+about\\s+)?)?(?:January|February|March|April|May|June|July|August|September|October|November|December)\\s+\\d{1,2},\\s+\\d{4}\\b", w: 2.5 },
+      { re: "\\b(?:district\\s+court|trial\\s+court|court\\s+of\\s+appeals|lower\\s+court)\\b[^.;]{0,60}\\b(?:granted|denied|held|found|ruled|dismissed)\\b", w: 2.5 },
+      { re: "\\b(?:plaintiff|defendant|appellant|appellee|petitioner|respondent)\\b", w: 0.8 }
+    ] },
+  { key: "issues", anchorKeys: ["issues"], titleZh: "Issues 争点提炼",
+    oneSentenceZh: "法院必须给出答案的法律问题（常可改写为 whether 问句），它问的是法律上如何裁判，而不是案件发生了什么事实。",
+    briefKey: "issuesZh", stepIdx: 1,
+    signals: [
+      { re: "\\b(?:the\\s+(?:central\\s+|principal\\s+|threshold\\s+|ultimate\\s+)?(?:issue|question)\\s+(?:is|presented|before)|question\\s+presented|questions\\s+presented)\\b", w: 4 },
+      { re: "\\bwhether\\b", w: 3 },
+      { re: "\\b(?:we\\s+must\\s+(?:decide|determine)|this\\s+court\\s+must\\s+(?:decide|determine)|we\\s+address\\s+whether)\\b", w: 3.5 },
+      { re: "\\b(?:argues?|argued|contends?|contended|asserts?)\\s+that\\b", w: 1.2 }
+    ] },
+  { key: "rules", anchorKeys: ["rules", "rule"], titleZh: "Rules 法律规则",
+    oneSentenceZh: "法院裁判依据或阐释的抽象法律规范、条文、先例原则或要件测试标准；Rule 是规范本身，套用到本案事实得出结果的过程属于 Reasoning。",
+    briefKey: "ruleZh", stepIdx: 3,
+    signals: [
+      { re: "\\b(?:well[- ]settled\\s+(?:rule|principle)|established\\s+(?:rule|principle)|general\\s+rule|fundamental\\s+principle)\\b", w: 4 },
+      { re: "\\b(?:elements?\\s+of|prima\\s+facie|standard\\s+of\\s+(?:review|proof)|precedent|binding\\s+authority)\\b", w: 3.5 },
+      { re: "\\bpursuant\\s+to\\b", w: 2 },
+      { re: "\\b(?:Section|Article|§)\\s*\\d+|\\b\\d+\\s+U\\.\\s?S\\.C\\.\\s*§?\\s*\\d+", w: 2 },
+      { re: "\\b[A-Z][A-Za-z&.'-]*(?:\\s+[A-Z][A-Za-z&.'-]*){0,3}\\s+v\\.\\s+[A-Z][A-Za-z&.'-]+", w: 2.5 }
+    ] },
+  { key: "reasoning", anchorKeys: ["reasoning"], titleZh: "Reasoning 裁判说理",
+    oneSentenceZh: "法院把规则适用于本案事实、回应双方论点及先例的推理过程（为什么这么判），区别于只给结论的 Holding。",
+    briefKey: "reasoningZh", stepIdx: null,
+    signals: [
+      { re: "\\b(?:we\\s+(?:agree|disagree|reject|accept)|we\\s+are\\s+persuaded|unpersuasive|convincing)\\b", w: 3.5 },
+      { re: "\\b(?:distinguish(?:ed|able|ing)?|analogous\\s+to|inapposite|contrary\\s+to\\s+(?:the\\s+)?holding)\\b", w: 3.5 },
+      { re: "\\bbecause\\b", w: 2.5 },
+      { re: "\\b(?:in\\s+light\\s+of|in\\s+view\\s+of|given\\s+that)\\b", w: 2 },
+      { re: "\\b(?:moreover|furthermore|however|nevertheless|even\\s+if|even\\s+assuming)\\b", w: 2 },
+      { re: "\\b(?:therefore|thus|accordingly)\\b", w: 1.5 }
+    ] },
+  { key: "holding", anchorKeys: ["holding"], titleZh: "Holding 裁判结果",
+    oneSentenceZh: "法院对本案争点作出的决定性结论与判决主文处置（谁胜诉、affirmed/reversed/remanded），只给结论是什么而不展开理由。",
+    briefKey: "holdingZh", stepIdx: 2,
+    signals: [
+      { re: "\\bwe\\s+(?:hold|conclude|affirm|reverse)\\b", w: 4.5 },
+      { re: "\\b(?:the\\s+court\\s+holds|it\\s+is\\s+ordered|ordered,\\s+adjudged)\\b", w: 4.5 },
+      { re: "\\b(?:held\\s+that|holding\\s+that)\\b", w: 4, priorCaseDiscount: true },
+      { re: "\\b(?:reversed\\s+and\\s+remanded|reversed\\s+in\\s+part|affirmed\\s+in\\s+part|judgment\\s+(?:is|was|be)\\s+(?:affirmed|reversed|vacated|modified))\\b", w: 5 },
+      { re: "\\b(?:affirmed|reversed|remanded|vacated)\\b", w: 3 },
+      { re: "\\bfor\\s+the\\s+(?:foregoing|above)\\s+reasons\\b", w: 3 }
+    ] }
+];
+
+// 用等长占位符屏蔽缩写与数字中的点，保证 slice 回原句时索引与逐字文本完全不变
+function maskDotsForSentenceSplit(text) {
+  var s = String(text || "");
+  var re = /\b(?:e\.g|i\.e|etc|vs|v|No|Nos|Inc|Corp|Ltd|Co|Assn|Bros|Jr|Sr|St|Mt|Dr|Mr|Mrs|Ms|Prof|Hon|J|JJ|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)\.|\b[A-Z]\.|\b\d+\.\d+\b|\b(?:[A-Za-z]\.){2,}|S\.\s*Ct\.|F\.\s*Supp\.|\b[A-Za-z]\.\d+[a-z]*\.?/g;
+  return s.replace(re, function (m) { return m.replace(/\./g, "\uE000"); });
+}
+
+function splitLegalSentences(text) {
+  var orig = String(text || "");
+  if (!orig.trim()) return [];
+  var masked = maskDotsForSentenceSplit(orig);
+  var re = /([.!?]+(?:["”')\]]+)?)\s+/g, m, start = 0, spans = [];
+  while ((m = re.exec(masked)) !== null) {
+    var end = m.index + m[1].length;
+    spans.push({ start: start, end: end });
+    start = m.index + m[0].length;
+  }
+  if (start < masked.length) spans.push({ start: start, end: masked.length });
+  var out = [];
+  spans.forEach(function (sp) {
+    var seg = orig.slice(sp.start, sp.end);
+    var leftTrim = seg.search(/\S/);
+    if (leftTrim < 0) return;
+    var trimmed = seg.replace(/^\s+|\s+$/g, "");
+    var s0 = sp.start + leftTrim, s1 = s0 + trimmed.length;
+    out.push({ text: orig.slice(s0, s1), start: s0, end: s1 });
+  });
+  return out;
+}
+
+function buildBriefEvidence(doc, opts) {
+  opts = opts || {};
+  var C = PELocalCommon;
+  var cm = opts.caseMeta || ((window.V3_CASE_META || {})[doc && doc.id] || {});
+  var bd = opts.briefData || null; // 在 app.js 内传入 getCaseBriefData(doc) 即可
+  var cb = (bd && bd.raw) || {};
+  var anchors = cm.briefAnchors || {};
+  var sections = (doc && doc.sections) || [];
+  var cautionRe = "\\b(?:dissenting|I\\s+dissent|dissent\\s+from\\s+the\\s+majority|concurring\\s+opinion|concurrence\\s+in\\s+part)\\b";
+
+  function scoreSentence(sentText, rule, idx, total) {
+    var score = 0, hits = [];
+    rule.signals.forEach(function (sg) {
+      var m = new RegExp(sg.re, "i").exec(sentText);
+      if (!m) return;
+      var w = sg.w;
+      if (sg.priorCaseDiscount && /\bv\.\s+[A-Z]/.test(sentText)) w = Math.min(w, 1.5);
+      score += w;
+      hits.push(C.snip(m[0], 30) + "(+" + w + ")");
+    });
+    // 过短句（少于 6 个词，如 "We largely agree."）信号词虽中但信息量不足，打 6 折避免盖过完整论证句
+    var wordCount = sentText.trim().split(/\s+/).length;
+    if (wordCount < 6) score = score * 0.6;
+    if (rule.key === "issues" && idx === 0) score += 0.8; // 轻微位置偏好
+    if (rule.key === "holding" && idx === total - 1) score += 0.8;
+    return { score: score, hits: hits };
+  }
+
+  function briefZhOf(rule) {
+    if (rule.key === "reasoning") {
+      var rZh = cm.reasoningZh || cb.reasoningZh;
+      if (rZh) return { text: rZh, sourceLabel: "中文 Brief 说理整理（数据文件整理，非本地规则生成）" };
+      return { text: "裁判说理中文精析整理中；请对照英文锚定段落原文阅读。", sourceLabel: "暂无人工整理中文精析（如实提示）" };
+    }
+    var v = cb[rule.briefKey];
+    if (!v && bd && bd.steps && rule.stepIdx != null && bd.steps[rule.stepIdx]) v = bd.steps[rule.stepIdx][1];
+    return v
+      ? { text: v, sourceLabel: "中文 Brief 解释（概括，来自整理数据，非英文单句逐字译文）" }
+      : { text: "该要素暂无结构化中文 Brief 摘要，请直接阅读英文原文段落。", sourceLabel: "未提供中文 Brief 摘要" };
+  }
+
+  var results = PEBriefRules.map(function (rule) {
+    var bz = briefZhOf(rule);
+    var list = null;
+    (rule.anchorKeys || []).forEach(function (k) { if (!list && Array.isArray(anchors[k]) && anchors[k].length) list = anchors[k]; });
+    var baseCard = {
+      key: rule.key, titleZh: rule.titleZh, oneSentenceZh: rule.oneSentenceZh,
+      briefZh: bz.text, briefZhLabel: bz.sourceLabel,
+      quotes: [], skippedAnchors: [], unanchoredCandidates: [], warnings: []
+    };
+
+    if (!list || !list.length) {
+      baseCard.status = "unanchored";
+      baseCard.statusLabelZh = "暂未锚定原文段落";
+      baseCard.statusNoteZh = "该要素在 briefAnchors 中暂无锚点数据（当前数据文件未提供 rule 锚点属预期情况）。中文 Brief 摘要如上方所示，但不将其冒充英文原句译文。";
+      if (opts.includeCandidates) {
+        // 显式开启才做全篇候选，且放在独立字段，不与 quotes 混淆
+        var cands = [];
+        sections.forEach(function (sec, si) {
+          (sec.paragraphs || []).slice(0, 80).forEach(function (p, pi) {
+            if (!p || !p.en) return;
+            var ss = splitLegalSentences(p.en);
+            ss.forEach(function (s, ii) {
+              var sc = scoreSentence(s.text, rule, ii, ss.length);
+              if (sc.score >= 4) cands.push({ textEn: s.text, secIndex: si, paraIndex: pi, score: sc.score, signalHits: sc.hits });
+            });
+          });
+        });
+        cands.sort(function (a, b) { return b.score - a.score; });
+        baseCard.unanchoredCandidates = cands.slice(0, 3);
+      }
+      return baseCard;
+    }
+
+    list.forEach(function (a, ai) {
+      var secIndex = a && a.secIndex != null ? Number(a.secIndex) : NaN;
+      if (!isFinite(secIndex) || secIndex < 0 || secIndex >= sections.length || Math.floor(secIndex) !== secIndex) {
+        baseCard.skippedAnchors.push({ anchorIndex: ai, raw: a, reason: "secIndex 无效或超出当前文档章节范围（" + (sections.length) + " 节）" });
+        return;
+      }
+      var sec = sections[secIndex], paras = sec.paragraphs || [];
+      var secTitle = sec.headingEn || (sec.num != null ? "Section " + sec.num : "Section index " + secIndex);
+      var piRaw = a.paraIndex;
+      if (piRaw == null) {
+        // 整节锚点：在本节内扫描候选并明确标注非精确段落锚点
+        var secCands = [];
+        paras.slice(0, 30).forEach(function (p, pi) {
+          if (!p || !p.en || !p.en.trim()) return;
+          var ss = splitLegalSentences(p.en);
+          ss.forEach(function (s, ii) {
+            var sc = scoreSentence(s.text, rule, ii, ss.length);
+            if (sc.score > 0) secCands.push({ textEn: s.text, secIndex: secIndex, paraIndex: pi, score: sc.score, signalHits: sc.hits, fullParaEn: p.en, fullParaZh: p.zh || null });
+          });
+        });
+        secCands.sort(function (x, y) { return y.score - x.score; });
+        baseCard.warnings.push("第 " + (ai + 1) + " 个锚点未指定 paraIndex（整节锚点）：已按本节信号词筛选候选句，需人工核对具体段落归属。");
+        secCands.slice(0, 2).forEach(function (q) {
+          q.anchorMode = "section_scan"; q.lowSignalInParagraph = false; q.locationLabel = secTitle + " · 第 " + (q.paraIndex + 1) + " 段（整节锚点内筛选）";
+          q.caution = new RegExp(cautionRe, "i").test(q.fullParaEn);
+          baseCard.quotes.push(q);
+        });
+        return;
+      }
+      var pi = Number(piRaw);
+      if (!isFinite(pi) || Math.floor(pi) !== pi || pi < 0 || pi >= paras.length) {
+        baseCard.skippedAnchors.push({ anchorIndex: ai, raw: a, reason: "paraIndex=" + piRaw + " 越界（该节共 " + paras.length + " 段），未做静默截断替换" });
+        return;
+      }
+      var p = paras[pi], en = p && p.en ? String(p.en) : "";
+      if (!en.trim()) {
+        baseCard.skippedAnchors.push({ anchorIndex: ai, raw: a, reason: "锚点段落 p.en 为空或缺失" });
+        return;
+      }
+      var sents = splitLegalSentences(en);
+      var scored = sents.map(function (s, ii) {
+        var r = scoreSentence(s.text, rule, ii, sents.length);
+        return { textEn: s.text, score: r.score, signalHits: r.hits, sentIdx: ii };
+      });
+      scored.sort(function (x, y) { return y.score !== x.score ? y.score - x.score : x.sentIdx - y.sentIdx; });
+      var best = scored[0], second = scored[1];
+      var top = best && best.score > 0 ? [best] : (best ? [best] : []);
+      if (second && best && second.score > 0 && second.score >= Math.max(2.5, best.score * 0.5)) top.push(second);
+      // 锚点优先，保留原句但不伪造分数
+      var isLowSig = top.length > 0 && top[0].score <= 0;
+      top.forEach(function (q, qi) {
+        baseCard.quotes.push({
+          textEn: q.textEn, score: q.score, signalHits: q.signalHits,
+          secIndex: secIndex, paraIndex: pi, secTitle: secTitle,
+          locationLabel: secTitle + " · 第 " + (pi + 1) + " 段" + (qi > 0 ? "（备选原句）" : "（代表原句）"),
+          anchorMode: "paragraph",
+          lowSignalInParagraph: isLowSig,
+          fullParaEn: en, fullParaZh: p.zh || null,
+          caution: new RegExp(cautionRe, "i").test(en)
+        });
+      });
+      if (isLowSig) baseCard.warnings.push("段落（secIndex=" + secIndex + ", paraIndex=" + pi + "）未命中本要素典型信号词；已按数据锚点忠实展示原段，请人工核对归属。");
+    });
+
+    if (!baseCard.quotes.length) {
+      if (baseCard.skippedAnchors.length) {
+        baseCard.status = "invalid_anchor";
+        baseCard.statusLabelZh = "暂未锚定到有效原文段落";
+        baseCard.statusNoteZh = "原数据存在锚点记录，但索引越界或段落英文缺失，可能因文本版本更新偏移。为避免展示无关段落，本卡不展示未核对原文。请通过左侧 Section 目录人工核对。";
+      } else {
+        baseCard.status = "unanchored";
+        baseCard.statusLabelZh = "暂未锚定原文段落";
+        baseCard.statusNoteZh = "未能解析出可展示的锚点段落。";
+      }
+    } else {
+      baseCard.status = baseCard.skippedAnchors.length ? "anchored_partial" : "anchored";
+      baseCard.statusLabelZh = baseCard.status === "anchored" ? "已锚定原文段落" : "部分锚点有效";
+      baseCard.statusNoteZh = "英文引文均逐字截取自对应锚定段落；代表原句由本地信号词筛选，建议点击展开整段或跳转正文核对上下文。右侧中文为 Brief 概括解释，非单句逐字译文。";
+    }
+    return baseCard;
+  });
+
+  return {
+    noticeLabel: "本地规则辅助定位与展示，仅供参考，非法律意见；英文原文逐字摘自原判决数据，中文 Brief 解释来自整理数据。",
+    anchorKeysFound: Object.keys(anchors),
+    elements: results
+  };
+}
+
+return {
+  makeComparator: function () { return createClauseComparator(PELocalCommon, PEClauseRules); },
+  analyzeLogic: function (text) { return analyzeLegalLogic(text, PELocalCommon); },
+  splitLegalSentences: splitLegalSentences,
+  buildBriefEvidence: buildBriefEvidence
+};
+})();
+
 /* ============================================================
    LegalEase v2.0 应用逻辑 · 纯前端零依赖
    结构规范：ui_spec_v2.md（.lr- / .dict-pop / .cmp- / .qz- / .wb-）
@@ -1453,6 +2881,7 @@
     closeDictPop();
     closeGlobalSearch();
     closeContentDrawer();
+    if (view !== "clauses") closeCmpRiskDrawer();
     var prevView = currentView;
     currentView = view;
 
@@ -1492,7 +2921,7 @@
         window.scrollTo(0, 0);
       }
     } else if (view === "clauses") {
-      if (opts.topic) { cmpFilter.topicId = opts.topic; cmpFilter.scope = "current"; }
+      if (opts.topic) { cmpFilter.topicId = opts.topic; cmpFilter.scope = "current"; cmpFilter.cmpMode = "topic"; }
       renderClauses();
       window.scrollTo(0, 0);
     } else if (view === "cases") {
@@ -2841,16 +4270,49 @@
     return { items: items, summary: summary };
   }
   function legalLogicHTML(sen, defaultOpen, slotKey) {
-    var r = analyzeLegalLogic(sen);
-    var lis = r.items.slice(0, 12).map(function (it, i) {
-      return '<li class="lg-item"><span class="lg-tag lg-tag-' + (i % 4) + '">' + esc(it.label) + '</span>' +
-        '<mark class="lg-kw">' + esc(it.phrase) + '</mark><span class="lg-note">' + esc(it.note) + '</span></li>';
-    }).join("");
-    return '<details class="sent-logic-fold" data-logic-text="' + esc(sen).slice(0, 4000) + '" data-ai-slot-key="' + esc(slotKey || "") + '"' + (defaultOpen ? " open" : "") + '>' +
+    // 优先使用内联 Lexi 本地法律逻辑引擎（语序逻辑链 + 五槽功能摘要 + 提示），不可用时回退简易规则
+    var rLex = null;
+    try {
+      if (window.LELegalEngines && typeof window.LELegalEngines.analyzeLogic === "function") {
+        var cand = window.LELegalEngines.analyzeLogic(String(sen || ""));
+        if (cand && typeof cand.chainZh === "string" && Array.isArray(cand.nodes)) rLex = cand;
+      }
+    } catch (e) { rLex = null; }
+
+    var lis = "", chainText = "", funcHtml = "", warnHtml = "", badgeText = "本地规则辅助分析 · 非 AI 结论，仅供结构参考";
+    if (rLex) {
+      var nodes = rLex.nodes.filter(function (n) { return n && String(n.match || n.snippet || "").trim(); }).slice(0, 12);
+      lis = nodes.map(function (n, i) {
+        var phrase = String(n.match || "").trim() || String(n.snippet || "").slice(0, 36);
+        var note = n.explainZh || n.snippet || "";
+        return '<li class="lg-item"><span class="lg-tag lg-tag-' + (i % 4) + '">' + esc(n.labelZh || n.chainLabel || "要件") + '</span>' +
+          '<mark class="lg-kw">' + esc(phrase) + '</mark><span class="lg-note">' + esc(note) + '</span></li>';
+      }).join("");
+      chainText = rLex.chainZh || "未检出典型逻辑连接结构。";
+      if (rLex.functionalSummaryZh) {
+        funcHtml = '<details class="lg-func-fold"' + (defaultOpen ? ' open' : '') + '><summary>五槽功能摘要（条件 / 主体义务 / 权利救济 / 期限 / 例外）</summary><p>' + esc(rLex.functionalSummaryZh) + '</p></details>';
+      }
+      if (Array.isArray(rLex.warnings) && rLex.warnings.length) {
+        warnHtml = '<ul class="lg-warn-list">' + rLex.warnings.map(function (w) {
+          var txt = typeof w === "string" ? w : (w && (w.text || w.messageZh || w.message) || JSON.stringify(w));
+          return '<li>' + esc(txt) + '</li>';
+        }).join("") + '</ul>';
+      }
+      badgeText = (rLex.noticeLabel || "本地规则辅助分析") + " · 非 AI 结论";
+    } else {
+      var r = analyzeLegalLogic(sen);
+      lis = r.items.slice(0, 12).map(function (it, i) {
+        return '<li class="lg-item"><span class="lg-tag lg-tag-' + (i % 4) + '">' + esc(it.label) + '</span>' +
+          '<mark class="lg-kw">' + esc(it.phrase) + '</mark><span class="lg-note">' + esc(it.note) + '</span></li>';
+      }).join("");
+      chainText = r.summary;
+    }
+    return '<details class="sent-logic-fold" data-logic-text="' + esc(String(sen || "").slice(0, 4000)) + '" data-ai-slot-key="' + esc(slotKey || "") + '"' + (defaultOpen ? " open" : "") + '>' +
       '<summary>法律逻辑拆解</summary><div class="lg-box">' +
-      '<div class="lg-rule-badge">本地规则辅助分析 · 非 AI 结论，仅供结构参考</div>' +
-      '<p class="lg-summary">' + esc(r.summary) + '</p>' +
+      '<div class="lg-rule-badge">' + esc(badgeText) + '</div>' +
+      '<p class="lg-summary"><b>语序逻辑链：</b>' + esc(chainText) + '</p>' +
       (lis ? '<ul class="lg-list">' + lis + '</ul>' : "") +
+      funcHtml + warnHtml +
       '<div class="lg-ai-slot" data-lg-ai-slot="1"></div>' +
       '</div></details>';
   }
@@ -3382,7 +4844,8 @@
         var rt = JSON.parse(sessionStorage.getItem("legalease_return_to") || "null");
         sessionStorage.removeItem("legalease_return_to");
         if (rt) {
-          if (rt.view === "clauses" && rt.topicId) { cmpFilter.topicId = rt.topicId; cmpFilter.scope = "current"; go("clauses", { topic: rt.topicId }); return; }
+          if (rt.cmpMode === "custom" || rt.cmpMode === "topic") cmpFilter.cmpMode = rt.cmpMode;
+          if (rt.view === "clauses" && rt.topicId && rt.cmpMode !== "custom") { cmpFilter.topicId = rt.topicId; cmpFilter.scope = "current"; cmpFilter.cmpMode = "topic"; go("clauses", { topic: rt.topicId }); return; }
           go(rt.view || "reading"); return;
         }
       } catch (e) {}
@@ -4055,7 +5518,7 @@
   }
 
   // ---------- 03 合同条款比较台 .cmp-* ----------
-  var cmpFilter = { q: "", lang: "parallel", layout: "side", topicId: "", scope: "current", selected: {}, diff: !!(state.readerPrefs && state.readerPrefs.cmpDiff) }; // selected[topicId] = {docIdIdx: bool}
+  var cmpFilter = { cmpMode: "topic", q: "", lang: "parallel", layout: "side", topicId: "", scope: "current", selected: {}, diff: !!(state.readerPrefs && state.readerPrefs.cmpDiff) }; // selected[topicId] = {docIdIdx: bool}
   var cmpSeq = 0, cmpLoadedDocs = {};
 
   function defaultSelectedIdxs(topic) {
@@ -4085,8 +5548,10 @@
     var seq = ++cmpSeq;
     var topics = window.CLAUSE_TOPICS || [];
     var q = cmpFilter.q.trim().toLowerCase();
+    if (!cmpFilter.topicId && topics.length) cmpFilter.topicId = topics[0].id;
+    cmpFilter.cmpMode = cmpFilter.cmpMode === "custom" ? "custom" : "topic";
 
-    // 横向主题 chips + 下拉
+    // 主题胶囊 DOM 保留供旧逻辑使用（CSS 隐藏）；主入口为下拉与分段模式钮
     setHTML("#clauseTopicStrip", topics.map(function (t) {
       return '<button type="button" class="cmp-topic-chip' + (t.id === cmpFilter.topicId && cmpFilter.scope === "current" ? " is-active" : "") + '" data-topic-chip="' + esc(t.id) + '" title="' + esc(t.nameEn || "") + '">' + esc(t.nameZh) + "</button>";
     }).join(""));
@@ -4095,14 +5560,30 @@
       tSel.innerHTML = '<option value="">全部主题（共 ' + topics.length + '）</option>' + topics.map(function (t) {
         return '<option value="' + esc(t.id) + '"' + (t.id === cmpFilter.topicId ? " selected" : "") + '>' + esc(t.nameZh) + "</option>";
       }).join("");
+      tSel.hidden = cmpFilter.cmpMode === "custom";
     }
+    var topbar = $("#cmpTopbar");
+    if (topbar) {
+      topbar.classList.toggle("cmp-mode-custom", cmpFilter.cmpMode === "custom");
+      topbar.classList.toggle("cmp-mode-topic", cmpFilter.cmpMode !== "custom");
+    }
+    $$("#cmpModeSeg [data-cmp-mode]").forEach(function (b) { b.classList.toggle("active", b.getAttribute("data-cmp-mode") === cmpFilter.cmpMode); });
     $$("#clauseViewScope .seg-btn").forEach(function (b) { b.classList.toggle("active", b.getAttribute("data-scope") === cmpFilter.scope); });
     $$("#clauseLang .seg-btn").forEach(function (b) { b.classList.toggle("active", b.getAttribute("data-clang") === cmpFilter.lang); });
     $$("#clauseLayout .seg-btn").forEach(function (b) { b.classList.toggle("active", b.getAttribute("data-clayout") === cmpFilter.layout); });
     var diffTg = $("#clauseDiffToggle"); if (diffTg) diffTg.checked = !!cmpFilter.diff;
     var diffLg = $("#cmpDiffLegend"); if (diffLg) { diffLg.hidden = !cmpFilter.diff; var tn = $("#cmpDiffTruncNote"); if (tn) tn.remove(); }
 
-    if (!cmpFilter.topicId && topics.length) cmpFilter.topicId = topics[0].id;
+    var listHost = $("#clauseTopicsList"); if (!listHost) return;
+    var stElTop = $("#clauseStatus"); if (stElTop) stElTop.hidden = true;
+
+    // 两份对比（自定义）模式：编辑区 + 逐段配对结果（运行态内存保存，不写 localStorage）
+    if (cmpFilter.cmpMode === "custom") {
+      setText("#clauseCount", "两份条款对比");
+      listHost.innerHTML = renderCustomWorkbenchHTML();
+      drawCustomResults();
+      return;
+    }
 
     var visible = topics.filter(function (t) {
       if (cmpFilter.scope === "current" && !q && t.id !== cmpFilter.topicId) return false;
@@ -4120,17 +5601,15 @@
     });
 
     setText("#clauseCount", topics.length ? "共 " + topics.length + " 个主题 · 当前显示 " + visible.length + " 个" : "");
-    var listHost = $("#clauseTopicsList"); if (!listHost) return;
     if (!topics.length) {
       listHost.innerHTML = '<div class="lr-empty-bar"><span>条款对比数据正在整理发布中，请稍后刷新查看。</span><button type="button" class="btn-outline btn-sm" data-goto="reading">前往法律文献阅览室</button></div>';
       bindGoto(listHost);
-      var st0 = $("#clauseStatus"); if (st0) st0.hidden = true;
       return;
     }
     if (!visible.length) {
       listHost.innerHTML = '<div class="lr-empty-bar"><span>没有匹配「' + esc(cmpFilter.q) + '」的主题或条款。</span><button type="button" class="btn-outline btn-sm" data-cmp-reset="1">清除搜索</button></div>';
       on(listHost.querySelector("[data-cmp-reset]"), "click", function () { cmpFilter.q = ""; var iq = $("#clauseQ"); if (iq) iq.value = ""; cmpFilter.scope = "all"; renderClauses(); });
-      var st1 = $("#clauseStatus"); if (st1) st1.hidden = true;
+      refreshCmpRiskUI();
       return;
     }
 
@@ -4143,14 +5622,15 @@
         return '<label class="cmp-src-chk"><input type="checkbox" data-cmp-src="' + esc(t.id) + '" data-item-i="' + ii + '"' + (chk ? " checked" : "") + '>' + esc(it.party || it.docId) + ' · ' + esc(it.clauseRef || "") + '</label>';
       }).join("");
       return '<section class="cmp-topic" id="cmp-topic-' + esc(t.id) + '" data-topic-id="' + esc(t.id) + '" data-vi="' + vi + '">' +
-        '<div class="cmp-topic-head"><h2 class="cmp-topic-title">' + esc(t.nameZh) + '<span>' + esc(t.nameEn || "") + '</span></h2><span class="cmp-topic-n">' + items.length + ' 份样本</span></div>' +
-        '<div class="cmp-topic-grid"><aside class="cmp-brief"><details open><summary style="list-style:none"><span class="cmp-brief-title">' + esc(t.nameEn || t.nameZh) + '</span></summary>' +
-          '<p class="cmp-why">' + esc(t.whyZh || "") + '</p>' +
-          '<div class="cmp-focus-head">谈判关注点（通用核对问题）</div><ol class="cmp-focus-list">' + focus.map(function (f) { return "<li>" + esc(f) + "</li>"; }).join("") + '</ol>' +
-          '<p class="cmp-howto">勾选右侧公司标签可换入并排对比位（最多 3 份）。</p>' +
-        '</details></aside>' +
-        '<div class="cmp-stage"><div class="cmp-source-bar">' + optsHtml + '<select class="cmp-cols-sel select-field" data-cmp-colcount="' + esc(t.id) + '" title="每栏并排份数"><option value="2"' + (selIdxs.length <= 2 ? " selected" : "") + '>并排 2 份</option><option value="3"' + (selIdxs.length >= 3 ? " selected" : "") + '>并排 3 份</option></select></div>' +
-        '<div class="cmp-items-wrap" data-cmp-items-for="' + esc(t.id) + '"></div>' + renderClauseExtraHTML(t) + '</div></div></section>';
+        '<div class="cmp-topic-head"><h2 class="cmp-topic-title">' + esc(t.nameZh) + '<span>' + esc(t.nameEn || "") + '</span></h2>' +
+          '<div class="cmp-topic-head-ops"><span class="cmp-topic-n">' + items.length + ' 份样本</span><button type="button" class="text-action" data-cmp-open-risk="1">权利义务与风险 →</button></div></div>' +
+        '<details class="cmp-source-fold"><summary>合同样本：已选 <b class="cmp-sel-cnt">' + selIdxs.length + '</b> / ' + items.length + ' · 调整 ▾</summary>' +
+          '<div class="cmp-source-fold-body"><div class="cmp-source-bar">' + optsHtml + '<select class="cmp-cols-sel select-field" data-cmp-colcount="' + esc(t.id) + '" title="每栏并排份数"><option value="2"' + (selIdxs.length <= 2 ? " selected" : "") + '>并排 2 份</option><option value="3"' + (selIdxs.length >= 3 ? " selected" : "") + '>并排 3 份</option></select></div>' +
+          '<aside class="cmp-brief cmp-brief-inline"><p class="cmp-why">' + esc(t.whyZh || "") + '</p>' +
+            '<details class="cmp-brief-fold"><summary>谈判关注点与主题导读 ▾</summary><div class="cmp-focus-head">谈判关注点（通用核对问题）</div><ol class="cmp-focus-list">' + focus.map(function (f) { return "<li>" + esc(f) + "</li>"; }).join("") + '</ol>' +
+            '<p class="cmp-howto">勾选公司标签可换入并排对比位（最多 3 份）；勾选后同步更新风险分析。</p></details></aside>' +
+          '</div></details>' +
+        '<div class="cmp-stage"><div class="cmp-items-wrap" data-cmp-items-for="' + esc(t.id) + '"></div></div></section>';
     }).join("");
 
     // 并发加载所需文档 bundle，完成后渲染完整条款列
@@ -4227,7 +5707,7 @@
         var ordSet = (diffData && diffData.localSets[cardPos]) ? diffData.localSets[cardPos][localIdx] : null;
         var diffCls = cardPos === 0 ? "cmp-diff-a" : "cmp-diff-b";
         return '<div class="lr-pair" data-doc-id="' + esc(it.docId) + '" data-sec-index="' + it.secIndex + '" data-para-index="' + pi + '">' +
-          '<div class="lr-en" data-doc-id="' + esc(it.docId) + '" data-sec-index="' + it.secIndex + '" data-para-index="' + pi + '">' + tokenizeHTML(p.en, ordSet, diffCls) + '</div>' +
+          '<div class="lr-en" data-doc-id="' + esc(it.docId) + '" data-sec-index="' + it.secIndex + '" data-para-index="' + pi + '">' + cmpTokenizeHTML(p.en, ordSet, diffCls) + '</div>' +
           '<div class="lr-zh">' + esc(p.zh || "") + '</div></div>';
       }).join("");
       var secHead = '<div class="cmp-item-sec-head">' + esc(sec.num ? "Section " + sec.num + " · " : "") + esc(sec.headingEn || "") + (sec.headingZh ? ' <span style="color:var(--muted);font-weight:400">（' + esc(sec.headingZh) + '）</span>' : "") + '</div>' + (rangeLabel ? '<div style="font-size:11.5px;color:var(--muted);margin:2px 0 8px">' + esc(rangeLabel) + '</div>' : "");
@@ -4258,6 +5738,8 @@
         b.setAttribute("aria-expanded", open ? "true" : "false");
       });
     });
+    syncCmpSourceSummary(topic);
+    refreshCmpRiskUI();
     refreshSavedHighlight();
   }
   function cssSelEsc(s) { return String(s).replace(/["\\]/g, "\\$&"); }
@@ -4271,6 +5753,714 @@
     return '<footer class="cmp-item-foot"><button type="button" class="cmp-analysis-toggle" data-cmp-toggle-an="' + aid + '" aria-expanded="false">逐条解析 ▾</button>' +
       '<button type="button" class="text-action cmp-goto-full" data-cmp-goto="' + esc(it.docId) + '" data-sec="' + it.secIndex + '" data-para="' + (firstPi || 0) + '">在完整合同中查看前后文 →</button></footer>' +
       '<div class="cmp-analysis" id="' + aid + '" hidden><h4>起草与风险解析</h4><p>' + esc(it.analysisZh || "本条暂无补充分析。") + '</p>' + (notesHtml ? '<h4>对应段落解析（来源：该文献重点解析）</h4>' + notesHtml : "") + '</div>';
+  }
+
+  // ---------- Phase 2 Task 2：合同比较台（两份对比 / 词级 diff / Lexi 风险抽屉） ----------
+  var CMP_DEFAULT_TEXT_A = "1. Limitation of Liability and Indemnity. The aggregate liability of either party under this contract shall not exceed USD 1,000,000. Neither party shall be liable for consequential or indirect damages, except in the case of gross negligence or willful misconduct. Provider shall pay all undisputed fees within 30 days after receipt of an invoice.\n\n" +
+    "2. Breach, Warranty and Termination. Each party warrants that performance of this contract will comply with applicable law. If a material breach of contract occurs, the non-breaching party may terminate this Agreement if the breach remains uncured.";
+  var CMP_DEFAULT_TEXT_B = "1. Limitation of Liability and Indemnity. The aggregate liability of either party under this contract shall not exceed USD 1,000,000. Neither party shall be liable for consequential or indirect damages. Provider shall pay all undisputed fees within 30 days after receipt of an invoice.\n\n" +
+    "2. Breach, Warranty and Termination. Each party warrants that performance of this contract will comply with applicable law. If a material breach of contract occurs, the non-breaching party may terminate this Agreement if the breach remains uncured for a reasonable period.";
+
+  // 仅保存在运行态内存中，不写入 localStorage，避免多段合同撑大本地存储
+  var cmpCustomState = {
+    inputMode: "paste", textA: CMP_DEFAULT_TEXT_A, textB: CMP_DEFAULT_TEXT_B,
+    onlyChanged: false, metaA: null, metaB: null, zhA: [], zhB: [],
+    docAId: "", docBId: "", secAIdx: null, secBIdx: null
+  };
+  var CMP_SIDE = {
+    a: { text: "textA", docId: "docAId", secIdx: "secAIdx", meta: "metaA", zh: "zhA", U: "A" },
+    b: { text: "textB", docId: "docBId", secIdx: "secBIdx", meta: "metaB", zh: "zhB", U: "B" }
+  };
+  var cmpCustomResult = null, cmpCustomLoadSeq = { a: 0, b: 0 };
+  var cmpDrawerOpen = false, cmpCurrentRiskModel = null;
+  var cmpRiskCache = {}, cmpRiskCacheOrder = [], cmpWordingCache = {};
+
+  function cmpStrHash(s) {
+    var h = 2166136261, str = String(s || "");
+    for (var i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = (h * 16777619) >>> 0; }
+    return h.toString(36);
+  }
+  function contractDocChoices() {
+    return docsIndex().filter(function (d) { return d && d.kind === "contract"; });
+  }
+  function splitCmpParagraphs(text) {
+    return String(text || "").split(/\n\s*\n|\n/).map(function (p) { return p.replace(/\s+/g, " ").trim(); }).filter(Boolean);
+  }
+  function cmpParaTokens(text) { return cmpWordsOf(text); }
+  function cmpParaSimSets(sa, sb) {
+    var inter = 0, union = 0, k;
+    var seen = {};
+    for (k in sa) if (Object.prototype.hasOwnProperty.call(sa, k)) { union++; if (sb[k]) inter++; seen[k] = 1; }
+    for (k in sb) if (Object.prototype.hasOwnProperty.call(sb, k) && !seen[k]) union++;
+    var jacc = union ? inter / union : 0;
+    var minN = Math.min(Object.keys(sa).length, Object.keys(sb).length);
+    var contain = minN ? inter / minN : 0;
+    return Math.max(jacc, contain * 0.85);
+  }
+  function cmpParaSim(aText, bText) {
+    var a = cmpParaTokens(aText), b = cmpParaTokens(bText), ma = {}, mb = {};
+    a.forEach(function (w) { ma[w] = (ma[w] || 0) + 1; });
+    b.forEach(function (w) { mb[w] = (mb[w] || 0) + 1; });
+    // 集合交并比（不重复计词频）+ 覆盖率折中
+    var sa = {}, sb = {};
+    a.forEach(function (w) { sa[w] = 1; }); b.forEach(function (w) { sb[w] = 1; });
+    return cmpParaSimSets(sa, sb);
+  }
+  // 段落级 LCS 锚点对齐；锚点之间未配上的段落按顺序配对为修改段，多余段落保留为 A/B 独有段
+  function alignCmpParagraphs(aParas, bParas) {
+    var n = aParas.length, m = bParas.length, W = m + 1;
+    var sims = [], i, j;
+    for (i = 0; i < n; i++) { sims[i] = []; for (j = 0; j < m; j++) sims[i][j] = cmpParaSim(aParas[i], bParas[j]); }
+    var dp = new Float64Array((n + 1) * (m + 1));
+    for (i = n - 1; i >= 0; i--) {
+      var row = i * W, next = (i + 1) * W;
+      for (j = m - 1; j >= 0; j--) {
+        var best = Math.max(dp[next + j], dp[row + j + 1]);
+        if (sims[i][j] >= 0.3) best = Math.max(best, 1 + sims[i][j] + dp[next + j + 1]);
+        dp[row + j] = best;
+      }
+    }
+    var anchors = [], i0 = 0, j0 = 0;
+    while (i0 < n && j0 < m) {
+      if (sims[i0][j0] >= 0.3 && dp[i0 * W + j0] >= 1 + sims[i0][j0] + dp[(i0 + 1) * W + j0 + 1] - 1e-9) { anchors.push([i0, j0]); i0++; j0++; }
+      else if (dp[(i0 + 1) * W + j0] >= dp[i0 * W + (j0 + 1)]) i0++;
+      else j0++;
+    }
+    var out = [], prevA = 0, prevB = 0;
+    anchors.concat([[n, m]]).forEach(function (ab) {
+      var ai = ab[0], bi = ab[1];
+      var uA = [], uB = [], x, y;
+      for (x = prevA; x < ai; x++) uA.push(x);
+      for (y = prevB; y < bi; y++) uB.push(y);
+      var z, minU = Math.min(uA.length, uB.length);
+      for (z = 0; z < minU; z++) out.push({ kind: "pair", aIndex: uA[z], bIndex: uB[z], aPara: aParas[uA[z]], bPara: bParas[uB[z]] });
+      for (z = minU; z < uA.length; z++) out.push({ kind: "a-only", aIndex: uA[z], bIndex: null, aPara: aParas[uA[z]], bPara: "" });
+      for (z = minU; z < uB.length; z++) out.push({ kind: "b-only", aIndex: null, bIndex: uB[z], aPara: "", bPara: bParas[uB[z]] });
+      if (ab[0] < n && ab[1] < m) {
+        out.push({ kind: "pair", aIndex: ai, bIndex: bi, aPara: aParas[ai], bPara: bParas[bi], anchor: true });
+        prevA = ai + 1; prevB = bi + 1;
+      }
+    });
+    return out;
+  }
+  var CMP_WDIFF_TOK_RE = /[A-Za-z][A-Za-z'’-]*|\d+(?:[.,]\d+)*(?:%|x)?|[^\sA-Za-z0-9]/g;
+  function cmpWDiffTokens(text) {
+    var m = String(text || "").match(CMP_WDIFF_TOK_RE) || [];
+    return m.map(function (r) { return { raw: r, norm: /^[A-Za-z]/.test(r) ? r.toLowerCase().replace(/’/g, "'") : r }; });
+  }
+  function cmpTokSep(prevRaw, nextRaw) {
+    if (!prevRaw || !nextRaw) return "";
+    if (/^[.,;:!?%)\]>\"']/.test(nextRaw) || /^[([$<]/.test(prevRaw)) return "";
+    return " ";
+  }
+  function cmpJoinTokens(toks) {
+    var out = "";
+    for (var i = 0; i < toks.length; i++) out += (i ? cmpTokSep(toks[i - 1].raw, toks[i].raw) : "") + toks[i].raw;
+    return out;
+  }
+  // 健壮词级 diff：LCS 后把相邻 del+ins 合并成「修改」块，输出 <del class="cmp-del"> 与 <ins class="cmp-ins">
+  function cmpWordDiff(aText, bText) {
+    var ta = cmpWDiffTokens(aText), tb = cmpWDiffTokens(bText), n = ta.length, m = tb.length, W = m + 1;
+    var i, j, ops = [];
+    if (n * m <= 1500000) {
+      var dp = new Uint32Array((n + 1) * (m + 1));
+      for (i = n - 1; i >= 0; i--) {
+        var row = i * W, next = (i + 1) * W;
+        for (j = m - 1; j >= 0; j--) dp[row + j] = ta[i].norm === tb[j].norm ? (dp[next + j + 1] + 1) : Math.max(dp[next + j], dp[row + j + 1]);
+      }
+      i = 0; j = 0;
+      while (i < n || j < m) {
+        if (i < n && j < m && ta[i].norm === tb[j].norm) { ops.push({ t: "eq", tok: ta[i] }); i++; j++; }
+        else if (i < n && (j === m || dp[(i + 1) * W + j] >= dp[i * W + (j + 1)])) { ops.push({ t: "del", tok: ta[i] }); i++; }
+        else { ops.push({ t: "ins", tok: tb[j] }); j++; }
+      }
+    } else {
+      // 超长段落兜底：公共前后缀保留，中段作为一组修改，避免矩阵过大卡死页面
+      var pre = 0, suf = 0;
+      while (pre < n && pre < m && ta[pre].norm === tb[pre].norm) pre++;
+      while (suf < n - pre && suf < m - pre && ta[n - 1 - suf].norm === tb[m - 1 - suf].norm) suf++;
+      for (i = 0; i < pre; i++) ops.push({ t: "eq", tok: ta[i] });
+      for (i = pre; i < n - suf; i++) ops.push({ t: "del", tok: ta[i] });
+      for (j = pre; j < m - suf; j++) ops.push({ t: "ins", tok: tb[j] });
+      for (i = n - suf; i < n; i++) ops.push({ t: "eq", tok: ta[i] });
+    }
+    var segs = [], curD = [], curI = [];
+    function flushCh() {
+      if (!curD.length && !curI.length) return;
+      segs.push({ kind: curD.length && curI.length ? "mod" : (curD.length ? "del" : "ins"), a: curD, b: curI });
+      curD = []; curI = [];
+    }
+    ops.forEach(function (o) {
+      if (o.t === "eq") { flushCh(); segs.push({ kind: "eq", a: [o.tok], b: [o.tok] }); }
+      else if (o.t === "del") curD.push(o.tok);
+      else curI.push(o.tok);
+    });
+    flushCh();
+
+    var pA = [], pB = [], stats = { ins: 0, del: 0, mod: 0, delAll: 0, insAll: 0 }, numChanges = [];
+    function pushSide(list, html, toks) {
+      if (!toks.length) return;
+      list.push({ h: html, first: toks[0].raw, last: toks[toks.length - 1].raw });
+    }
+    segs.forEach(function (s) {
+      if (s.kind === "eq") {
+        pushSide(pA, esc(cmpJoinTokens(s.a)), s.a); pushSide(pB, esc(cmpJoinTokens(s.b)), s.b);
+      } else if (s.kind === "del") {
+        stats.del += s.a.length; stats.delAll += s.a.length;
+        pushSide(pA, '<del class="cmp-del">' + esc(cmpJoinTokens(s.a)) + '</del>', s.a);
+      } else if (s.kind === "ins") {
+        stats.ins += s.b.length; stats.insAll += s.b.length;
+        pushSide(pB, '<ins class="cmp-ins">' + esc(cmpJoinTokens(s.b)) + '</ins>', s.b);
+      } else {
+        stats.mod += 1; stats.delAll += s.a.length; stats.insAll += s.b.length;
+        pushSide(pA, '<del class="cmp-del cmp-del-mod">' + esc(cmpJoinTokens(s.a)) + '</del>', s.a);
+        pushSide(pB, '<ins class="cmp-ins cmp-ins-mod">' + esc(cmpJoinTokens(s.b)) + '</ins>', s.b);
+      }
+      if (s.kind !== "eq") {
+        var na = s.a.filter(function (t) { return /\d/.test(t.raw); }), nb = s.b.filter(function (t) { return /\d/.test(t.raw); });
+        var z, lim = Math.min(na.length, nb.length);
+        for (z = 0; z < lim; z++) if (na[z].raw !== nb[z].raw) numChanges.push('“' + na[z].raw + '” → “' + nb[z].raw + '”');
+        for (z = lim; z < na.length; z++) numChanges.push('− “' + na[z].raw + '”');
+        for (z = lim; z < nb.length; z++) numChanges.push('+ “' + nb[z].raw + '”');
+      }
+    });
+    function assemble(list) {
+      var out = "";
+      for (var k = 0; k < list.length; k++) out += (k ? cmpTokSep(list[k - 1].last, list[k].first) : "") + list[k].h;
+      return out;
+    }
+    var dedupNums = [];
+    numChanges.forEach(function (s) { if (dedupNums.indexOf(s) < 0) dedupNums.push(s); });
+    return { aHtml: assemble(pA), bHtml: assemble(pB), stats: stats, changed: segs.some(function (s) { return s.kind !== "eq"; }), numChanges: dedupNums };
+  }
+  function computeWordingStats(textA, textB) {
+    var aParas = splitCmpParagraphs(textA), bParas = splitCmpParagraphs(textB), al = alignCmpParagraphs(aParas, bParas);
+    var stats = { ins: 0, del: 0, mod: 0, delAll: 0, insAll: 0 }, nums = [];
+    al.forEach(function (it) {
+      if (it.kind === "pair") {
+        var d = cmpWordDiff(it.aPara, it.bPara);
+        Object.keys(stats).forEach(function (k) { stats[k] += d.stats[k] || 0; });
+        d.numChanges.forEach(function (s) { if (nums.indexOf(s) < 0) nums.push(s); });
+      } else if (it.kind === "a-only") {
+        var na = cmpWordsOf(it.aPara).length; stats.del += na; stats.delAll += na;
+      } else if (it.kind === "b-only") {
+        var nb = cmpWordsOf(it.bPara).length; stats.ins += nb; stats.insAll += nb;
+      }
+    });
+    var wA = cmpWordsOf(textA).length, wB = cmpWordsOf(textB).length;
+    var simPct = (wA + wB) ? Math.max(0, Math.min(100, Math.round(100 * (1 - (stats.delAll + stats.insAll) / (wA + wB))))) : 100;
+    return { stats: stats, numChanges: nums.slice(0, 24), simPct: simPct, alignedCount: al.length };
+  }
+
+  function cmpCustomSrcCaption(side) {
+    var meta = cmpCustomState[CMP_SIDE[side].meta];
+    if (!meta) return "自定义文本（无原文定位）";
+    return esc(meta.party || meta.docId) + ' · <span class="cmp-src-cap-ref">' + esc(meta.clauseRef || "") + "</span>（可定位原文）";
+  }
+  function cmpDocPickerHTML(side, cdocs) {
+    var K = CMP_SIDE[side];
+    var docId = cmpCustomState[K.docId], secIdx = cmpCustomState[K.secIdx];
+    var doc = docCache[docId] || cmpLoadedDocs[docId];
+    var secOpts = doc ? (doc.sections || []).map(function (s, si) {
+      var label = (s.num ? "Section " + s.num + " · " : "") + (s.headingEn || s.headingZh || "条款") + "（" + ((s.paragraphs || []).length) + " 段）";
+      return '<option value="' + si + '"' + (secIdx != null && Number(secIdx) === si ? " selected" : "") + '>' + esc(label.length > 68 ? label.slice(0, 66) + "…" : label) + '</option>';
+    }).join("") : '<option value="">正在载入 Section…</option>';
+    var docOpts = cdocs.map(function (d) { return '<option value="' + esc(d.id) + '"' + (d.id === docId ? " selected" : "") + '>' + esc(d.id + " · " + (d.titleZh || d.title || d.id)) + '</option>'; }).join("");
+    var labelTxt = side === "a" ? "A 来源（基准文本）" : "B 来源（对照文本）";
+    return '<div class="cmp-doc-picker cmp-doc-picker-' + side + '">' +
+      '<div class="cmp-doc-picker-title">' + labelTxt + '</div>' +
+      '<div class="cmp-doc-picker-sels"><select class="select-field" id="cmpCustomDoc' + K.U + '" data-cmp-doc-select="' + side + '" aria-label="' + labelTxt + ' 文档">' + docOpts + '</select>' +
+      '<select class="select-field" id="cmpCustomSec' + K.U + '" data-cmp-sec-select="' + side + '" aria-label="' + labelTxt + ' Section">' + secOpts + '</select></div></div>';
+  }
+  function renderCustomWorkbenchHTML() {
+    var cdocs = contractDocChoices();
+    if (cdocs.length) {
+      if (!cdocs.some(function (d) { return d.id === cmpCustomState.docAId; })) cmpCustomState.docAId = cdocs[0].id;
+      if (!cdocs.some(function (d) { return d.id === cmpCustomState.docBId; })) cmpCustomState.docBId = (cdocs[1] || cdocs[0]).id;
+    }
+    var isDoc = cmpCustomState.inputMode === "doc";
+    return '<div class="cmp-custom-workbench" id="cmpCustomWorkbench">' +
+      '<div class="cmp-custom-editor">' +
+        '<div class="cmp-custom-editor-top">' +
+          '<div class="seg-group" id="cmpCustomInputMode">' +
+            '<button type="button" class="seg-btn' + (!isDoc ? " active" : "") + '" data-cmp-input-mode="paste">直接输入/粘贴条款</button>' +
+            '<button type="button" class="seg-btn' + (isDoc ? " active" : "") + '" data-cmp-input-mode="doc">从文献库选条款</button>' +
+          '</div>' +
+          '<button type="button" class="text-action" data-cmp-swap="1">⇄ 交换 A/B</button>' +
+        '</div>' +
+        '<p class="cmp-custom-intro">两份英文合同或条款逐段比较：字面改动看「文字差异」，权利义务偏移看「风险分析」。多段文本按换行/段落自动配对。</p>' +
+        (isDoc ? '<div class="cmp-doc-pickers">' + cmpDocPickerHTML("a", cdocs) + cmpDocPickerHTML("b", cdocs) + '</div>' : "") +
+        '<div class="cmp-custom-input-grid">' +
+          '<div class="cmp-custom-input-box">' +
+            '<label class="cmp-ta-label" for="cmpCustomA"><b>基准文本 A（修改前）</b><span class="cmp-ta-src" data-cmp-src-caption="a">' + cmpCustomSrcCaption("a") + '</span></label>' +
+            '<textarea class="cmp-custom-ta" id="cmpCustomA" rows="6" data-cmp-custom-ta="a" spellcheck="false" placeholder="粘贴基准英文合同或条款…">' + esc(cmpCustomState.textA) + '</textarea>' +
+          '</div>' +
+          '<div class="cmp-custom-input-box">' +
+            '<label class="cmp-ta-label" for="cmpCustomB"><b>对照文本 B（修改后）</b><span class="cmp-ta-src" data-cmp-src-caption="b">' + cmpCustomSrcCaption("b") + '</span></label>' +
+            '<textarea class="cmp-custom-ta" id="cmpCustomB" rows="6" data-cmp-custom-ta="b" spellcheck="false" placeholder="粘贴对照英文合同或条款…">' + esc(cmpCustomState.textB) + '</textarea>' +
+          '</div>' +
+        '</div>' +
+        '<div class="cmp-custom-editor-ops">' +
+          '<button type="button" class="btn-solid btn-sm" id="cmpCustomStartBtn" data-cmp-start="1">开始比较</button>' +
+          '<label class="cmp-only-chg-lbl" for="cmpOnlyChanged"><input type="checkbox" id="cmpOnlyChanged" data-cmp-only-changed="1"' + (cmpCustomState.onlyChanged ? " checked" : "") + '> 仅看有改动段（默认展示完整条款）</label>' +
+          '<span class="cmp-dirty-hint" id="cmpCustomDirtyHint"></span>' +
+        '</div>' +
+      '</div>' +
+      '<div id="cmpCustomResultsHost" class="cmp-custom-results-host"></div>' +
+    '</div>';
+  }
+  function cmpGotoBtnHTML(meta, paraOverride) {
+    if (!meta || !meta.docId) return "";
+    var pi = paraOverride != null ? paraOverride : (meta.paraIndex || 0);
+    var label = (meta.party || meta.docId) + " · " + (meta.clauseRef || ("Section 索引 " + meta.secIndex));
+    return '<span class="cmp-goto-src">' + esc(label) + '</span><button type="button" class="text-action cmp-goto-full" data-cmp-goto="' + esc(meta.docId) + '" data-sec="' + (meta.secIndex || 0) + '" data-para="' + (pi || 0) + '">在完整合同中查看前后文 →</button>';
+  }
+  function drawCustomResults() {
+    var host = $("#cmpCustomResultsHost"); if (!host) return;
+    var r = computeCustomComparison();
+    cmpCustomResult = r;
+    var modeClass = cmpFilter.lang === "parallel" ? "lr-mode-bi" : "lr-mode-" + cmpFilter.lang;
+    var hasZh = !!(r.items.some(function (it) { return it.zhA || it.zhB; }));
+    var s = r.stats;
+    var topHtml = '<div class="cmp-custom-summary" id="cmpCustomSummary">' +
+      '<div class="cmp-custom-summary-row"><div><b>逐段对齐结果：共 ' + r.items.length + ' 组</b> · 有改动 ' + r.changedCount + ' 组 · 一致 ' + r.sameCount + ' 组' +
+        (r.aOnlyCount ? ' · A 独有 ' + r.aOnlyCount + ' 段' : '') + (r.bOnlyCount ? ' · B 新增 ' + r.bOnlyCount + ' 段' : '') + '</div>' +
+        '<button type="button" class="text-action cmp-open-risk-inline" data-cmp-open-risk="1">查看权利义务与风险分析 →</button></div>' +
+      '<div class="cmp-custom-legend cmp-custom-stats" data-ins="' + s.ins + '" data-del="' + s.del + '" data-mod="' + s.mod + '">' +
+        '<span>图例：</span><del class="cmp-del">删除/被替换</del><ins class="cmp-ins">新增/修改后</ins>' +
+        '<span class="cmp-diff-count-line">文字差异统计：+新增 ' + s.ins + ' · −删除 ' + s.del + ' · 修改 ' + s.mod + ' 处</span>' +
+        '<em>（字面词级差异，不等于法律效果变化；法律效果差异请打开「风险分析」）</em></div>' +
+      '<div class="cmp-custom-src-heads"><div><b>基准文本 A（修改前）</b><div class="cmp-head-links">' + cmpGotoBtnHTML(r.metaA, r.metaA ? r.metaA.paraIndex : 0) + '</div></div>' +
+        '<div><b>对照文本 B（修改后）</b><div class="cmp-head-links">' + cmpGotoBtnHTML(r.metaB, r.metaB ? r.metaB.paraIndex : 0) + '</div></div></div>' +
+      (!hasZh && cmpFilter.lang !== "en" ? '<p class="cmp-zh-note">提示：当前为直接输入/编辑文本，未附本地中文译文；纯中文模式显示说明，完整英文与法律效果分析不受影响。从文献库载入的条款自带译文。</p>' : "") +
+    '</div>';
+    var listHtml = '<div class="cmp-custom-pairs-list" id="cmpCustomPairsList">';
+    var shown = 0;
+    r.items.forEach(function (it, idx) {
+      if (cmpCustomState.onlyChanged && !it.changed) return;
+      shown++;
+      var kindLabel = it.kind === "pair" ? (it.changed ? "有改动" : "无改动") : (it.kind === "a-only" ? "A 有 / B 删除段" : "B 新增段");
+      var pairTitle = "配对 " + (idx + 1) + " · " + (it.aIndex != null ? "A 第 " + (it.aIndex + 1) + " 段" : "A 无对应段") + " ↔ " + (it.bIndex != null ? "B 第 " + (it.bIndex + 1) + " 段" : "B 无对应段");
+      var links = "";
+      if (it.kind !== "b-only") links += '<span class="cmp-goto-pair">' + cmpGotoBtnHTML(r.metaA, it.aIndex != null ? r.metaA && r.metaA.paraIndex != null ? r.metaA.paraIndex + it.aIndex : 0 : 0) + '</span>';
+      if (it.kind !== "a-only") links += '<span class="cmp-goto-pair">' + cmpGotoBtnHTML(r.metaB, it.bIndex != null ? r.metaB && r.metaB.paraIndex != null ? r.metaB.paraIndex + it.bIndex : 0 : 0) + '</span>';
+      var zhAHtml = it.zhA ? '<div class="lr-zh">' + esc(it.zhA) + '</div>' : '<div class="cmp-zh-missing">本段暂无本地中文译文（自定义或已编辑文本）。</div>';
+      var zhBHtml = it.zhB ? '<div class="lr-zh">' + esc(it.zhB) + '</div>' : '<div class="cmp-zh-missing">本段暂无本地中文译文（自定义或已编辑文本）。</div>';
+      listHtml += '<article class="cmp-custom-pair' + (it.kind !== "pair" ? " cmp-only-block" : "") + '" data-pair-index="' + idx + '" data-pair-kind="' + it.kind + '" data-changed="' + (it.changed ? "1" : "0") + '">' +
+        '<div class="cmp-pair-head"><span class="cmp-pair-no">' + pairTitle + '</span><span class="cmp-pair-badge ' + (it.changed ? "is-chg" : "is-same") + '">' + kindLabel + '</span></div>' +
+        '<div class="cmp-custom-cols ' + modeClass + (cmpFilter.layout === "vertical" ? " is-vertical" : "") + '">' +
+          '<div class="cmp-cc-cell"><div class="cmp-cc-coltag">基准文本 A（修改前）</div><div class="lr-en">' + it.aHtml + '</div>' + zhAHtml + '</div>' +
+          '<div class="cmp-cc-cell"><div class="cmp-cc-coltag">对照文本 B（修改后）</div><div class="lr-en">' + it.bHtml + '</div>' + zhBHtml + '</div>' +
+        '</div>' +
+        (links ? '<div class="cmp-pair-foot">' + links + '</div>' : "") +
+      '</article>';
+    });
+    if (!shown) listHtml += '<div class="lr-empty-bar"><span>当前勾选了「仅看有改动段」，而两段文本完全一致，没有改动段落。</span></div>';
+    listHtml += '</div>';
+    host.innerHTML = topHtml + listHtml;
+
+    // 自定义区内的定位按钮绑定（主题卡片已有各自绑定，这里只处理自定义结果容器）
+    $$("[data-cmp-goto]", host).forEach(function (b) {
+      b.addEventListener("click", function (ev) {
+        ev.stopPropagation();
+        var docId = b.getAttribute("data-cmp-goto"), si = Number(b.getAttribute("data-sec")), pi0 = Number(b.getAttribute("data-para") || 0);
+        openDocAt(docId, si, pi0, { view: "clauses", cmpMode: "custom", label: "← 返回两份对比结果" });
+      });
+    });
+    refreshCmpRiskUI();
+  }
+  function computeCustomComparison() {
+    var textA = String(cmpCustomState.textA || ""), textB = String(cmpCustomState.textB || "");
+    var aParas = splitCmpParagraphs(textA), bParas = splitCmpParagraphs(textB);
+    var al = alignCmpParagraphs(aParas, bParas);
+    var useZhA = cmpCustomState.zhA && cmpCustomState.zhA.length === aParas.length ? cmpCustomState.zhA : [];
+    var useZhB = cmpCustomState.zhB && cmpCustomState.zhB.length === bParas.length ? cmpCustomState.zhB : [];
+    var items = [], stats = { ins: 0, del: 0, mod: 0, delAll: 0, insAll: 0 }, changedCount = 0, sameCount = 0, aOnlyCount = 0, bOnlyCount = 0;
+    al.forEach(function (p) {
+      var aHtml = "", bHtml = "", chg = false;
+      if (p.kind === "pair") {
+        var d = cmpWordDiff(p.aPara, p.bPara);
+        aHtml = d.aHtml; bHtml = d.bHtml; chg = d.changed;
+        Object.keys(stats).forEach(function (k) { stats[k] += d.stats[k] || 0; });
+      } else if (p.kind === "a-only") {
+        var nd = cmpWordsOf(p.aPara).length; stats.del += nd; stats.delAll += nd;
+        aHtml = '<del class="cmp-del">' + esc(p.aPara) + '</del>'; bHtml = '<span class="cmp-gap-placeholder">（对照文本 B 中无对应段落）</span>'; chg = true; aOnlyCount++;
+      } else {
+        var ni = cmpWordsOf(p.bPara).length; stats.ins += ni; stats.insAll += ni;
+        aHtml = '<span class="cmp-gap-placeholder">（基准文本 A 中无对应段落）</span>'; bHtml = '<ins class="cmp-ins">' + esc(p.bPara) + '</ins>'; chg = true; bOnlyCount++;
+      }
+      if (chg) changedCount++; else sameCount++;
+      items.push({
+        kind: p.kind, aIndex: p.aIndex, bIndex: p.bIndex, changed: chg, aHtml: aHtml, bHtml: bHtml,
+        zhA: p.aIndex != null ? (useZhA[p.aIndex] || "") : "", zhB: p.bIndex != null ? (useZhB[p.bIndex] || "") : ""
+      });
+    });
+    var metaA = cmpCustomState.metaA ? Object.assign({}, cmpCustomState.metaA) : null;
+    var metaB = cmpCustomState.metaB ? Object.assign({}, cmpCustomState.metaB) : null;
+    return { items: items, stats: { ins: stats.ins, del: stats.del, mod: stats.mod }, changedCount: changedCount, sameCount: sameCount,
+      aOnlyCount: aOnlyCount, bOnlyCount: bOnlyCount, textA: aParas.join("\n\n"), textB: bParas.join("\n\n"), metaA: metaA, metaB: metaB };
+  }
+
+  // 文献库合同条款：文档 + Section 自动载入
+  function pickDefaultCmpSection(doc) {
+    var secs = (doc && doc.sections) || [];
+    for (var i = 0; i < secs.length; i++) {
+      var h = String(secs[i].headingEn || "") + " " + (secs[i].paragraphs || []).slice(0, 2).map(function (p) { return p.en || ""; }).join(" ");
+      if (/liabilit|indemn|consequential|termination|confidential/i.test(h) && (secs[i].paragraphs || []).length >= 1 && (secs[i].paragraphs || []).length <= 8) return i;
+    }
+    for (var j = 0; j < secs.length; j++) if ((secs[j].paragraphs || []).length >= 1) return j;
+    return 0;
+  }
+  function refreshCustomDocSectionSelect(side, doc) {
+    var K = CMP_SIDE[side], sel = $("#cmpCustomSec" + K.U);
+    if (!sel || !doc) return;
+    sel.innerHTML = (doc.sections || []).map(function (s, si) {
+      var label = (s.num ? "Section " + s.num + " · " : "") + (s.headingEn || s.headingZh || "条款") + "（" + ((s.paragraphs || []).length) + " 段）";
+      return '<option value="' + si + '"' + (Number(cmpCustomState[K.secIdx]) === si ? " selected" : "") + '>' + esc(label.length > 68 ? label.slice(0, 66) + "…" : label) + '</option>';
+    }).join("");
+  }
+  function applyCustomSectionToSide(side, doc, secIdx) {
+    var K = CMP_SIDE[side];
+    var sec = (doc.sections || [])[secIdx]; if (!sec) return;
+    var disp = getCmpDispIdxs({ docId: doc.id, secIndex: secIdx, clauseRef: "" }, sec);
+    var enList = disp.dispIdxs.map(function (pi) { return String(disp.rawParas[pi].en || "").replace(/\s+/g, " ").trim(); }).filter(Boolean);
+    var zhList = disp.dispIdxs.map(function (pi) { return String(disp.rawParas[pi].zh || "").replace(/\s+/g, " ").trim(); });
+    cmpCustomState[K.text] = enList.join("\n\n");
+    cmpCustomState[K.zh] = zhList;
+    cmpCustomState[K.secIdx] = secIdx;
+    cmpCustomState[K.docId] = doc.id;
+    cmpCustomState[K.meta] = {
+      docId: doc.id, secIndex: secIdx, paraIndex: disp.dispIdxs.length ? disp.dispIdxs[0] : 0,
+      docTitle: doc.titleZh || doc.title || doc.id, party: doc.contractCompany || doc.subtitle || doc.id,
+      clauseRef: sec.num ? "Section " + sec.num : (sec.headingEn || "导言"), secNum: sec.num || ""
+    };
+    var ta = $("#cmpCustom" + K.U); if (ta) ta.value = cmpCustomState[K.text];
+    var cap = $('[data-cmp-src-caption="' + side + '"]'); if (cap) cap.innerHTML = cmpCustomSrcCaption(side);
+  }
+  function ensureCustomDocReady(side, autoFill) {
+    var K = CMP_SIDE[side], docId = cmpCustomState[K.docId];
+    if (!docId) return;
+    var seq = ++cmpCustomLoadSeq[side];
+    loadDoc(docId, function (doc) {
+      if (seq !== cmpCustomLoadSeq[side]) return;
+      if (!doc) { toast("未能载入合同文档 " + docId); return; }
+      cmpLoadedDocs[docId] = doc;
+      var secIdx = cmpCustomState[K.secIdx];
+      if (secIdx == null || !(doc.sections || [])[secIdx]) secIdx = pickDefaultCmpSection(doc);
+      cmpCustomState[K.secIdx] = secIdx;
+      refreshCustomDocSectionSelect(side, doc);
+      if (autoFill) {
+        applyCustomSectionToSide(side, doc, secIdx);
+        drawCustomResults();
+      }
+    });
+  }
+
+  function syncCmpSourceSummary(topic) {
+    if (!topic) return;
+    var sec = $("#cmp-topic-" + cssSelEsc(topic.id));
+    if (!sec) return;
+    var cnt = sec.querySelector(".cmp-sel-cnt");
+    if (cnt) cnt.textContent = String(getSelectedForTopic(topic).length);
+  }
+
+  // ---------- Lexi 法律效果比较 + 风险抽屉 ----------
+  function cmpItemFullEn(it) {
+    if (!it) return null;
+    var doc = docCache[it.docId] || cmpLoadedDocs[it.docId]; if (!doc) return null;
+    var sec = (doc.sections || [])[it.secIndex]; if (!sec) return null;
+    var disp = getCmpDispIdxs(it, sec);
+    return disp.dispIdxs.map(function (pi) { return disp.rawParas[pi].en || ""; }).filter(Boolean).join("\n\n");
+  }
+  function extractCmpKeyTerms(textA, textB) {
+    var combined = " " + (String(textA || "") + " " + String(textB || "")).toLowerCase().replace(/[’‘]/g, "'").replace(/\s+/g, " ") + " ";
+    var found = [], seen = {};
+    function add(term, zh, pri) {
+      var k = String(term || "").toLowerCase().trim(); if (!k || seen[k]) return; seen[k] = 1;
+      found.push({ term: String(term).trim(), zh: String(zh || "").split(/\n/)[0].slice(0, 60), pri: pri || 1 });
+    }
+    ALL.forEach(function (v) {
+      if (!v || !v.term) return;
+      var pat = escReg(v.term.toLowerCase().replace(/\s+/g, " ")).replace(/ /g, "\\s+");
+      try { if (new RegExp("(^|[^a-z])" + pat + "($|[^a-z])", "i").test(combined)) add(v.term, v.zh, 2); } catch (e) {}
+    });
+    var toks = String(textA || "").concat(" ", String(textB || "")).match(/[A-Za-z][A-Za-z'’-]{3,}/g) || [];
+    var tried = {};
+    for (var i = 0; i < toks.length && Object.keys(tried).length < 420 && found.length < 30; i++) {
+      var w = toks[i].toLowerCase(); if (tried[w]) continue; tried[w] = 1;
+      try {
+        var r = lookupWord(w);
+        if (r && r.found && r.legal && r.legal.term && r.legal.zh) add(r.legal.term, r.legal.zh, 1);
+      } catch (e) {}
+    }
+    found.sort(function (a, b) { return b.pri - a.pri || b.term.length - a.term.length; });
+    return found.slice(0, 8);
+  }
+  function getCachedRiskModel(textA, textB, statsHint) {
+    var key = textA.length + ":" + cmpStrHash(textA) + "|" + textB.length + ":" + cmpStrHash(textB);
+    if (cmpRiskCache[key]) { cmpCurrentRiskModel = cmpRiskCache[key]; return cmpRiskCache[key]; }
+    var res = null, err = "";
+    try {
+      if (window.LELegalEngines && typeof window.LELegalEngines.makeComparator === "function") {
+        res = window.LELegalEngines.makeComparator().compare(textA, textB);
+      } else err = "本地法律规则引擎未加载，文字差异仍可正常查看。";
+    } catch (e) { err = "本地法律规则分析暂不可用（" + (e && e.message ? "计算异常" : "未知异常") + "），请人工通读全文。"; }
+    var sum = (res && res.summary) || {};
+    var dims = res && Array.isArray(res.dimensions) ? res.dimensions.filter(function (d) { return d && d.status !== "none"; }) : [];
+    var highN = sum.highCount != null ? sum.highCount : dims.filter(function (d) { return d.risk === "high"; }).length;
+    var medN = sum.mediumCount != null ? sum.mediumCount : dims.filter(function (d) { return d.risk === "medium"; }).length;
+    var cross = (res && Array.isArray(res.crossMechanismNotes) ? res.crossMechanismNotes : (Array.isArray(sum.crossMechanismNotes) ? sum.crossMechanismNotes : [])) || [];
+    var cautions = (res && Array.isArray(res.manualReviewCautions) ? res.manualReviewCautions : (Array.isArray(sum.manualReviewCautions) ? sum.manualReviewCautions : [])) || [];
+    var suggestions = [], sSeen = {};
+    dims.forEach(function (d) {
+      arr(d.suggestions).forEach(function (s) {
+        if (s && s.en && !sSeen[s.en]) { sSeen[s.en] = 1; suggestions.push({ en: String(s.en), zh: String(s.zh || ""), dimName: String(d.nameZh || "") }); }
+      });
+    });
+    var statsInfo = statsHint || computeWordingStats(textA, textB);
+    var m = {
+      res: res, dims: dims, summary: sum, highN: highN, medN: medN, badgeN: (highN || 0) + (medN || 0),
+      cross: cross, cautions: cautions, suggestions: suggestions, terms: extractCmpKeyTerms(textA, textB),
+      needManual: !!sum.needManualReviewNotice, manualText: sum.manualNoticeText || "未识别到特定法律机制变化，需人工审阅完整条款",
+      manualReasons: Array.isArray(sum.manualReasons) ? sum.manualReasons : [], error: err, statsInfo: statsInfo, textA: textA, textB: textB
+    };
+    cmpRiskCache[key] = m; cmpRiskCacheOrder.push(key);
+    while (cmpRiskCacheOrder.length > 12) delete cmpRiskCache[cmpRiskCacheOrder.shift()];
+    cmpCurrentRiskModel = m;
+    return m;
+  }
+  function getCurrentCmpRiskContext() {
+    if (cmpFilter.cmpMode === "custom") {
+      if (!cmpCustomResult) cmpCustomResult = computeCustomComparison();
+      return { isCustom: true, topic: null, textA: cmpCustomResult.textA, textB: cmpCustomResult.textB, loading: false, statsHint: null,
+        label: "两份对比（自定义条款）", subLabel: (cmpCustomResult.metaA ? "A 来源：" + (cmpCustomResult.metaA.party || cmpCustomResult.metaA.docId) + " · " : "A：直接输入文本 · ") + (cmpCustomResult.metaB ? "B 来源：" + (cmpCustomResult.metaB.party || cmpCustomResult.metaB.docId) : "B：直接输入文本") };
+    }
+    var topics = window.CLAUSE_TOPICS || [], topic = null;
+    for (var i = 0; i < topics.length; i++) if (topics[i].id === cmpFilter.topicId) topic = topics[i];
+    if (!topic) topic = topics[0] || null;
+    if (!topic) return null;
+    var sel = getSelectedForTopic(topic).slice(0, 2);
+    var tA = sel[0] != null ? cmpItemFullEn(topic.items[sel[0]]) : null;
+    var tB = sel[1] != null ? cmpItemFullEn(topic.items[sel[1]]) : null;
+    return { isCustom: false, topic: topic, textA: tA || "", textB: tB || "", loading: sel.length >= 2 && (tA == null || tB == null), statsHint: null,
+      subNeedTwo: sel.length < 2 ? "当前仅勾选 " + sel.length + " 份样本，请至少勾选 2 份公司样本进行法律效果比较。" : "",
+      label: "主题对照：" + (topic.nameZh || topic.id), subLabel: sel.length < 2 ? "当前仅勾选 " + sel.length + " 份样本" : ("A：" + (topic.items[sel[0]].party || "") + " ↔ B：" + (topic.items[sel[1]].party || "")) };
+  }
+  function cmpRiskStatusLabel(st) {
+    return st === "added_in_b" ? "B 新增该机制" : st === "missing_in_b" ? "B 未检出该机制" : st === "both" ? "双方均含 · 参数/措辞变化" : String(st || "");
+  }
+  function cmpRiskLevelLabel(rk) { return rk === "high" ? "高关注" : rk === "medium" ? "中关注" : "低关注"; }
+  function cmpTextListHTML(list, cls) {
+    var arrL = arr(list).map(function (x) { return typeof x === "string" ? x : (x && (x.text || x.messageZh || x.message || x.note)) || ""; }).filter(Boolean);
+    if (!arrL.length) return "";
+    return '<ul class="' + cls + '">' + arrL.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join("") + '</ul>';
+  }
+  function renderCmpRiskDrawerHTML(ctx) {
+    var h = '<div class="cmp-risk-drawer-head"><div><h3>权利义务与风险分析</h3><p>本地规则辅助分析 · 仅供参考，非法律意见</p></div>' +
+      '<button type="button" class="cmp-risk-close" data-cmp-close-risk="1" aria-label="关闭风险分析">×</button></div>' +
+      '<div class="cmp-risk-ctx"><b>' + esc(ctx.label) + '</b><span>' + esc(ctx.subLabel || "") + '</span></div>';
+    if (ctx.subNeedTwo) {
+      return h + '<div class="cmp-risk-sec"><p class="cmp-risk-empty">' + esc(ctx.subNeedTwo) + '</p><p class="cmp-risk-sub">提示：请展开「合同样本」折叠条勾选至少 2 份公司样本。</p></div>';
+    }
+    if (ctx.loading) {
+      return h + '<div class="cmp-risk-sec"><p class="cmp-risk-empty">正在载入当前勾选的合同样本全文…载入完成后此处自动更新。</p></div>';
+    }
+    var m = getCachedRiskModel(ctx.textA, ctx.textB, ctx.statsHint);
+    cmpCurrentRiskModel = m;
+    var st = m.statsInfo.stats;
+    // ① 文字差异概览
+    h += '<section class="cmp-risk-sec cmp-risk-sec-word"><h4>① 文字差异（字面改动统计）</h4>' +
+      '<p class="cmp-word-stat-line">+新增 <b>' + st.ins + '</b> 词 · −删除 <b>' + st.del + '</b> 词 · 修改 <b>' + st.mod + '</b> 处 · 词级重合度约 ' + m.statsInfo.simPct + '%</p>' +
+      (m.statsInfo.numChanges && m.statsInfo.numChanges.length ? '<div class="cmp-num-chg"><span>数值/期限 token 变化：</span>' + cmpTextListHTML(m.statsInfo.numChanges, "cmp-num-chg-list") + '</div>' : '<p class="cmp-risk-sub">未检出数字/金额 token 变化。</p>') +
+    '</section>';
+    // ② 法律效果差异
+    h += '<section class="cmp-risk-sec"><h4>② 法律效果差异（权利义务变化）</h4><p class="cmp-risk-sub">只展示命中的机制维度，未命中的维度不铺空卡；「未检出」不等于合同中绝对没有该机制。</p>';
+    if (m.needManual) {
+      var fixedTitle = "未识别到特定法律机制变化，需人工审阅完整条款";
+      h += '<div class="cmp-manual-banner"><b>' + fixedTitle + '</b>' +
+        (m.manualText && m.manualText.trim() !== fixedTitle ? '<p>' + esc(m.manualText) + '</p>' : "") + cmpTextListHTML(m.manualReasons, "cmp-manual-reasons") + '</div>';
+    }
+    if (m.error) h += '<p class="cmp-risk-empty">' + esc(m.error) + '</p>';
+    else if (!m.dims.length) h += '<p class="cmp-risk-empty">本次未命中 10 类核心法律机制（责任上限、间接损失、赔偿、解除/宽限期、先决条件、抵销、不可抗力、准据法/争议解决、保证免责等）的明确变化。字面改动可能仍影响解释，请人工通读 A/B 全文。</p>';
+    else {
+      h += m.dims.map(function (d) {
+        var rk = d.risk === "high" || d.risk === "medium" ? d.risk : "low";
+        var evA = arr(d.evidenceA).slice(0, 2), evB = arr(d.evidenceB).slice(0, 2);
+        return '<article class="cmp-dim-card cmp-risk-' + rk + '">' +
+          '<div class="cmp-dim-head"><span class="cmp-dim-dot risk-' + rk + '"></span><b class="cmp-dim-name">' + esc(d.nameZh || d.id || "维度") + '</b><span class="cmp-dim-en">' + esc(d.enName || d.id || "") + '</span><span class="cmp-risk-pill risk-' + rk + '">' + cmpRiskLevelLabel(rk) + '</span></div>' +
+          '<div class="cmp-dim-meta"><span class="cmp-status-chip">' + esc(cmpRiskStatusLabel(d.status)) + '</span></div>' +
+          '<p class="cmp-dim-dir"><b>变化方向：</b>' + esc(d.direction || "方向需人工结合准据法与上下文判断") + '</p>' +
+          (arr(d.reasons).length ? '<div class="cmp-dim-rzs"><b>具体依据/参数变化：</b>' + cmpTextListHTML(d.reasons, "cmp-dim-reasons") + '</div>' : "") +
+          (d.messageZh ? '<p class="cmp-dim-msg">' + esc(d.messageZh) + '</p>' : "") +
+          ((evA.length || evB.length) ? '<details class="cmp-ev-fold"><summary>原文证据摘录 ▾</summary>' + (evA.length ? '<p class="cmp-ev-a"><b>A：</b>' + esc(evA.join(" … ")) + '</p>' : "") + (evB.length ? '<p class="cmp-ev-b"><b>B：</b>' + esc(evB.join(" … ")) + '</p>' : "") + '</details>' : "") +
+          (d.status === "missing_in_b" ? '<p class="cmp-dim-caution">B 侧关键词未检出可能是措辞改写而非机制删除，需人工通读 B 全文确认。</p>' : "") +
+        '</article>';
+      }).join("");
+    }
+    h += '</section>';
+    // ③ 跨维度与人工复核
+    h += '<section class="cmp-risk-sec"><h4>③ 跨维度联动与人工复核提示</h4>';
+    h += m.cross.length ? '<div class="cmp-cross-box"><b>跨机制联动提醒</b>' + cmpTextListHTML(m.cross, "cmp-note-list cmp-cross-list") + '</div>' : '';
+    h += m.cautions.length ? '<div class="cmp-caution-box"><b>除上述维度外，另请人工核对</b>' + cmpTextListHTML(m.cautions, "cmp-note-list cmp-caution-list") + '</div>' : '';
+    if (!m.cross.length && !m.cautions.length) h += '<p class="cmp-risk-muted">本次未触发额外跨机制联动或人工复核规则；仍请核对定义词、Section 交叉引用与附件文件。</p>';
+    h += '</section>';
+    // ④ 关键术语
+    h += '<section class="cmp-risk-sec"><h4>④ 本组条款关键术语</h4><p class="cmp-risk-sub">点击术语可查看音标、法律释义、例句并朗读。</p><div class="cmp-key-terms">';
+    h += m.terms.length ? m.terms.map(function (t) {
+      return '<button type="button" class="cmp-key-term" data-cmp-term="' + esc(t.term) + '"><b>' + esc(t.term) + '</b><span>' + esc(t.zh) + '</span></button>';
+    }).join("") : '<p class="cmp-risk-muted">未在词库中匹配到核心法律术语。</p>';
+    h += '</div></section>';
+    // ⑤ 修改建议
+    h += '<section class="cmp-risk-sec"><h4>⑤ 英文修改建议与中文说明</h4>';
+    if (m.suggestions.length) {
+      h += '<div class="cmp-sug-actions"><button type="button" class="btn-outline btn-sm" data-cmp-copy-all-sug="1">一键复制全部建议</button><span>通用平衡型起草模板，非针对具体交易的法律意见</span></div>' +
+        m.suggestions.map(function (s, si) {
+          return '<div class="cmp-sug-item"><div class="cmp-sug-top"><span>参考维度：' + esc(s.dimName) + '</span><button type="button" class="text-action cmp-copy-sug-btn" data-cmp-copy-sug="' + si + '">复制</button></div>' +
+            '<p class="cmp-sug-en">' + esc(s.en) + '</p><p class="cmp-sug-zh"><b>中文说明：</b>' + esc(s.zh) + '</p></div>';
+        }).join("");
+    } else h += '<p class="cmp-risk-muted">当前未命中带英文修改模板的维度，可调整对比条款后重试。</p>';
+    h += '</section>';
+    // 主题模式底部：保留原有起草练习（runDraftCheck）与横向深度解析
+    if (!ctx.isCustom && ctx.topic) {
+      h += '<section class="cmp-risk-sec cmp-risk-extra-sec"><details class="cmp-drawer-draft-fold"><summary>起草修改练习 ▾</summary><div class="cmp-drawer-draft-body">' + renderClauseExtraHTML(ctx.topic) + '</div></details></section>';
+    }
+    return h;
+  }
+  function refreshCmpRiskUI() {
+    var btn = $("#cmpRiskBtn"), drawer = $("#cmpRiskDrawer");
+    var onClauses = readerIsOnPage("#view-clauses");
+    if (!onClauses && !cmpDrawerOpen) return;
+    var ctx = getCurrentCmpRiskContext();
+    var m = null, n = 0;
+    if (ctx && !ctx.loading && ctx.textA && ctx.textB) {
+      m = getCachedRiskModel(ctx.textA, ctx.textB, ctx.statsHint); n = m.badgeN || 0;
+    } else if (ctx && !ctx.loading && (!ctx.textA || !ctx.textB) && cmpFilter.cmpMode === "custom") {
+      m = getCachedRiskModel(ctx.textA, ctx.textB, ctx.statsHint); n = m.badgeN || 0;
+    }
+    cmpCurrentRiskModel = m;
+    if (btn) {
+      btn.textContent = "风险分析 (" + n + ")";
+      btn.setAttribute("aria-expanded", cmpDrawerOpen ? "true" : "false");
+      btn.title = "高 + 中关注维度数：" + n + "（点击打开本地规则辅助分析抽屉）";
+    }
+    if (drawer) {
+      drawer.hidden = !cmpDrawerOpen;
+      drawer.classList.toggle("is-open", cmpDrawerOpen);
+      if (cmpDrawerOpen) {
+        var dkey = ctx ? (cmpFilter.cmpMode + "|" + ctx.textA.length + ":" + cmpStrHash(ctx.textA) + "|" + ctx.textB.length + ":" + cmpStrHash(ctx.textB) + "|" + (ctx.loading ? "L" : "R") + "|" + (ctx.subNeedTwo || "")) : "none";
+        if (drawer.getAttribute("data-ctx-key") !== dkey) {
+          drawer.setAttribute("data-ctx-key", dkey);
+          if (!ctx) drawer.innerHTML = '<div class="cmp-risk-drawer-head"><h3>风险分析</h3><button type="button" class="cmp-risk-close" data-cmp-close-risk="1">×</button></div><p class="cmp-risk-empty">暂无可用条款。</p>';
+          else drawer.innerHTML = renderCmpRiskDrawerHTML(ctx);
+        }
+      }
+    }
+  }
+  function openCmpRiskDrawer() {
+    cmpDrawerOpen = true;
+    var drawer = $("#cmpRiskDrawer"); if (drawer) drawer.removeAttribute("data-ctx-key");
+    refreshCmpRiskUI();
+  }
+  function closeCmpRiskDrawer() {
+    cmpDrawerOpen = false;
+    var drawer = $("#cmpRiskDrawer"); if (drawer) { drawer.hidden = true; drawer.classList.remove("is-open"); }
+    var btn = $("#cmpRiskBtn"); if (btn) btn.setAttribute("aria-expanded", "false");
+  }
+  function toggleCmpRiskDrawer() { if (cmpDrawerOpen) closeCmpRiskDrawer(); else openCmpRiskDrawer(); }
+
+  function setupCmpWorkbenchEvents() {
+    document.addEventListener("click", function (e) {
+      var t = e.target; if (!t) return;
+      var modeBtn = t.closest("[data-cmp-mode]");
+      if (modeBtn) {
+        var nextMode = modeBtn.getAttribute("data-cmp-mode") === "custom" ? "custom" : "topic";
+        if (cmpFilter.cmpMode !== nextMode) { cmpFilter.cmpMode = nextMode; renderClauses(); }
+        return;
+      }
+      if (t.closest("[data-cmp-open-risk]")) { e.preventDefault(); toggleCmpRiskDrawer(); return; }
+      if (t.closest("[data-cmp-close-risk]")) { e.preventDefault(); closeCmpRiskDrawer(); return; }
+      var imBtn = t.closest("[data-cmp-input-mode]");
+      if (imBtn) {
+        var im = imBtn.getAttribute("data-cmp-input-mode") === "doc" ? "doc" : "paste";
+        if (cmpCustomState.inputMode !== im) {
+          cmpCustomState.inputMode = im;
+          if (im === "paste") { cmpCustomState.metaA = null; cmpCustomState.metaB = null; cmpCustomState.zhA = []; cmpCustomState.zhB = []; }
+          renderClauses();
+          if (im === "doc") { ensureCustomDocReady("a", true); ensureCustomDocReady("b", true); }
+        }
+        return;
+      }
+      if (t.closest("[data-cmp-start]")) {
+        var taA = $("#cmpCustomA"), taB = $("#cmpCustomB");
+        if (taA) cmpCustomState.textA = taA.value;
+        if (taB) cmpCustomState.textB = taB.value;
+        cmpCustomResult = null;
+        drawCustomResults();
+        var dh0 = $("#cmpCustomDirtyHint"); if (dh0) dh0.textContent = "已更新比较结果与风险统计";
+        return;
+      }
+      if (t.closest("[data-cmp-swap]")) {
+        var cs = cmpCustomState;
+        var tmp;
+        tmp = cs.textA; cs.textA = cs.textB; cs.textB = tmp;
+        tmp = cs.metaA; cs.metaA = cs.metaB; cs.metaB = tmp;
+        tmp = cs.zhA; cs.zhA = cs.zhB; cs.zhB = tmp;
+        tmp = cs.docAId; cs.docAId = cs.docBId; cs.docBId = tmp;
+        tmp = cs.secAIdx; cs.secAIdx = cs.secBIdx; cs.secBIdx = tmp;
+        renderClauses();
+        toast("已交换基准文本 A 与对照文本 B");
+        return;
+      }
+      var termBtn = t.closest("[data-cmp-term]");
+      if (termBtn) {
+        e.preventDefault();
+        openWordPop(termBtn.getAttribute("data-cmp-term") || "", termBtn.getBoundingClientRect(), { contextEn: "" }, "click");
+        return;
+      }
+      var cpOne = t.closest("[data-cmp-copy-sug]");
+      if (cpOne && cmpCurrentRiskModel) {
+        var idx = Number(cpOne.getAttribute("data-cmp-copy-sug")), s = cmpCurrentRiskModel.suggestions[idx];
+        if (s) copyText(s.en, cpOne);
+        return;
+      }
+      if (t.closest("[data-cmp-copy-all-sug]") && cmpCurrentRiskModel) {
+        var allTxt = cmpCurrentRiskModel.suggestions.map(function (s, i) { return (i + 1) + ". " + s.en + (s.zh ? "\n中文说明：" + s.zh : ""); }).join("\n\n");
+        copyText(allTxt, t.closest("[data-cmp-copy-all-sug]"));
+        return;
+      }
+      var ds = $("#cmpDisplaySettings");
+      if (ds && ds.open && !ds.contains(t)) ds.open = false;
+    });
+    document.addEventListener("input", function (e) {
+      var t = e.target; if (!t || !t.hasAttribute("data-cmp-custom-ta")) return;
+      var side = t.getAttribute("data-cmp-custom-ta"), K = CMP_SIDE[side];
+      if (!K) return;
+      cmpCustomState[K.text] = t.value;
+      cmpCustomState[K.zh] = []; // 手动改动英文后不再套用旧译文，避免错位误导
+      var dh = $("#cmpCustomDirtyHint"); if (dh) dh.textContent = "文本已修改，点击「开始比较」更新结果";
+    });
+    document.addEventListener("change", function (e) {
+      var t = e.target; if (!t) return;
+      if (t.hasAttribute("data-cmp-only-changed")) {
+        cmpCustomState.onlyChanged = !!t.checked;
+        drawCustomResults();
+      } else if (t.hasAttribute("data-cmp-doc-select")) {
+        var s1 = t.getAttribute("data-cmp-doc-select"), K1 = CMP_SIDE[s1]; if (!K1) return;
+        cmpCustomState[K1.docId] = t.value; cmpCustomState[K1.secIdx] = null;
+        ensureCustomDocReady(s1, true);
+      } else if (t.hasAttribute("data-cmp-sec-select")) {
+        var s2 = t.getAttribute("data-cmp-sec-select"), K2 = CMP_SIDE[s2]; if (!K2) return;
+        var doc = docCache[cmpCustomState[K2.docId]] || cmpLoadedDocs[cmpCustomState[K2.docId]];
+        var si = Number(t.value);
+        if (doc) { applyCustomSectionToSide(s2, doc, si); drawCustomResults(); }
+      }
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") {
+        if (cmpDrawerOpen) closeCmpRiskDrawer();
+        var ds = $("#cmpDisplaySettings"); if (ds && ds.open) ds.open = false;
+      }
+    });
   }
 
   // ---------- 04 判例研读索引 ----------
@@ -6015,9 +8205,34 @@
 
   // ---------- v3.0 比较台：默认 C 合同 / 词级 LCS 措辞差异 / 深度解析 / 修改练习 ----------
   var cmpDiffCache = {}, cmpDiffCacheOrder = [];
+  // 分词同时纳入英文单词与数字/金额/百分比（如 30、1,000,000、12.5%），确保天数与金额改动可检出
+  var CMP_TOKEN_RE = /[A-Za-z][A-Za-z'’-]*|\d+(?:[.,]\d+)*(?:%|x)?/g;
+  function cmpTokenNorm(raw) {
+    var t = String(raw || "");
+    if (/^\d/.test(t)) return t.replace(/\.$/, "").toLowerCase();
+    return t.toLowerCase().replace(/’/g, "'");
+  }
   function cmpWordsOf(text) {
-    var m = String(text || "").match(/[A-Za-z]+(?:[-'’][A-Za-z]+)*/g) || [];
-    return m.map(function (w) { return cleanWord(w); });
+    var m = String(text || "").match(CMP_TOKEN_RE) || [];
+    return m.map(cmpTokenNorm).filter(Boolean);
+  }
+  // 与 cmpWordsOf 同序号的渲染：字母词仍是可点击查词的 .w，数字词用 .cmp-num-tok 参与差异着色
+  function cmpTokenizeHTML(text, ordSet, ordCls) {
+    var raw = String(text == null ? "" : text);
+    var re = new RegExp(CMP_TOKEN_RE.source, "g");
+    var out = "", last = 0, m, ord = 0;
+    while ((m = re.exec(raw)) !== null) {
+      if (m.index > last) out += esc(raw.slice(last, m.index));
+      var w = m[0], isNum = /^\d/.test(w), low = cmpTokenNorm(w);
+      var exCls = (ordSet && ordSet[ord]) ? " " + (ordCls || "") : "";
+      ord++;
+      if (isNum) out += '<span class="cmp-num-tok' + exCls + '">' + esc(w) + '</span>';
+      else if (low) out += '<span class="w' + exCls + '" data-w="' + esc(cleanWord(w) || low) + '">' + esc(w) + '</span>';
+      else out += esc(w);
+      last = m.index + w.length;
+    }
+    if (last < raw.length) out += esc(raw.slice(last));
+    return out;
   }
   function getCmpDispIdxs(it, sec) {
     var rawParas = (sec && sec.paragraphs) || [];
@@ -6107,7 +8322,7 @@
       var sigA = base.it.docId + ":" + base.secIndex + ":" + base.dispIdxs.join(",");
       var tB = c.total > 1500; if (tB) anyTrunc = true;
       var bWords = cmpWordsOf(c.fullEn).slice(0, tB ? 600 : c.total);
-      var key = sigA + "||" + sigB + (anyTrunc ? ":t" : ":f");
+      var key = sigA + "||" + sigB + (anyTrunc ? ":t" : ":f") + ":v2num";
       var res = cmpDiffCache[key];
       if (!res) {
         res = lcsDiffGlobal(aWords, bWords);
@@ -6863,6 +9078,7 @@
     $$("#clauseLayout .seg-btn").forEach(function (b) {
       b.addEventListener("click", function () { cmpFilter.layout = b.getAttribute("data-clayout"); renderClauses(); });
     });
+    setupCmpWorkbenchEvents();
 
     // 04 判例索引
     $$("#caseViewMode .seg").forEach(function (b) { b.addEventListener("click", function () { caseFilter.mode = b.getAttribute("data-cmode"); renderCases(); }); });

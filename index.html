@@ -339,36 +339,38 @@
 
       <!-- ========== 03 合同条款比较台 ========== -->
       <section class="view" id="view-clauses" data-view="clauses">
-        <div class="lr-shelf-head cmp-page-head">
-          <div>
-            <h1 class="lr-shelf-title">合同条款比较台</h1>
-            <p class="lr-shelf-desc">按同一法律问题，对照不同公司真实合同中的完整条款、起草差异与谈判关注点。</p>
-          </div>
-        </div>
-        <div class="cmp-topbar">
-          <div class="cmp-strip-row">
-            <div class="cmp-topic-strip" id="clauseTopicStrip"></div>
-            <select class="cmp-topic-select select-field" id="clauseTopicSelect" aria-label="选择主题"></select>
-            <div class="cmp-scope-toggle" id="clauseViewScope">
-              <button type="button" class="seg-btn active" data-scope="current">当前主题</button>
-              <button type="button" class="seg-btn" data-scope="all">连续浏览全部</button>
+        <div class="cmp-topbar" id="cmpTopbar">
+          <div class="cmp-toolbar-main">
+            <div class="seg-group cmp-mode-seg" id="cmpModeSeg" role="group" aria-label="比较模式">
+              <button type="button" class="seg-btn active" data-cmp-mode="topic">主题对照</button>
+              <button type="button" class="seg-btn" data-cmp-mode="custom">两份对比</button>
             </div>
-          </div>
-          <div class="cmp-filter-row">
-            <div class="search-field cmp-search"><span>⌕</span><input type="text" id="clauseQ" placeholder="在条款原文、公司或解析中查找…" autocomplete="off"></div>
-            <div class="seg-group" id="clauseLang">
-              <button type="button" class="seg-btn active" data-clang="parallel">英中对照</button>
+            <select class="cmp-topic-select select-field" id="clauseTopicSelect" aria-label="选择主题"></select>
+            <div class="cmp-topic-strip" id="clauseTopicStrip" hidden aria-hidden="true"></div>
+            <div class="seg-group" id="clauseLang" role="group" aria-label="语言模式">
+              <button type="button" class="seg-btn active" data-clang="parallel">中英</button>
               <button type="button" class="seg-btn" data-clang="en">纯英</button>
               <button type="button" class="seg-btn" data-clang="zh">纯中</button>
             </div>
-            <div class="seg-group" id="clauseLayout">
-              <button type="button" class="seg-btn active" data-clayout="side">并排对比</button>
-              <button type="button" class="seg-btn" data-clayout="vertical">纵向阅读</button>
-            </div>
-            <label class="cmp-diff-switch"><input type="checkbox" id="clauseDiffToggle"> 高亮措辞差异</label>
-            <span class="filter-count" id="clauseCount"></span>
+            <div class="search-field cmp-search"><span>⌕</span><input type="text" id="clauseQ" placeholder="查找条款或公司…" autocomplete="off"></div>
+            <button type="button" class="btn-outline btn-sm cmp-risk-btn" id="cmpRiskBtn" data-cmp-open-risk="1" aria-controls="cmpRiskDrawer" aria-expanded="false">风险分析 (0)</button>
+            <details class="cmp-display-settings" id="cmpDisplaySettings">
+              <summary class="btn-outline btn-sm cmp-settings-sum">显示设置 ▾</summary>
+              <div class="cmp-display-menu">
+                <div class="cmp-menu-row"><span class="cmp-menu-lbl">版式</span><div class="seg-group" id="clauseLayout">
+                  <button type="button" class="seg-btn active" data-clayout="side">并排对比</button>
+                  <button type="button" class="seg-btn" data-clayout="vertical">纵向阅读</button>
+                </div></div>
+                <div class="cmp-menu-row"><label class="cmp-diff-switch"><input type="checkbox" id="clauseDiffToggle"> 高亮措辞差异</label></div>
+                <div class="cmp-menu-row cmp-scope-row"><span class="cmp-menu-lbl">范围</span><div class="cmp-scope-toggle" id="clauseViewScope">
+                  <button type="button" class="seg-btn active" data-scope="current">当前主题</button>
+                  <button type="button" class="seg-btn" data-scope="all">连续浏览全部</button>
+                </div></div>
+                <div class="cmp-diff-legend" id="cmpDiffLegend" hidden><span><i class="lg-a"></i>A 色 = 第 1 份样本的措辞差异</span><span><i class="lg-b"></i>B 色 = 其他样本的措辞差异</span><em>字面词级比对（含数字），非法律效果差异。</em></div>
+                <div class="cmp-menu-count" id="clauseCount"></div>
+              </div>
+            </details>
           </div>
-          <div class="cmp-diff-legend" id="cmpDiffLegend" hidden><span><i class="lg-a"></i>A 色 = 第 1 份与后续份相比的措辞差异词</span><span><i class="lg-b"></i>B 色 = 其他份与第 1 份相比的措辞差异词</span><em>字面词级自动比对（非法律语义差异），法律效果差异请结合下方解析阅读。</em></div>
         </div>
         <div class="cmp-status-line" id="clauseStatus" hidden></div>
         <div id="clauseTopicsList" class="cmp-list-host"></div>
@@ -719,6 +721,9 @@
     </main>
   </div>
 </div>
+
+<!-- 合同比较台：权利义务与风险分析右侧抽屉 -->
+<aside class="cmp-risk-drawer" id="cmpRiskDrawer" hidden aria-label="权利义务与风险分析"></aside>
 
 <!-- 词条详情抽屉 -->
 <div class="drawer" id="wordDrawer" hidden>
