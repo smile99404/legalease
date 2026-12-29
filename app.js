@@ -1815,6 +1815,7 @@ return {
       masteredTerms: {}, docProgress: {}, bookmarkedDocs: {}, activity: {}, draftingDrafts: {}, researchBookmarks: {},
       paraNotes: {}, sentBookmarks: {},
       quizHistory: [], learningHistory: [],
+      vocabLab: { records: {}, streak: { current: 0, lastDay: "" }, settings: { dailyNew: 8 }, session: {} },
       practiceLog: { clauseDrafts: {}, clauseCompleted: {}, briefClozeBest: {}, drafting: {}, vocabTests: 0 }
     };
   }
@@ -1856,6 +1857,13 @@ return {
       else if (!pl[k] || typeof pl[k] !== "object" || Array.isArray(pl[k])) pl[k] = {};
     });
     base.practiceLog = pl;
+    var vl = (base.vocabLab && typeof base.vocabLab === "object" && !Array.isArray(base.vocabLab)) ? base.vocabLab : {};
+    if (!vl.records || typeof vl.records !== "object" || Array.isArray(vl.records)) vl.records = {};
+    if (!vl.streak || typeof vl.streak !== "object") vl.streak = { current: 0, lastDay: "" };
+    if (!vl.settings || typeof vl.settings !== "object") vl.settings = { dailyNew: 8 };
+    vl.settings.dailyNew = Math.max(1, Math.min(30, Number(vl.settings.dailyNew) || 8));
+    if (!vl.session || typeof vl.session !== "object") vl.session = {};
+    base.vocabLab = vl;
     // 迁移早期版本 savedWords 数组到 wordbook 对象
     if (Array.isArray(safeArr(base.savedWords))) {
       base.savedWords.forEach(function (w) {
@@ -1933,6 +1941,38 @@ return {
     out.docProgress = _mergeByKey(local.docProgress, remote.docProgress, ["updatedAt"]);
     out.paraNotes = _mergeByKey(local.paraNotes, remote.paraNotes, ["updatedAt"]);
     out.sentBookmarks = _mergeByKey(local.sentBookmarks, remote.sentBookmarks, ["updatedAt", "createdAt"]);
+    // 记忆系统：记录按最近复习时间合并，数值计数取较大值，连续天数取较新且较大者
+    var vlDef = { records: {}, streak: { current: 0, lastDay: "" }, settings: { dailyNew: 8 }, session: {} };
+    var vlL = (local.vocabLab && typeof local.vocabLab === "object") ? local.vocabLab : vlDef;
+    var vlR = (remote.vocabLab && typeof remote.vocabLab === "object") ? remote.vocabLab : vlDef;
+    var recs = _mergeByKey(vlL.records || {}, vlR.records || {}, ["lastReviewAt", "firstSeenAt"]);
+    Object.keys(recs).forEach(function (k) {
+      var a = (vlL.records || {})[k] || {}, b = (vlR.records || {})[k] || {};
+      var merged = recs[k], m = {};
+      ["reviewCount", "correctCount", "wrongCount", "familiarity", "intervalDays"].forEach(function (f) {
+        m[f] = Math.max(Number(a[f]) || 0, Number(b[f]) || 0);
+      });
+      m.ease = Math.min(Number(a.ease) || 2.5, Number(b.ease) || 2.5);
+      m.distinctDates = Array.from(new Set((a.distinctDates || []).concat(b.distinctDates || []))).slice(-30);
+      m.distinctContexts = Array.from(new Set((a.distinctContexts || []).concat(b.distinctContexts || []))).slice(-30);
+      Object.keys(merged).forEach(function (f) { if (!(f in m)) m[f] = merged[f]; });
+      m.skill = {
+        meaning: Math.max(Number((a.skill || {}).meaning) || 0, Number((b.skill || {}).meaning) || 0),
+        discriminate: Math.max(Number((a.skill || {}).discriminate) || 0, Number((b.skill || {}).discriminate) || 0),
+        context: Math.max(Number((a.skill || {}).context) || 0, Number((b.skill || {}).context) || 0),
+        output: Math.max(Number((a.skill || {}).output) || 0, Number((b.skill || {}).output) || 0)
+      };
+      recs[k] = m;
+    });
+    var sL = vlL.streak || {}, sR = vlR.streak || {};
+    out.vocabLab = {
+      records: recs,
+      streak: String(sR.lastDay || "") > String(sL.lastDay || "")
+        ? sR : (String(sL.lastDay || "") > String(sR.lastDay || "") ? sL
+          : { current: Math.max(Number(sL.current) || 0, Number(sR.current) || 0), lastDay: sL.lastDay || sR.lastDay || "" }),
+      settings: vlL.settings || vlR.settings || { dailyNew: 8 },
+      session: {}
+    };
     // 布尔型掌握/收藏集合取并集，避免一端已标记被另一端旧状态覆盖
     ["masteredTerms", "bookmarkedDocs", "researchBookmarks"].forEach(function (k) {
       var m = {}, la = local[k] || {}, ra = remote[k] || {}, key;
@@ -2391,11 +2431,12 @@ return {
       docId: cInfo.docId || "", secIndex: cInfo.secIndex != null ? cInfo.secIndex : null,
       paraIndex: cInfo.paraIndex != null ? cInfo.paraIndex : null,
       docTitle: cInfo.docTitle || activeDocTitleFor(cInfo.docId) || "点词收藏",
-      addedAt: Date.now(), mastered: false, reviewCount: 0
+      addedAt: Date.now(), updatedAt: Date.now(), mastered: false, reviewCount: 0
     };
     pushLearningEvent("wordbook", "add", "加入生词本：" + key,
       cInfo.docId ? { docId: cInfo.docId, secIndex: cInfo.secIndex, paraIndex: cInfo.paraIndex } : null);
     recordActivity("wordsAdded", 1);
+    vocabLabEnroll(key, cInfo.docId ? ("doc:" + cInfo.docId + ":" + cInfo.paraIndex) : "wordbook");
     saveState(); afterWordbookChange();
     toast("已加入生词本：" + key);
     syncTermActionButtons(surface);
@@ -2948,6 +2989,7 @@ return {
       var tw0 = $("#termWorkbench"); if (tw0) tw0.classList.remove("detail-open");
       var tlp0 = $("#termsListPanel"); if (tlp0) tlp0.classList.remove("detail-open");
       renderTerms();
+      if (typeof labUi !== "undefined" && labUi.entry === "lab") renderVocabLab();
     }
     else if (view === "reading") {
       var sv = $("#shelfView"), rh = $("#readerHost");
@@ -7901,6 +7943,7 @@ return {
       pushLearningEvent("train", "wrong", "实战错题：" + (q.target || qid) + (q.topic ? " · " + q.topic : ""),
         sr.docId ? { docId: sr.docId, secIndex: sr.secIndex, paraIndex: sr.paraIndex, topic: q.topic } : (q.topic ? { topic: q.topic } : null));
       quiz.runWrong.push({ q: q, chosen: i });
+      vocabLabEnqueueFromWrong(q);
     } else if (state.quizWrong[qid]) {
       var wObj = state.quizWrong[qid];
       wObj.streakRight = (wObj.streakRight || 0) + 1;
@@ -10309,8 +10352,337 @@ return {
     });
   }
 
+  // ==================== Phase 2 Task 8：Advanced Vocabulary Lab ====================
+  var labUi = { entry: "library", view: "home", domain: "all", mode: "recall", question: null, answered: false, chosen: null, cardKey: "", cardReveal: 0 };
+  var LAB_MODE_LABELS = { recall: "主动回忆", cloze: "法律语境填空", discriminate: "近义术语辨析", output: "专业表达输出" };
+
+  function labEngine() { return window.LEVocabLab || null; }
+  function labRecord(key) {
+    var E = labEngine();
+    if (!E) return null;
+    return E.normalizeRecord((state.vocabLab && state.vocabLab.records || {})[key], key, Date.now());
+  }
+  function vocabLabEnroll(key, contextRef) {
+    var E = labEngine(); if (!E || !key) return;
+    var k = E.termKey(key);
+    var recs = state.vocabLab.records;
+    recs[k] = E.markEnrolled(recs[k], k, Date.now(), contextRef || "wordbook");
+    pushLearningEvent("lab", "enroll", "加入记忆计划：" + k, null);
+  }
+  function vocabLabEnqueueFromWrong(q) {
+    var E = labEngine(); if (!E || !q) return;
+    var cand = [q.target, (q.tags || [])[0], (q.options || [])[q.answer]].filter(Boolean);
+    var canon = {};
+    E.canonicalVocab().forEach(function (v) { canon[E.termKey(v.term)] = v; });
+    var key = "";
+    cand.forEach(function (c) { if (!key && canon[E.termKey(c)]) key = E.termKey(c); });
+    if (!key) return;
+    var recs = state.vocabLab.records, now = Date.now();
+    var r = E.normalizeRecord(recs[key], key, now);
+    r.wrongCount += 1;
+    r.status = "learning";
+    r.dueAt = now;
+    r.intervalDays = 0;
+    if (r.distinctContexts.indexOf("wrongbook") < 0) r.distinctContexts.push("wrongbook");
+    recs[key] = r;
+  }
+  function labPlan() {
+    var E = labEngine(); if (!E) return null;
+    return E.buildDailyPlan(state.vocabLab, Date.now(), state.vocabLab.settings.dailyNew, labUi.domain);
+  }
+  function labSetEntry(entry) {
+    labUi.entry = entry === "lab" ? "lab" : "library";
+    labUi.view = "home";
+    var lp = $("#vocabLibraryPanel"), ap = $("#vocabLabPanel");
+    if (lp) lp.hidden = labUi.entry !== "library";
+    if (ap) ap.hidden = labUi.entry !== "lab";
+    $$("#vocabEntrySwitch [data-vocab-entry]").forEach(function (b) {
+      var active = b.getAttribute("data-vocab-entry") === labUi.entry;
+      b.classList.toggle("is-active", active);
+      b.setAttribute("aria-selected", active ? "true" : "false");
+    });
+    if (labUi.entry === "lab") renderVocabLab();
+  }
+  function labShowStage(name) {
+    var home = $("#vlabHome"), card = $("#vlabCardStage"), quiz = $("#vlabQuizStage");
+    if (home) home.hidden = name !== "home";
+    if (card) card.hidden = name !== "card";
+    if (quiz) quiz.hidden = name !== "quiz";
+  }
+  function renderVocabLab() {
+    var E = labEngine(); if (!E) return;
+    labShowStage(labUi.view === "card" && labUi.cardKey ? "card" : (labUi.view === "quiz" && labUi.question ? "quiz" : "home"));
+    if (labUi.view === "card" && labUi.cardKey) renderVocabLabCard();
+    else if (labUi.view === "quiz" && labUi.question) renderVocabLabQuiz();
+    else renderVocabLabHome();
+  }
+  function renderVocabLabHome() {
+    var E = labEngine(), host = $("#vlabHome"); if (!E || !host) return;
+    var plan = labPlan(), c = plan.counts, allPlan = E.buildDailyPlan(state.vocabLab, Date.now(), state.vocabLab.settings.dailyNew);
+    var domains = E.domainList(), canon = E.canonicalVocab(), domCount = {};
+    canon.forEach(function (v) { var d = E.domainOf(v); domCount[d] = (domCount[d] || 0) + 1; });
+    var pct = c.total ? Math.round((c.mastered / c.total) * 100) : 0;
+    var domainHtml = '<div class="vlab-domains" id="vlabDomains">' +
+      '<button type="button" class="vlab-domain is-active' + (labUi.domain === "all" ? "" : "") + '" data-vlab-domain="all">全部领域 <em>' + canon.length + '</em></button>' +
+      domains.map(function (d) {
+        return '<button type="button" class="vlab-domain' + (labUi.domain === d.key ? " is-active" : "") + '" data-vlab-domain="' + esc(d.key) + '" title="' + esc(d.desc) + '">' +
+          esc(d.zh) + ' · ' + esc(d.en) + ' <em>' + (domCount[d.key] || 0) + '</em></button>';
+      }).join("") + '</div>';
+    var modeHtml = Object.keys(LAB_MODE_LABELS).map(function (m) {
+      var desc = { recall: "看法律语境义，回忆英文术语", cloze: "在真实法律文本中选择准确术语", discriminate: "辨析近义术语的要件与救济差异", output: "用专业英文表达中文法律概念" }[m];
+      return '<button type="button" class="vlab-mode" data-vlab-mode="' + m + '"><b>' + esc(LAB_MODE_LABELS[m]) + '</b><span>' + esc(desc) + '</span></button>';
+    }).join("");
+    host.innerHTML =
+      '<div class="vlab-head"><div><div class="eyebrow">ADVANCED VOCABULARY LAB</div><h2>专业法律英语词汇记忆系统</h2>' +
+      '<p class="vlab-sub">真实法律语境驱动 · 主动回忆与间隔重复 · 不把单次选择题正确率当作掌握</p></div></div>' +
+      '<div class="vlab-tasks">' +
+        '<div class="vlab-task"><b>' + c.newToday + '</b><span>今日新词任务</span></div>' +
+        '<div class="vlab-task"><b>' + c.due + '</b><span>今日到期复习</span></div>' +
+        '<div class="vlab-task"><b>' + c.learning + '</b><span>待巩固词汇</span></div>' +
+        '<div class="vlab-task"><b>' + c.streak + '</b><span>连续学习天数</span></div>' +
+        '<div class="vlab-task"><b>' + c.mastered + ' / ' + c.total + '</b><span>学习进度 · 已掌握（' + pct + '%）</span></div>' +
+      '</div>' +
+      '<div class="vlab-primary">' +
+        '<button type="button" class="btn-solid" data-vlab-start="due"' + (allPlan.dueReviews.length ? "" : " disabled") + '>开始今日复习（' + allPlan.dueReviews.length + '）</button>' +
+        '<button type="button" class="btn-outline" data-vlab-start="new"' + (allPlan.newTerms.length ? "" : " disabled") + '>学习今日新词（' + Math.min(state.vocabLab.settings.dailyNew, allPlan.newTerms.length) + '）</button>' +
+        '</div>' +
+      '<div class="vlab-section-h">按专业领域学习</div>' + domainHtml +
+      '<div class="vlab-section-h">四种记忆训练</div><div class="vlab-modes">' + modeHtml + '</div>' +
+      '<p class="vlab-foot">掌握需跨日期、跨语境稳定回忆，并通过语境理解或主动输出检验；词库复用既有 107 个核验词条，不新增未经核验词目。</p>';
+  }
+  function renderVocabLabCard() {
+    var E = labEngine(), host = $("#vlabCardStage"); if (!E || !host) return;
+    var v = E.canonicalVocab().filter(function (x) { return E.termKey(x.term) === labUi.cardKey; })[0];
+    if (!v) { labUi.view = "home"; renderVocabLabHome(); return; }
+    var ex = E.realExampleFor(v), cols = E.collocationsOf(v), rec = labRecord(v.term);
+    var synMembers = [];
+    (window.V3_SYNONYM_GROUPS || []).forEach(function (g) {
+      if ((g.members || []).some(function (m) { return E.termKey(m) === labUi.cardKey; })) {
+        (g.members || []).forEach(function (m) { if (E.termKey(m) !== labUi.cardKey && synMembers.indexOf(m) < 0) synMembers.push(m); });
+      }
+    });
+    var saved = !!state.wordbook[labUi.cardKey];
+    var level0 =
+      '<div class="vlab-card-top"><div class="vlab-card-term">' + esc(v.term) + '</div>' +
+      (v.ipa ? '<div class="vlab-card-ipa">' + esc(v.ipa) + '</div>' : '') +
+      '<div class="vlab-card-ops"><button type="button" class="lr-link-btn" data-vlab-speak="' + esc(v.term) + '">▶ 英式发音</button>' +
+      '<button type="button" class="lr-link-btn" data-vlab-save="' + esc(v.term) + '">' + (saved ? "已入生词本 / 记忆计划" : "收入生词本与记忆计划") + '</button>' +
+      '<button type="button" class="lr-link-btn" data-vlab-reveal="1">' + (labUi.cardReveal ? "收起深度解析" : "展开深度卡片") + '</button></div></div>';
+    var deep = "";
+    if (labUi.cardReveal) {
+      deep = '<div class="vlab-card-deep">' +
+        '<div class="vlab-row"><span class="vlab-lab">中文核心释义</span><p>' + esc(v.zh || "") + ' <span class="vlab-pos">' + esc(v.pos || "") + '</span></p></div>' +
+        '<div class="vlab-row"><span class="vlab-lab">法律语境准确含义</span><p>' + esc(E.contextNoteOf(v) || v.en || "") + '</p></div>' +
+        '<div class="vlab-row"><span class="vlab-lab">常见法律搭配</span><p>' + (cols.length ? esc(cols.slice(0, 8).join("；")) : "本词条未收录固定搭配") + '</p></div>' +
+        '<div class="vlab-row"><span class="vlab-lab">真实法律文本例句及翻译</span>' +
+          '<p class="vlab-ex-en">' + esc(ex.en || "") + '</p>' +
+          (ex.zh ? '<p class="vlab-ex-zh">' + esc(ex.zh) + '</p>' : '') +
+          '<div class="vlab-src">' + esc(ex.sourceLabel) + (ex.docId ? ' <button type="button" class="lr-link-btn" data-vlab-locate="' + esc(ex.docId) + '|' + esc(ex.secIndex == null ? "" : ex.secIndex) + '|' + esc(ex.paraIndex == null ? "" : ex.paraIndex) + '">在原文中定位</button>' : "") + '</div></div>' +
+        '<div class="vlab-row"><span class="vlab-lab">易混淆词汇</span><p>' + (synMembers.length ? esc(synMembers.join(" / ")) : "本词条未收录近义辨析组") + '</p></div>' +
+        '<div class="vlab-row"><span class="vlab-lab">普通义 / 法律义区别与应用场景</span><p>' +
+          esc(E.contextNoteOf(v) ? ("法律义：" + E.contextNoteOf(v).slice(0, 200)) : (v.en || "").slice(0, 220)) +
+          '　场景：' + esc([v.category, v.legalSystem, v.jurisdiction].filter(Boolean).join(" · ")) + '</p></div>' +
+        '<div class="vlab-row"><span class="vlab-lab">复习状态</span><p>' + esc(labStatusText(rec)) + '</p></div>' +
+        '</div>';
+    }
+    host.innerHTML =
+      '<div class="vlab-nav"><button type="button" class="lr-link-btn" data-vlab-back="1">← 返回记忆首页</button></div>' +
+      '<div class="vlab-card">' + level0 + deep +
+      '<div class="vlab-grade"><span>按真实回忆情况评分，系统将据此调整下次复习间隔：</span>' +
+      '<div class="vlab-grade-btns">' +
+      '<button type="button" data-vlab-grade="forgot" data-vlab-term="' + esc(v.term) + '" data-vlab-grade-mode="card">忘记了</button>' +
+      '<button type="button" data-vlab-grade="vague" data-vlab-term="' + esc(v.term) + '" data-vlab-grade-mode="card">有些模糊</button>' +
+      '<button type="button" data-vlab-grade="solid" data-vlab-term="' + esc(v.term) + '" data-vlab-grade-mode="card">记得很牢</button>' +
+      '</div></div></div>';
+  }
+  function labStatusText(rec) {
+    if (!rec) return "尚未加入记忆计划";
+    var status = { new: "新词", learning: "学习中", familiar: "熟悉中", mastered: "已掌握" }[rec.status] || rec.status;
+    return status + " · 复习 " + rec.reviewCount + " 次（正确 " + rec.correctCount + " / 错误 " + rec.wrongCount + "）" +
+      " · 熟悉度 " + rec.familiarity + "/5 · 当前间隔 " + rec.intervalDays + " 天" +
+      " · 跨日期 " + rec.distinctDates.length + " 天 / 跨语境 " + rec.distinctContexts.length + " 类" +
+      (rec.dueAt ? " · 下次复习 " + new Date(rec.dueAt).toLocaleDateString("zh-CN") : "");
+  }
+  function labStartMode(mode, source) {
+    var E = labEngine(); if (!E) return;
+    labUi.mode = mode;
+    labUi.answered = false; labUi.chosen = null; labUi.userText = ""; labUi.revealed = false;
+    labUi.question = E.makeQuestion(mode, labPlan());
+    if (!labUi.question) { toast("当前筛选下暂无可生成的题目，请切换领域或先学习新词"); return; }
+    labUi.view = "quiz";
+    renderVocabLab();
+  }
+  function labStartBySource(source) {
+    var E = labEngine(), plan = labPlan(); if (!E || !plan) return;
+    if (source === "due" && plan.dueReviews.length) {
+      var pick = plan.dueReviews[0];
+      labUi.cardKey = E.termKey(pick.v.term);
+      labUi.cardReveal = 0;
+      labUi.view = "card";
+      renderVocabLab();
+      return;
+    }
+    if (source === "new" && plan.newTerms.length) {
+      labUi.cardKey = E.termKey(plan.newTerms[0].term);
+      labUi.cardReveal = 0;
+      labUi.view = "card";
+      renderVocabLab();
+      return;
+    }
+    toast("今日任务已完成，可选择四种记忆训练继续巩固");
+  }
+  function labFeedbackHtml(q, chosenIsCorrect, userText) {
+    var E = labEngine(), correct = chosenIsCorrect;
+    var ans = esc(q.answerDisplay || q.answer || "");
+    var related = (q.related || []).map(function (r) { return '<button type="button" class="lr-link-btn" data-vlab-card="' + esc(r.term) + '">' + esc(r.term) + (r.zh ? "（" + esc(r.zh) + "）" : "") + '</button>'; }).join("");
+    return '<div class="vlab-feedback ' + (correct ? "is-ok" : "is-no") + '">' +
+      '<div class="vlab-fb-head">' + (correct ? "回答正确" : "需要修正") + ' · 正确答案：<b>' + ans + '</b>' +
+      (userText ? ' <span>你的作答：' + esc(userText) + '</span>' : '') + '</div>' +
+      '<p><b>解释：</b>' + esc(q.explanation || "") + '</p>' +
+      (q.exampleEn ? '<p class="vlab-ex-en"><b>原文依据：</b>' + esc(q.exampleEn) + '</p>' : '') +
+      (q.exampleZh ? '<p class="vlab-ex-zh">' + esc(q.exampleZh) + '</p>' : '') +
+      '<p class="vlab-src">' + esc(q.provenance || "平台核验语料") +
+        (q.exampleRef && q.exampleRef.docId ? ' <button type="button" class="lr-link-btn" data-vlab-locate="' + esc(q.exampleRef.docId) + '|' + esc(q.exampleRef.secIndex == null ? "" : q.exampleRef.secIndex) + '|' + esc(q.exampleRef.paraIndex == null ? "" : q.exampleRef.paraIndex) + '">在原文中定位</button>' : "") + '</p>' +
+      '<p><b>典型错误原因：</b>' + esc(q.typicalError || "") + '</p>' +
+      (related ? '<p><b>相关词汇：</b>' + related + '</p>' : '') +
+      '</div>';
+  }
+  function renderVocabLabQuiz() {
+    var E = labEngine(), host = $("#vlabQuizStage"), q = labUi.question; if (!E || !host || !q) return;
+    var body = "";
+    if (q.mode === "cloze" || q.mode === "discriminate") {
+      body = '<div class="vlab-prompt">' + esc(q.prompt) + '</div>' +
+        (q.mode === "cloze"
+          ? '<p class="vlab-sentence">' + esc(q.sentenceEn || "") + '</p>' + (q.sentenceZh ? '<p class="vlab-ex-zh">' + esc(q.sentenceZh) + '</p>' : '')
+          : '<p class="vlab-sentence vlab-sentence-zh">' + esc(q.answerPrompt || "") + '</p>' + (q.hint ? '<p class="vlab-src">' + esc(q.hint) + '</p>' : '')) +
+        '<div class="vlab-opts">' + (q.options || []).map(function (o, i) {
+          var cls = "vlab-opt";
+          if (labUi.answered) {
+            if (o === q.answer) cls += " is-right";
+            else if (o === labUi.chosen) cls += " is-wrong";
+          }
+          return '<button type="button" class="' + cls + '" data-vlab-opt="' + esc(o) + '"' + (labUi.answered ? " disabled" : "") + '>' + esc(o) + '</button>';
+        }).join("") + '</div>';
+    } else {
+      body = '<div class="vlab-prompt">' + esc(q.prompt) + '</div>' +
+        '<p class="vlab-sentence vlab-sentence-zh">' + esc(q.answerPrompt || "") + '</p>' +
+        (q.hint ? '<p class="vlab-src">' + esc(q.hint) + '</p>' : '') +
+        (labUi.answered || labUi.revealed
+          ? ''
+          : '<div class="vlab-input-row"><input type="text" id="vlabAnswerInput" class="vlab-input" placeholder="输入英文术语或专业表达" autocomplete="off">' +
+            '<button type="button" class="btn-solid" data-vlab-submit="1">提交答案</button>' +
+            '<button type="button" class="lr-link-btn" data-vlab-reveal-answer="1">显示答案</button></div>');
+    }
+    var fb = labUi.answered ? labFeedbackHtml(q, labUi.chosen === q.answer, labUi.userText || "") : "";
+    var grade = labUi.answered
+      ? '<div class="vlab-grade"><span>本次回忆质量（决定下次复习间隔）：</span><div class="vlab-grade-btns">' +
+        '<button type="button" data-vlab-grade="forgot" data-vlab-term="' + esc(q.term) + '" data-vlab-grade-mode="' + esc(q.mode) + '" data-vlab-ctx="' + esc(q.contextRef || "") + '">忘记了</button>' +
+        '<button type="button" data-vlab-grade="vague" data-vlab-term="' + esc(q.term) + '" data-vlab-grade-mode="' + esc(q.mode) + '" data-vlab-ctx="' + esc(q.contextRef || "") + '">有些模糊</button>' +
+        '<button type="button" data-vlab-grade="solid" data-vlab-term="' + esc(q.term) + '" data-vlab-grade-mode="' + esc(q.mode) + '" data-vlab-ctx="' + esc(q.contextRef || "") + '">记得很牢</button>' +
+        '</div><div class="vlab-grade-note" id="vlabGradeNote"></div>' +
+        '<button type="button" class="btn-outline" data-vlab-next="1">下一题 →</button></div>'
+      : "";
+    host.innerHTML = '<div class="vlab-nav"><button type="button" class="lr-link-btn" data-vlab-back="1">← 返回记忆首页</button>' +
+      '<span class="vlab-mode-tag">' + esc(LAB_MODE_LABELS[q.mode] || q.mode) + '</span></div>' +
+      '<div class="vlab-quiz">' + body + fb + grade + '</div>';
+  }
+  function labAnswerOption(opt) {
+    if (labUi.answered || !labUi.question) return;
+    labUi.answered = true; labUi.chosen = opt;
+    renderVocabLabQuiz();
+  }
+  function labAnswerTyped(text, reveal) {
+    var E = labEngine(), q = labUi.question; if (!E || !q || labUi.answered) return;
+    labUi.answered = true; labUi.revealed = !!reveal;
+    labUi.userText = String(text || "").trim();
+    labUi.chosen = reveal ? null : (E.gradeOutput(labUi.userText, E.canonicalVocab().filter(function (v) { return E.termKey(v.term) === q.term; })[0] || { term: q.answer }).correct ? q.answer : "__wrong__");
+    renderVocabLabQuiz();
+  }
+  function labGrade(term, quality, mode, ctx) {
+    var E = labEngine(); if (!E || !term) return;
+    var recs = state.vocabLab.records, now = Date.now();
+    recs[E.termKey(term)] = E.review(recs[E.termKey(term)], quality, mode || "recall", ctx || ("lab_" + (mode || "recall")), now);
+    state.vocabLab.streak = E.touchStreak(state.vocabLab, now);
+    pushLearningEvent("lab", "review", "记忆复习：" + term + " · " + E.qualityMeta(quality).label, null);
+    saveState();
+    if (currentView === "dashboard") renderDashboard();
+    var note = $("#vlabGradeNote");
+    if (note) note.textContent = "已记录：" + E.qualityMeta(quality).label + " · " + labStatusText(recs[E.termKey(term)]);
+    else toast("已记录复习：" + E.qualityMeta(quality).label);
+  }
+  function initVocabLabFrontend() {
+    document.addEventListener("click", function (e) {
+      if (!e.target || !e.target.closest) return;
+      var entry = e.target.closest("[data-vocab-entry]");
+      if (entry) { labSetEntry(entry.getAttribute("data-vocab-entry")); return; }
+      if (labUi.entry !== "lab" || currentView !== "terms") return;
+      var dom = e.target.closest("[data-vlab-domain]");
+      if (dom) {
+        labUi.domain = dom.getAttribute("data-vlab-domain");
+        labUi.view = "home"; labUi.question = null; renderVocabLab(); return;
+      }
+      var start = e.target.closest("[data-vlab-start]");
+      if (start) { labStartBySource(start.getAttribute("data-vlab-start")); return; }
+      var modeBtn = e.target.closest("[data-vlab-mode]");
+      if (modeBtn) { labStartMode(modeBtn.getAttribute("data-vlab-mode")); return; }
+      var back = e.target.closest("[data-vlab-back]");
+      if (back) { labUi.view = "home"; labUi.question = null; renderVocabLab(); return; }
+      var cardBtn = e.target.closest("[data-vlab-card]");
+      if (cardBtn) {
+        var E0 = labEngine();
+        labUi.cardKey = E0 ? E0.termKey(cardBtn.getAttribute("data-vlab-card")) : "";
+        labUi.cardReveal = 1; labUi.view = "card"; renderVocabLab(); return;
+      }
+      var reveal = e.target.closest("[data-vlab-reveal]");
+      if (reveal) { labUi.cardReveal = labUi.cardReveal ? 0 : 1; renderVocabLabCard(); return; }
+      var speak = e.target.closest("[data-vlab-speak]");
+      if (speak) { speakText(speak.getAttribute("data-vlab-speak")); return; }
+      var save = e.target.closest("[data-vlab-save]");
+      if (save) {
+        var term = save.getAttribute("data-vlab-save");
+        if (state.wordbook[labEngine().termKey(term)]) {
+          toast("已在生词本与记忆计划中");
+        } else {
+          toggleWordSaved(term, { contextEn: "", contextZh: "" });
+          labUi.cardReveal = labUi.cardReveal || 0;
+          renderVocabLabCard();
+        }
+        return;
+      }
+      var locate = e.target.closest("[data-vlab-locate]");
+      if (locate) {
+        var parts = locate.getAttribute("data-vlab-locate").split("|");
+        openDocAt(parts[0], parts[1] === "" ? null : Number(parts[1]), parts[2] === "" ? null : Number(parts[2]), { view: "terms", label: "← 返回词汇实验室" });
+        return;
+      }
+      var opt = e.target.closest("[data-vlab-opt]");
+      if (opt) { labAnswerOption(opt.getAttribute("data-vlab-opt")); return; }
+      var submit = e.target.closest("[data-vlab-submit]");
+      if (submit) {
+        var inp = $("#vlabAnswerInput");
+        labAnswerTyped(inp ? inp.value : "", false); return;
+      }
+      var revealAnswer = e.target.closest("[data-vlab-reveal-answer]");
+      if (revealAnswer) { labAnswerTyped("", true); return; }
+      var grade = e.target.closest("[data-vlab-grade]");
+      if (grade) {
+        labGrade(grade.getAttribute("data-vlab-term"), grade.getAttribute("data-vlab-grade"),
+          grade.getAttribute("data-vlab-grade-mode"), grade.getAttribute("data-vlab-ctx")); return;
+      }
+      var next = e.target.closest("[data-vlab-next]");
+      if (next) { labStartMode(labUi.mode); return; }
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Enter" && labUi.entry === "lab" && labUi.view === "quiz" && !labUi.answered && e.target && e.target.id === "vlabAnswerInput") {
+        e.preventDefault();
+        labAnswerTyped(e.target.value, false);
+      }
+    });
+  }
+
   function init() {
     setupEvents();
+    initVocabLabFrontend();
     syncDerivedState();
     renderDashboard(); renderTerms(); renderShelf(); renderClauses(); renderCases();
     renderWordbook(); renderWrongbook(); renderTrainSetup();

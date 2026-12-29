@@ -250,6 +250,12 @@
           <p class="intro-desc">检索法律英语术语，查看释义、搭配与例句。正文英文可点击查词，词条可一键收入生词本。</p>
         </div>
 
+        <div class="vocab-entry-switch" id="vocabEntrySwitch" role="tablist" aria-label="词汇模块入口">
+          <button type="button" class="vocab-entry-btn is-active" data-vocab-entry="library" role="tab" aria-selected="true">Vocabulary Library <span>词条与测试</span></button>
+          <button type="button" class="vocab-entry-btn" data-vocab-entry="lab" role="tab" aria-selected="false">Vocabulary Lab <span>语境记忆系统</span></button>
+        </div>
+
+        <div id="vocabLibraryPanel">
         <div class="terms-tabs" id="termsTabs" role="tablist" aria-label="术语学习子模块">
           <button type="button" class="terms-tab is-active" data-termtab="list" role="tab">词条学习</button>
           <button type="button" class="terms-tab" data-termtab="syn" role="tab">近义词对比 <span class="tt-n" id="synGroupCount">14+</span></button>
@@ -313,6 +319,13 @@
               <button type="button" class="btn-outline" id="startBuiltinVocabQuizBtn" title="使用内置 110 词库例句即时生成测试">词库例句自测（备用） →</button>
             </div>
           </div>
+        </div>
+        </div><!-- /vocabLibraryPanel -->
+
+        <div id="vocabLabPanel" hidden>
+          <div class="vlab-home" id="vlabHome"></div>
+          <div class="vlab-card-stage" id="vlabCardStage" hidden></div>
+          <div class="vlab-quiz-stage" id="vlabQuizStage" hidden></div>
         </div>
       </section>
 
@@ -805,6 +818,7 @@
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
 <script src="data/vocab.js"></script>
+<script src="data/vocab_lab.js"></script>
 <script src="data/v3_synonyms.js"></script>
 <script src="data/v3_vocab_links.js"></script>
 <script src="data/v3_long_sentences.js"></script>
