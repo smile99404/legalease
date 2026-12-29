@@ -1810,12 +1810,19 @@ return {
       quizStats: {}, dictHover: false,
       wordHighlight: { enabled: true, hideMastered: true },
       readerPrefs: { mode: "bi", fontSize: 16, lineHeight: 1.85, tocOpen: false, asideOpen: false },
+      aiPrefs: { mode: "local", preferredProvider: "auto" },
       lastDocId: "", lastDocView: "reading",
       masteredTerms: {}, docProgress: {}, bookmarkedDocs: {}, activity: {}, draftingDrafts: {}, researchBookmarks: {},
       paraNotes: {}, sentBookmarks: {},
       quizHistory: [],
       practiceLog: { clauseDrafts: {}, clauseCompleted: {}, briefClozeBest: {}, drafting: {}, vocabTests: 0 }
     };
+  }
+  function normalizeAiPrefs(p) {
+    p = (p && typeof p === "object" && !Array.isArray(p)) ? p : {};
+    var mode = p.mode === "cloud" ? "cloud" : "local";
+    var prov = (p.preferredProvider === "doubao" || p.preferredProvider === "qwen" || p.preferredProvider === "deepseek") ? p.preferredProvider : "auto";
+    return { mode: mode, preferredProvider: prov };
   }
   function loadState() {
     var base = defaultState();
@@ -1837,6 +1844,7 @@ return {
     if (!base.readerPrefs) base.readerPrefs = { mode: "bi", fontSize: 16, lineHeight: 1.85, tocOpen: false, asideOpen: false };
     if (base.readerPrefs.mode === "parallel") base.readerPrefs.mode = "bi";
     if ([1.65, 1.85, 2.1].indexOf(Number(base.readerPrefs.lineHeight)) < 0) base.readerPrefs.lineHeight = 1.85;
+    base.aiPrefs = normalizeAiPrefs(base.aiPrefs);
     ["masteredTerms", "docProgress", "bookmarkedDocs", "activity", "draftingDrafts", "researchBookmarks", "paraNotes", "sentBookmarks"].forEach(function (k) {
       if (!base[k] || typeof base[k] !== "object" || Array.isArray(base[k])) base[k] = {};
     });
@@ -1986,6 +1994,7 @@ return {
     out.practiceLog = plOut;
     // 设备相关阅读偏好优先使用当前设备的本地设置
     out.readerPrefs = Object.assign({}, def.readerPrefs, remote.readerPrefs || {}, local.readerPrefs || {});
+    out.aiPrefs = normalizeAiPrefs(Object.assign({}, def.aiPrefs, (remote.aiPrefs && typeof remote.aiPrefs === "object") ? remote.aiPrefs : {}, (local.aiPrefs && typeof local.aiPrefs === "object") ? local.aiPrefs : {}));
     out.wordHighlight = Object.assign({}, def.wordHighlight, remote.wordHighlight || {}, local.wordHighlight || {});
     syncDerivedFor(out);
     return out;
@@ -4313,6 +4322,7 @@ return {
       '<p class="lg-summary"><b>语序逻辑链：</b>' + esc(chainText) + '</p>' +
       (lis ? '<ul class="lg-list">' + lis + '</ul>' : "") +
       funcHtml + warnHtml +
+      '<div class="lg-ai-ops"><button type="button" class="lr-link-btn ai-entry-btn" data-ai-run="legal_logic">云端模型深度解析本句</button><button type="button" class="lr-link-btn ai-set-link" data-ai-open-settings="1">AI 设置</button></div>' +
       '<div class="lg-ai-slot" data-lg-ai-slot="1"></div>' +
       '</div></details>';
   }
@@ -4323,7 +4333,7 @@ return {
     var slot = detailsEl.querySelector("[data-lg-ai-slot]");
     var txt = detailsEl.getAttribute("data-logic-text") || "";
     try {
-      var res = window.LE_AI_HOOK({ task: "legal_logic", text: txt });
+      var res = window.LE_AI_HOOK({ task: "legal_logic", text: txt, slotEl: slot });
       function renderAi(out) {
         if (!slot || !document.contains(slot) || !out) return;
         var html = typeof out === "string" ? '<p>' + esc(out) + '</p>' : (out.html ? String(out.html) : (out.text ? '<p>' + esc(out.text) + '</p>' : ""));
@@ -4333,6 +4343,351 @@ return {
       else renderAi(res);
     } catch (e) { /* 外部钩子异常不破坏本地分析 */ }
   }
+
+  // ==================== Phase 2 Task 4：统一 AI 入口（本地默认 / 云端按需确认） ====================
+  var AI_TASK_LABELS_UI = { legal_logic: "句段法律逻辑", clause_risk: "合同条款差异", case_brief: "判例 Brief 要素", translate_sentence: "法律句段翻译" };
+  var AI_PROVIDER_LABELS_UI = { auto: "自动分配", doubao: "豆包", qwen: "千问", deepseek: "DeepSeek" };
+  var aiSettingsInited = false, aiPendingConfirm = null;
+
+  function aiIsGithubPages() {
+    var h = String(location.hostname || "").toLowerCase();
+    return h === "github.io" || /\.github\.io$/.test(h);
+  }
+  function aiResolveSlot(slotEl, fallbackSelector) {
+    if (slotEl && slotEl.nodeType === 1) return slotEl;
+    if (typeof slotEl === "string" && slotEl) return document.querySelector(slotEl);
+    return fallbackSelector ? document.querySelector(fallbackSelector) : null;
+  }
+  function aiRenderLocalToSlot(slotEl, task, text) {
+    if (!slotEl) return;
+    var head = '<div class="ai-res-meta">本地规则分析（免费） · 未调用云端模型</div>';
+    var bodyHtml = "";
+    if (task === "legal_logic") {
+      var chain = "", lis = [];
+      try {
+        if (window.LELegalEngines && typeof window.LELegalEngines.analyzeLogic === "function") {
+          var r = window.LELegalEngines.analyzeLogic(text);
+          chain = (r && r.chainZh) || "";
+          lis = ((r && r.nodes) || []).slice(0, 6).map(function (n) { return '<li><b>' + esc(n.labelZh || "要点") + '</b>：' + esc(n.match || n.snippet || "") + ' — ' + esc(n.explainZh || "") + '</li>'; });
+        } else {
+          var r2 = analyzeLegalLogic(text);
+          chain = r2.summary || "";
+          lis = (r2.items || []).slice(0, 6).map(function (it) { return '<li><b>' + esc(it.label) + '</b>：' + esc(it.phrase) + ' — ' + esc(it.note) + '</li>'; });
+        }
+      } catch (e) { chain = ""; }
+      bodyHtml = '<p class="ai-res-p"><b>语序逻辑链：</b>' + esc(chain || "未检出典型连接词结构，可切换云端模型辅助。") + '</p>' + (lis.length ? '<ul class="ai-local-list">' + lis.join("") + '</ul>' : "");
+    } else {
+      var tips = {
+        clause_risk: "当前为本地规则模式（免费）。上方抽屉已展示本地规则对比出的差异维度与风险等级，未向外部发送任何合同文本。",
+        case_brief: "当前为本地规则模式（免费）。上方五要素中文 Brief 与逐字锚定引句已可阅读，未向外部发送任何内容。",
+        translate_sentence: "当前为本地规则模式（免费）。可使用正文中英对照与右侧句译功能阅读参考译文。"
+      };
+      bodyHtml = '<p class="ai-res-p">' + esc(tips[task] || "当前为本地规则分析模式（免费），未调用外部模型。") + '</p>';
+    }
+    bodyHtml += '<div class="ai-res-foot">如需模型辅助解释，可<button type="button" class="lr-link-btn" data-ai-open-settings="1">打开 AI 设置</button>切换为「云端模型辅助」。</div>';
+    slotEl.innerHTML = '<div class="ai-result-box ai-local-result">' + head + bodyHtml + '</div>';
+  }
+
+  function aiRenderCloudResult(slotEl, d) {
+    if (!slotEl) return;
+    var text = String((d && d.text) || "");
+    var paras = text.split(/\r?\n+/).map(function (line) { return line.trim(); }).filter(Boolean).map(function (line) {
+      return '<p class="ai-res-p">' + esc(line) + '</p>';
+    }).join("");
+    if (!paras) paras = '<p class="ai-res-p">' + esc(text || "（模型返回空内容）") + '</p>';
+    var u = (d && d.usage) || {};
+    var provLabel = (d && (d.providerLabel || AI_PROVIDER_LABELS_UI[d.provider])) || "所选模型";
+    var modelName = (d && d.model) ? (" · " + d.model) : "";
+    var costTxt = (d && typeof d.estimatedCostYuan === "number") ? (" · 估算费用约 ¥" + d.estimatedCostYuan) : "";
+    slotEl.innerHTML = '<div class="ai-result-box ai-cloud-result">' +
+      '<div class="ai-res-meta">' + esc("由 " + provLabel + modelName + " 模型辅助生成，请核对原文") + '</div>' +
+      paras +
+      '<div class="ai-res-tokens">tokens：提示 ' + esc(String(u.promptTokens || 0)) + ' / 生成 ' + esc(String(u.completionTokens || 0)) + esc(costTxt) + ' · 本地规则兜底免费可用</div>' +
+    '</div>';
+  }
+
+  function aiRenderErrorToSlot(slotEl, msg, code) {
+    if (!slotEl) { toast(msg); return; }
+    var actions = '<div class="ai-res-foot"><button type="button" class="lr-link-btn" data-ai-open-settings="1">打开 AI 设置</button>';
+    if (code === "login_required" || code === 401) actions += ' <button type="button" class="lr-link-btn" data-ai-go-login="1">去登录</button>';
+    actions += '</div>';
+    slotEl.innerHTML = '<div class="ai-result-box ai-err-result"><div class="ai-res-meta">未执行云端调用</div><p class="ai-res-p">' + esc(msg) + '</p>' + actions + '</div>';
+  }
+
+  function ensureAiModals() {
+    var setMask = document.getElementById("aiSettingsModal");
+    if (!setMask) {
+      setMask = document.createElement("div");
+      setMask.id = "aiSettingsModal";
+      setMask.className = "ai-modal-mask";
+      setMask.hidden = true;
+      document.body.appendChild(setMask);
+    }
+    var cfMask = document.getElementById("aiConfirmModal");
+    if (!cfMask) {
+      cfMask = document.createElement("div");
+      cfMask.id = "aiConfirmModal";
+      cfMask.className = "ai-modal-mask";
+      cfMask.hidden = true;
+      document.body.appendChild(cfMask);
+    }
+    return { settings: setMask, confirm: cfMask };
+  }
+
+  function closeAiSettingsModal() {
+    var m = document.getElementById("aiSettingsModal");
+    if (m) m.hidden = true;
+  }
+
+  function openAiSettingsModal() {
+    var masks = ensureAiModals();
+    var m = masks.settings, prefs = normalizeAiPrefs(state.aiPrefs);
+    function provOption(v, label) {
+      return '<option value="' + v + '"' + (prefs.preferredProvider === v ? " selected" : "") + '>' + label + '</option>';
+    }
+    m.innerHTML = '<div class="ai-modal" role="dialog" aria-modal="true" aria-labelledby="aiSettingsTitle">' +
+      '<div class="ai-modal-head"><h3 id="aiSettingsTitle">AI 分析设置</h3><button type="button" class="ai-modal-x" data-ai-settings-close="1" aria-label="关闭">×</button></div>' +
+      '<div class="ai-modal-body">' +
+        '<div class="ai-set-sec"><div class="ai-set-title">分析方式</div>' +
+          '<label class="ai-set-opt"><input type="radio" name="aiSetMode" value="local"' + (prefs.mode !== "cloud" ? " checked" : "") + '> <span><b>本地规则分析（免费、无需密钥）</b><small>默认推荐：完全在浏览器本地运行，不联网、不发送文本。</small></span></label>' +
+          '<label class="ai-set-opt"><input type="radio" name="aiSetMode" value="cloud"' + (prefs.mode === "cloud" ? " checked" : "") + '> <span><b>云端模型辅助</b><small>按需调用外部大模型解释片段，每次调用前都会先弹窗征得你确认。</small></span></label>' +
+        '</div>' +
+        '<div class="ai-set-sec"><div class="ai-set-title">偏好模型</div>' +
+          '<select class="select-field ai-set-provider-sel" id="aiSetPreferredProvider">' +
+            provOption("auto", "自动分配") + provOption("doubao", "豆包") + provOption("qwen", "千问") + provOption("deepseek", "DeepSeek") +
+          '</select>' +
+          '<p class="ai-set-hint">「自动分配」由后台按任务选择已配置的模型；也可固定偏好豆包、千问或 DeepSeek。</p>' +
+        '</div>' +
+        '<div class="ai-set-sec" id="aiSetStatusLine"><p class="ai-set-hint">云端模型需管理员已配置密钥并开启总开关；每次调用前都会征得你确认。可能产生少量费用，请勿发送个人隐私或未公开敏感文件。</p></div>' +
+      '</div>' +
+      '<div class="ai-modal-foot"><span class="ai-foot-note">设置自动保存在本机，不同步 API Key</span><div><button type="button" class="btn-outline btn-sm" data-ai-settings-close="1">取消</button> <button type="button" class="btn-solid btn-sm" data-ai-settings-save="1">保存设置</button></div></div>' +
+    '</div>';
+    m.hidden = false;
+    m.onclick = function (e) { if (e.target === m) closeAiSettingsModal(); };
+    // 若已登录账号，拉取一次只读可用性提示（无 Key）；未登录不请求避免 401 噪音
+    try {
+      if (typeof account !== "undefined" && account.user) {
+        fetch("/api/ai/config", { credentials: "same-origin" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (cfg) {
+          if (!cfg || !document.contains(m) || m.hidden) return;
+          var el = document.getElementById("aiSetStatusLine");
+          if (!el) return;
+          var hp = Object.keys(cfg.availableProviders || {}).filter(function (k) { return cfg.availableProviders[k].hasKey; }).map(function (k) { return cfg.availableProviders[k].label; });
+          el.innerHTML = '<p class="ai-set-hint">' +
+            (cfg.externalEnabled ? ("管理员已开启云端调用（已配置密钥模型：" + esc(hp.join("、") || "暂无可识别模型") + "），每次仍需你本人确认。") : "管理员尚未开启云端模型总开关（默认关闭），当前使用本地规则分析更顺畅。") +
+            ' 云端调用可能产生少量费用，请勿包含个人隐私与未公开敏感文件。</p>';
+        }).catch(function () {});
+      } else {
+        var el0 = document.getElementById("aiSetStatusLine");
+        if (el0) el0.innerHTML = '<p class="ai-set-hint">当前未登录同步账号；如切换云端模型辅助，调用前需先点右上角「登录同步」登录账号。</p><p class="ai-set-hint">云端模型需管理员已配置密钥并开启总开关；每次调用前都会征得你确认，可能产生少量费用。</p>';
+      }
+    } catch (e) {}
+  }
+
+  function finishAiConfirm(ok) {
+    var m = document.getElementById("aiConfirmModal");
+    if (m) m.hidden = true;
+    var fn = aiPendingConfirm;
+    aiPendingConfirm = null;
+    if (typeof fn === "function") fn(!!ok);
+  }
+
+  function showAiConfirmDialog(task, providerKey, charCount, previewText) {
+    var masks = ensureAiModals();
+    var m = masks.confirm;
+    if (aiPendingConfirm) finishAiConfirm(false);
+    var provLabel = AI_PROVIDER_LABELS_UI[providerKey || "auto"] || "自动分配";
+    m.innerHTML = '<div class="ai-modal" role="dialog" aria-modal="true" aria-labelledby="aiConfirmTitle">' +
+      '<div class="ai-modal-head"><h3 id="aiConfirmTitle">确认调用云端模型？</h3><button type="button" class="ai-modal-x" data-ai-confirm="no" aria-label="取消">×</button></div>' +
+      '<div class="ai-modal-body">' +
+        '<dl class="ai-cf-dl">' +
+          '<dt>任务</dt><dd>' + esc(AI_TASK_LABELS_UI[task] || task) + '</dd>' +
+          '<dt>供应商</dt><dd>' + esc(provLabel) + '</dd>' +
+          '<dt>将发送文本</dt><dd>约 ' + esc(String(charCount)) + ' 字</dd>' +
+        '</dl>' +
+        '<div class="ai-cf-preview">' + esc(String(previewText || "").slice(0, 120)) + (charCount > 120 ? '…' : '') + '</div>' +
+        '<p class="ai-cf-note"><b>隐私说明：</b>仅发送当前选中句子或条款片段，请勿包含个人隐私与未公开敏感文件；不会附带你的个人笔记或账号信息。</p>' +
+        '<p class="ai-cf-note"><b>费用提示：</b>调用外部模型可能产生少量费用，取消则不发送任何请求。</p>' +
+      '</div>' +
+      '<div class="ai-modal-foot ai-cf-foot"><button type="button" class="btn-outline btn-sm" data-ai-confirm="no">取消</button><button type="button" class="btn-solid btn-sm" data-ai-confirm="yes">本次确认调用</button></div>' +
+    '</div>';
+    m.hidden = false;
+    m.onclick = function (e) { if (e.target === m) finishAiConfirm(false); };
+    return new Promise(function (resolve) { aiPendingConfirm = resolve; });
+  }
+
+  function requestAiAssist(opts) {
+    opts = opts || {};
+    var task = opts.task || "legal_logic";
+    var slotEl = aiResolveSlot(opts.slotEl, null);
+    var text = String(opts.text || "").trim();
+    var btn = opts.button || null;
+    var prefs = normalizeAiPrefs(state.aiPrefs);
+    state.aiPrefs = prefs;
+    function restoreBtn(oldTxt) {
+      if (btn && document.contains(btn)) { btn.disabled = false; if (oldTxt != null) btn.textContent = oldTxt; }
+    }
+    if (!text) {
+      aiRenderErrorToSlot(slotEl, "当前暂无可发送的文本片段，请先打开或选中内容后再试。", "empty_text");
+      return Promise.resolve({ ok: false, error: "empty_text" });
+    }
+    if (prefs.mode !== "cloud") {
+      aiRenderLocalToSlot(slotEl, task, text);
+      return Promise.resolve({ ok: true, source: "local", text: "本地规则分析（免费）" });
+    }
+    if (aiIsGithubPages()) {
+      var pagesMsg = "云端 AI 仅在完整主站（TryCloudflare）可用；GitHub Pages 静态版使用本地规则分析";
+      toast(pagesMsg);
+      aiRenderErrorToSlot(slotEl, pagesMsg, "pages_static");
+      return Promise.resolve({ ok: false, code: "pages_static", error: pagesMsg });
+    }
+    var providerKey = prefs.preferredProvider || "auto";
+    var sendText = text.slice(0, 6000);
+    return showAiConfirmDialog(task, providerKey, sendText.length, sendText).then(function (confirmed) {
+      if (!confirmed) {
+        // 用户取消：绝不发送 /api/ai/chat，mock 收到请求数保持 0
+        aiRenderLocalOrCancelNote(slotEl);
+        return { ok: false, cancelled: true };
+      }
+      var oldTxt = btn && document.contains(btn) ? btn.textContent : null;
+      if (btn && document.contains(btn)) { btn.disabled = true; btn.textContent = "模型分析中…"; }
+      var payload = { task: task, text: sendText, confirmPaid: true };
+      if (providerKey !== "auto") payload.provider = providerKey;
+      if (opts.instruction) payload.instruction = String(opts.instruction).slice(0, 500);
+      return fetch("/api/ai/chat", {
+        method: "POST", credentials: "same-origin",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      }).then(function (r) {
+        return r.json().catch(function () { return {}; }).then(function (d) { return { status: r.status, ok: r.ok, d: d || {} }; });
+      }).then(function (res) {
+        restoreBtn(oldTxt);
+        var d = res.d || {};
+        if (res.status === 401 || d.code === 401) {
+          var m401 = "请先点右上角登录同步账号后再使用云端 AI";
+          aiRenderErrorToSlot(slotEl, m401, "login_required");
+          toast(m401);
+          return { ok: false, status: 401, error: m401 };
+        }
+        if (!res.ok || !d.ok) {
+          var em = d.error || "云端模型暂不可用，请稍后重试或使用本地规则分析";
+          aiRenderErrorToSlot(slotEl, em, d.code || res.status);
+          toast(em);
+          return { ok: false, status: res.status, code: d.code || "", error: em };
+        }
+        aiRenderCloudResult(slotEl, d);
+        return { ok: true, source: "llm", text: d.text, data: d };
+      }, function () {
+        restoreBtn(oldTxt);
+        var nm = "网络连接失败，未能调用云端模型（未重复发送）；可改用本地规则分析";
+        aiRenderErrorToSlot(slotEl, nm, "network_error");
+        toast(nm);
+        return { ok: false, error: nm };
+      });
+    });
+  }
+  function aiRenderLocalOrCancelNote(slotEl) {
+    if (!slotEl || !document.contains(slotEl)) return;
+    slotEl.innerHTML = '<div class="ai-cancel-note">已取消本次云端调用，未发送任何请求。<button type="button" class="lr-link-btn" data-ai-open-settings="1">打开 AI 设置</button></div>';
+  }
+  window.requestAiAssist = requestAiAssist;
+  // 展开句译逻辑面板时，仅在本地免费模式自动补一条本地规则结果；云端模式绝不自动弹确认框
+  window.LE_AI_HOOK = function (opts) {
+    if (normalizeAiPrefs(state.aiPrefs).mode !== "local") return null;
+    requestAiAssist(opts);
+    // 结果已由 requestAiAssist 写入 slotEl，返回空对象避免上层钩子重复渲染
+    return { ok: true, source: "local" };
+  };
+
+  function aiCollectClauseRiskText() {
+    var ctx = null;
+    try { if (typeof getCurrentCmpRiskContext === "function") ctx = getCurrentCmpRiskContext(); } catch (e) { ctx = null; }
+    var a = ctx && ctx.textA ? String(ctx.textA) : String((typeof cmpCustomState !== "undefined" && cmpCustomState.textA) || "");
+    var b = ctx && ctx.textB ? String(ctx.textB) : String((typeof cmpCustomState !== "undefined" && cmpCustomState.textB) || "");
+    var combined = "【合同文本 A】\n" + a.slice(0, 1450) + "\n\n【合同文本 B】\n" + b.slice(0, 1450);
+    return combined.slice(0, 3000);
+  }
+  function aiCollectCaseBriefText() {
+    if (!reader || !reader.doc) return "";
+    var lines = ["案件：" + (reader.doc.titleZh || reader.doc.title || reader.doc.id)];
+    try {
+      if (lastBriefEvidence && lastBriefEvidence.docId === reader.doc.id) {
+        arr(lastBriefEvidence.res.elements).forEach(function (el) {
+          if (!el) return;
+          var zh = typeof el.briefZh === "string" ? el.briefZh : (Array.isArray(el.briefZh) ? el.briefZh.join("；") : "");
+          if (zh) lines.push((el.titleZh || el.key) + "：" + zh);
+        });
+      }
+    } catch (e) {}
+    return lines.join("\n").slice(0, 4500);
+  }
+
+  function initAiFrontend() {
+    if (aiSettingsInited) return;
+    aiSettingsInited = true;
+    ensureAiModals();
+    document.addEventListener("click", function (e) {
+      if (!e.target || !e.target.closest) return;
+      var setBtn = e.target.closest("[data-ai-open-settings]");
+      if (setBtn) {
+        e.preventDefault(); e.stopPropagation();
+        var pm = document.querySelector("[data-r='pref-menu']");
+        if (pm) pm.hidden = true;
+        openAiSettingsModal();
+        return;
+      }
+      var closeSet = e.target.closest("[data-ai-settings-close]");
+      if (closeSet) { closeAiSettingsModal(); return; }
+      var saveSet = e.target.closest("[data-ai-settings-save]");
+      if (saveSet) {
+        var modeEl = document.querySelector('input[name="aiSetMode"]:checked');
+        var provEl = document.getElementById("aiSetPreferredProvider");
+        state.aiPrefs = normalizeAiPrefs({ mode: modeEl ? modeEl.value : "local", preferredProvider: provEl ? provEl.value : "auto" });
+        saveState();
+        closeAiSettingsModal();
+        toast("AI 设置已保存：" + (state.aiPrefs.mode === "cloud" ? "云端模型辅助（每次仍需确认）" : "本地规则分析（免费）"));
+        return;
+      }
+      var cfBtn = e.target.closest("[data-ai-confirm]");
+      if (cfBtn) { finishAiConfirm(cfBtn.getAttribute("data-ai-confirm") === "yes"); return; }
+      var goLogin = e.target.closest("[data-ai-go-login]");
+      if (goLogin) {
+        closeAiSettingsModal();
+        var ab = document.getElementById("accountBtn");
+        if (ab) ab.click();
+        return;
+      }
+      var runBtn = e.target.closest("[data-ai-run]");
+      if (runBtn) {
+        e.preventDefault();
+        var task = runBtn.getAttribute("data-ai-run");
+        var text = "", slotEl = null, instr = "";
+        if (task === "legal_logic") {
+          var fold = runBtn.closest(".sent-logic-fold");
+          text = fold ? (fold.getAttribute("data-logic-text") || "") : "";
+          slotEl = fold ? fold.querySelector("[data-lg-ai-slot]") : null;
+        } else if (task === "clause_risk") {
+          var dr = runBtn.closest("#cmpRiskDrawer") || document.getElementById("cmpRiskDrawer");
+          text = aiCollectClauseRiskText();
+          slotEl = dr ? dr.querySelector("[data-cmp-ai-slot]") : document.querySelector("[data-cmp-ai-slot]");
+          instr = "请对比上述 A/B 条款片段的关键差异与风险点（片段如截断请说明）";
+        } else if (task === "case_brief") {
+          var bs = runBtn.closest(".brief-v3-wrap") || document.querySelector("#caseReaderHost .brief-v3-wrap");
+          text = aiCollectCaseBriefText();
+          slotEl = bs ? bs.querySelector("[data-case-ai-slot]") : document.querySelector("[data-case-ai-slot]");
+          instr = "请用简明中文解释这组 Brief 要素要点及相互关系，并提示需核对原文哪些位置";
+        }
+        requestAiAssist({ task: task, text: text, instruction: instr, slotEl: slotEl, button: runBtn });
+      }
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.key !== "Escape") return;
+      var cf = document.getElementById("aiConfirmModal");
+      if (cf && !cf.hidden) { finishAiConfirm(false); return; }
+      var sm = document.getElementById("aiSettingsModal");
+      if (sm && !sm.hidden) closeAiSettingsModal();
+    });
+  }
+  initAiFrontend();
 
   // ---------- 划词选区工具条 ----------
   var selTlTimer = null, selTlData = null;
@@ -4530,6 +4885,7 @@ return {
               '<label class="lr-pref-chk"><input type="checkbox" data-r="hl-legal-chk"> 法律词点线标记</label>' +
               '<label class="lr-pref-chk"><input type="checkbox" data-r="hl-saved-chk"> 生词高亮</label>' +
               '<label class="lr-pref-chk"><input type="checkbox" data-r="pref-hover"> 悬停查词（450ms）</label>' +
+              '<div class="lr-pref-row lr-pref-ai-row"><span class="lr-pref-label">AI 分析</span><button type="button" class="lr-link-btn" data-ai-open-settings="1">AI 分析设置…</button></div>' +
             '</div></div>' +
         '</div>' +
       '</div><div class="lr-scroll" data-r="scroll"><div class="lr-doc-head-wrap" data-r="doc-head"><p class="lr-aside-pad">正在载入全文…</p></div><div class="lr-body" data-r="body"></div></div></section>' +
@@ -6321,6 +6677,10 @@ return {
         }).join("");
     } else h += '<p class="cmp-risk-muted">当前未命中带英文修改模板的维度，可调整对比条款后重试。</p>';
     h += '</section>';
+    // 按需模型辅助分析（默认空 slot，点击且确认后才写入结果）
+    h += '<section class="cmp-risk-sec cmp-ai-sec"><h4>模型辅助分析（按需）</h4><p class="cmp-risk-sub">上方本地规则分析已就绪；模型辅助仅在点击并确认后调用。</p>' +
+      '<div class="lg-ai-ops"><button type="button" class="lr-link-btn ai-entry-btn" data-ai-run="clause_risk">用所选模型辅助分析 A/B 差异</button><button type="button" class="lr-link-btn ai-set-link" data-ai-open-settings="1">模型设置</button></div>' +
+      '<div class="cmp-ai-slot" data-cmp-ai-slot="1"></div></section>';
     // 主题模式底部：保留原有起草练习（runDraftCheck）与横向深度解析
     if (!ctx.isCustom && ctx.topic) {
       h += '<section class="cmp-risk-sec cmp-risk-extra-sec"><details class="cmp-drawer-draft-fold"><summary>起草修改练习 ▾</summary><div class="cmp-drawer-draft-body">' + renderClauseExtraHTML(ctx.topic) + '</div></details></section>';
@@ -8196,7 +8556,9 @@ return {
       (sigVal ? briefTextOrListHTML(sigVal, "cbs-brief-zh") : '<p class="cbs-brief-zh">本篇暂无裁判意义补充说明。</p>') +
     '</div></details>';
 
-    html += briefSourceSecHTML(doc) + '</div>';
+    html += briefSourceSecHTML(doc) +
+      '<div class="brief-ai-sec"><div class="cbs-block-label">按需模型辅助</div><div class="lg-ai-ops"><button type="button" class="lr-link-btn ai-entry-btn" data-ai-run="case_brief">用模型辅助解释本组要素（按需）</button><button type="button" class="lr-link-btn ai-set-link" data-ai-open-settings="1">模型设置</button></div><div class="case-ai-slot" data-case-ai-slot="1"></div></div>' +
+    '</div>';
     return html;
   }
 

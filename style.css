@@ -2593,3 +2593,46 @@ ins.cmp-ins{background:#e6f2eb;color:#1f5a3f;text-decoration:underline;text-unde
   #view-cases .cc-issues-line,#view-cases .cc-cat-cell{display:none}
   #view-cases .cc-ops-cell{position:absolute;right:2px;bottom:10px}
 }
+
+
+/* ==================== Phase 2 Task 4：统一 AI 入口与确认/设置弹窗（无渐变、克制细线） ==================== */
+.lg-ai-ops{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:8px;padding-top:7px;border-top:1px dashed var(--line)}
+.lg-ai-ops .ai-entry-btn{font-size:12px;color:var(--green);font-weight:600;text-align:left}
+.lg-ai-ops .ai-set-link{font-size:11.5px;color:var(--muted);margin-left:auto}
+.ai-result-box{margin-top:8px;padding:8px 10px;background:#f5f6f3;border-left:2px solid var(--green);font-size:12px;line-height:1.7;color:var(--ink)}
+.ai-err-result{border-left-color:var(--err);background:#faf5f4}
+.ai-res-meta{font-size:11px;font-weight:600;color:var(--muted);margin-bottom:4px;line-height:1.5}
+.ai-result-box .ai-res-p{margin:0 0 6px;font-size:12.5px;line-height:1.75;color:var(--ink);word-break:break-word;white-space:pre-wrap}
+.ai-local-list{margin:4px 0 6px;padding-left:16px;font-size:12px;line-height:1.65}
+.ai-res-foot{font-size:11px;color:var(--muted);margin-top:6px;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.ai-res-tokens{font-size:11px;color:var(--muted);margin-top:6px;padding-top:5px;border-top:1px dashed var(--line)}
+.ai-cancel-note{margin-top:6px;font-size:11.5px;color:var(--muted);display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.cmp-ai-sec .cmp-ai-slot:empty{display:none}
+.case-ai-slot:empty,.lg-ai-slot:empty{display:none}
+.brief-ai-sec{padding:10px 2px 6px;border-top:1px solid var(--line)}
+.brief-ai-sec .lg-ai-ops{border-top:0;margin-top:4px;padding-top:0}
+.lr-pref-ai-row{border-top:1px solid var(--line);margin-top:6px;padding-top:8px;justify-content:space-between}
+
+.ai-modal-mask{position:fixed;inset:0;background:rgba(22,34,46,.32);z-index:240;display:flex;align-items:center;justify-content:center;padding:14px;box-sizing:border-box}
+.ai-modal-mask[hidden]{display:none!important}
+.ai-modal{width:min(460px,100%);max-height:88vh;overflow-y:auto;background:var(--surface,#fff);border:1px solid var(--line);border-radius:6px;box-shadow:0 8px 28px rgba(22,34,46,.14);color:var(--ink)}
+.ai-modal-head{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 10px;border-bottom:1px solid var(--line)}
+.ai-modal-head h3{margin:0;font-size:16px;font-weight:600;color:var(--ink)}
+.ai-modal-x{border:0;background:none;font-size:20px;line-height:1;color:var(--muted);cursor:pointer;padding:2px 4px}
+.ai-modal-body{padding:12px 16px 6px;font-size:13px}
+.ai-set-sec{margin-bottom:14px}
+.ai-set-title{font-size:12.5px;font-weight:600;color:var(--ink);margin-bottom:6px}
+.ai-set-opt{display:flex;align-items:flex-start;gap:8px;padding:8px 10px;margin-bottom:6px;background:#f7f6f2;border-radius:4px;cursor:pointer}
+.ai-set-opt input{margin-top:3px;flex-shrink:0}
+.ai-set-opt b{display:block;font-size:13px;font-weight:600;color:var(--ink)}
+.ai-set-opt small{display:block;font-size:11.5px;color:var(--muted);margin-top:2px;line-height:1.5}
+.ai-set-provider-sel{width:100%;height:34px;font-size:13px}
+.ai-set-hint{margin:6px 0 0;font-size:12px;color:var(--muted);line-height:1.65}
+.ai-cf-dl{display:grid;grid-template-columns:72px minmax(0,1fr);gap:5px 10px;margin:0 0 10px;font-size:12.5px}
+.ai-cf-dl dt{color:var(--muted)}.ai-cf-dl dd{margin:0;color:var(--ink);font-weight:500}
+.ai-cf-preview{padding:7px 9px;background:#f6f5f1;font-size:12px;line-height:1.6;color:var(--ink-2);max-height:90px;overflow:hidden;margin-bottom:10px;word-break:break-word}
+.ai-cf-note{margin:6px 0;font-size:12px;line-height:1.65;color:var(--ink-2)}
+.ai-modal-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 16px 14px;border-top:1px solid var(--line);flex-wrap:wrap}
+.ai-cf-foot{justify-content:flex-end}
+.ai-foot-note{font-size:11px;color:var(--muted)}
+.ai-modal-foot .btn-solid,.ai-modal-foot .btn-outline{margin-left:4px}
