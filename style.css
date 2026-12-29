@@ -2637,6 +2637,21 @@ ins.cmp-ins{background:#e6f2eb;color:#1f5a3f;text-decoration:underline;text-unde
 .ai-foot-note{font-size:11px;color:var(--muted)}
 .ai-modal-foot .btn-solid,.ai-modal-foot .btn-outline{margin-left:4px}
 
+/* Phase 2 Task 6：全站交互反馈与移动端触控一致性 */
+.toast{max-width:calc(100vw - 32px);text-align:center;word-break:break-word;line-height:1.5}
+.dash-stats-details>summary{min-height:42px;display:flex;align-items:center}
+button:focus-visible,.text-action:focus-visible,.lr-link-btn:focus-visible{outline:2px solid var(--green-2);outline-offset:2px}
+@media (hover:none),(max-width:720px){
+  .case-go-btn,.text-action,.cmp-analysis-toggle,.shelf-bm-star,
+  .dash-hist-row .lr-link-btn,.seg-btn{
+    min-height:34px;display:inline-flex;align-items:center;padding:6px 6px;margin:-4px -6px;
+  }
+  .shelf-bm-star{min-width:34px;justify-content:center;font-size:17px}
+  .seg-btn{margin:0;justify-content:center;padding:4px 8px}
+  .toast{bottom:calc(18px + env(safe-area-inset-bottom,0px));left:16px;right:16px;transform:none}
+  .dash-stats-details>.block{padding:14px 10px}
+}
+
 /* Phase 2 Task 5：学习中心待办、收藏文献联动与统一历史 */
 .dash-stats-details{margin:0 0 24px;border:1px solid var(--line);background:var(--surface)}
 .dash-stats-details>summary{cursor:pointer;padding:11px 14px;font-size:13px;font-weight:600;color:var(--ink-2);list-style:none;user-select:none}
