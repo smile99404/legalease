@@ -1814,7 +1814,7 @@ return {
       lastDocId: "", lastDocView: "reading",
       masteredTerms: {}, docProgress: {}, bookmarkedDocs: {}, activity: {}, draftingDrafts: {}, researchBookmarks: {},
       paraNotes: {}, sentBookmarks: {},
-      quizHistory: [],
+      quizHistory: [], learningHistory: [],
       practiceLog: { clauseDrafts: {}, clauseCompleted: {}, briefClozeBest: {}, drafting: {}, vocabTests: 0 }
     };
   }
@@ -1840,6 +1840,7 @@ return {
     if (!Array.isArray(base.wrong)) base.wrong = [];
     if (!Array.isArray(base.custom)) base.custom = [];
     if (!Array.isArray(base.quizHistory)) base.quizHistory = [];
+    if (!Array.isArray(base.learningHistory)) base.learningHistory = [];
     if (!base.wordHighlight) base.wordHighlight = { enabled: true, hideMastered: true };
     if (!base.readerPrefs) base.readerPrefs = { mode: "bi", fontSize: 16, lineHeight: 1.85, tocOpen: false, asideOpen: false };
     if (base.readerPrefs.mode === "parallel") base.readerPrefs.mode = "bi";
@@ -1963,6 +1964,16 @@ return {
       });
     hist.sort(function (a, b) { return (b.at || 0) - (a.at || 0); });
     out.quizHistory = hist.slice(0, 20);
+    // 统一学习历史：两设备按事件指纹去重，保留最近 60 条真实操作
+    var hseen = {}, lhist = [];
+    (Array.isArray(local.learningHistory) ? local.learningHistory : []).concat(Array.isArray(remote.learningHistory) ? remote.learningHistory : [])
+      .forEach(function (ev) {
+        if (!ev || !ev.mod || !ev.action) return;
+        var hk = String(ev.at || 0) + "|" + ev.mod + "|" + ev.action + "|" + String(ev.label || "") + "|" + JSON.stringify(ev.ref || null);
+        if (!hseen[hk]) { hseen[hk] = true; lhist.push(ev); }
+      });
+    lhist.sort(function (a, b) { return (b.at || 0) - (a.at || 0); });
+    out.learningHistory = lhist.slice(0, 60);
     // 自定义导入词条按 id 合并
     var cmap = {}, clist = [];
     (Array.isArray(remote.custom) ? remote.custom : []).concat(Array.isArray(local.custom) ? local.custom : [])
@@ -2093,6 +2104,21 @@ return {
     e[field] = (Number(e[field]) || 0) + (n == null ? 1 : n);
     saveState();
   }
+  // 真实学习事件时间线：只记录用户实际发生的动作，供学习中心待办与统一历史使用
+  function pushLearningEvent(mod, action, label, ref) {
+    var ev = {
+      at: Date.now(), mod: mod, action: action,
+      label: String(label || "").slice(0, 120),
+      ref: ref || null
+    };
+    state.learningHistory = Array.isArray(state.learningHistory) ? state.learningHistory : [];
+    var last = state.learningHistory[0];
+    if (last && last.mod === mod && last.action === action && last.label === ev.label &&
+        JSON.stringify(last.ref || null) === JSON.stringify(ev.ref || null) &&
+        ev.at - (Number(last.at) || 0) < 1500) return;
+    state.learningHistory.unshift(ev);
+    if (state.learningHistory.length > 60) state.learningHistory.length = 60;
+  }
 
   function isTermMastered(low) {
     low = String(low || "").toLowerCase();
@@ -2113,7 +2139,10 @@ return {
       var e = state.wordbook[k];
       if (e && (k === low || String(e.surface || "").toLowerCase() === low || String(e.lemma || "").toLowerCase() === low)) e.mastered = !!flag;
     });
-    if (flag && !was) recordActivity("termsMastered", 1);
+    if (flag && !was) {
+      pushLearningEvent("terms", "master", "标记掌握术语：" + low, null);
+      recordActivity("termsMastered", 1);
+    }
     saveState();
     $$("[data-master-term]").forEach(function (b) {
       if (b.getAttribute("data-master-term").toLowerCase() === low) {
@@ -2338,6 +2367,7 @@ return {
     var key = r.lemma || cleanWord(surface);
     if (state.wordbook[key]) {
       delete state.wordbook[key];
+      pushLearningEvent("wordbook", "remove", "移出生词本：" + key, null);
       saveState(); afterWordbookChange();
       toast("已移出生词本");
       syncTermActionButtons(surface);
@@ -2363,6 +2393,8 @@ return {
       docTitle: cInfo.docTitle || activeDocTitleFor(cInfo.docId) || "点词收藏",
       addedAt: Date.now(), mastered: false, reviewCount: 0
     };
+    pushLearningEvent("wordbook", "add", "加入生词本：" + key,
+      cInfo.docId ? { docId: cInfo.docId, secIndex: cInfo.secIndex, paraIndex: cInfo.paraIndex } : null);
     recordActivity("wordsAdded", 1);
     saveState(); afterWordbookChange();
     toast("已加入生词本：" + key);
@@ -3061,6 +3093,9 @@ return {
     renderDashWeekChart();
     renderDashWeakBlocks();
     renderDashReviewActions();
+    renderDashTodos();
+    renderDashDocLinks();
+    renderDashHistory();
   }
   function levelOf(id) {
     var p = state.progress[id]; if (!p) return "new";
@@ -3218,8 +3253,124 @@ return {
       '<button type="button" class="dash-act-card" data-dash-act="vocab-quiz"><b>词汇三题型专项测试</b><span>跳转 01 术语学习「词汇测试」页签（24/24/24 题）</span></button>' +
       '<button type="button" class="dash-act-card" data-dash-act="resume-doc"><b>继续未读完的文献</b><span>打开最近有阅读进度且未读完（pct 1–94）的文献位置</span></button>';
   }
+  // ---------- Phase 2 Task 5：学习进度待办、文献收藏联动、统一学习历史 ----------
+  var DASH_MOD_ZH = { reading: "文献", wordbook: "生词本", terms: "术语", train: "实战", clauses: "合同", cases: "判例" };
+  function dashFmtTime(ts) {
+    var d = new Date(Number(ts) || 0);
+    if (isNaN(d.getTime())) return "—";
+    function p2(x) { return x < 10 ? "0" + x : String(x); }
+    return (d.getMonth() + 1) + "/" + d.getDate() + " " + p2(d.getHours()) + ":" + p2(d.getMinutes());
+  }
+  function renderDashTodos() {
+    var box = $("#dashTodos"); if (!box) return;
+    var dp = state.docProgress || {}, unread = [], caseRead = 0;
+    Object.keys(dp).forEach(function (k) {
+      var p = dp[k]; if (!p) return;
+      var pct = Number(p.pct) || 0;
+      if (pct > 0 && pct < 95) unread.push({ docId: k, pct: pct, updatedAt: Number(p.updatedAt) || 0 });
+      if (/^K\d+/.test(k) && pct > 0) caseRead++;
+    });
+    unread.sort(function (a, b) { return b.updatedAt - a.updatedAt; });
+    var drafts = state.practiceLog && state.practiceLog.clauseDrafts ? state.practiceLog.clauseDrafts : {};
+    var done = state.practiceLog && state.practiceLog.clauseCompleted ? state.practiceLog.clauseCompleted : {};
+    var pendingDrafts = Object.keys(drafts).filter(function (k) { return String(drafts[k] || "").trim() && !done[k]; });
+    var rows = [];
+    if (unread.length) {
+      rows.push({ title: "继续未读完的文献", desc: "共 " + unread.length + " 篇 · 最近：" + (activeDocTitleFor(unread[0].docId) || unread[0].docId).slice(0, 28) + "（" + unread[0].pct + "%）", act: "resume-doc", btn: "继续" });
+    }
+    if (pendingDrafts.length) {
+      rows.push({ title: "合同条款改写待自检", desc: "已保存草稿但尚未完成自检：" + pendingDrafts.slice(0, 3).join("、") + (pendingDrafts.length > 3 ? " 等" : ""), act: "goto-clauses", btn: "前往" });
+    }
+    if (caseRead) {
+      rows.push({ title: "判例研读进度", desc: "已开始阅读 " + caseRead + " 篇英文判决，可继续对照 Brief 五要素", act: "goto-cases", btn: "查看" });
+    }
+    var bms = Object.keys(state.bookmarkedDocs || {}).filter(function (k) { return !!state.bookmarkedDocs[k]; });
+    var linked = bms.filter(function (id) { return wordbookEntries().some(function (e) { return e.docId === id; }) || activeParaNotesForDoc(id).length > 0; });
+    if (bms.length > linked.length) {
+      rows.push({ title: "收藏文献待关联词汇或笔记", desc: "已收藏 " + bms.length + " 篇，其中 " + (bms.length - linked.length) + " 篇尚未在该文献中收藏生词或写笔记", act: "goto-reading", btn: "去阅读" });
+    }
+    if (!rows.length) {
+      rows.push({ title: "暂无待办", desc: "阅读一篇真实法律文献后，未读完进度、收藏生词与笔记会自动汇总到这里", act: "goto-reading", btn: "去阅览室" });
+    }
+    box.innerHTML = rows.map(function (r) {
+      return '<div class="dash-todo-row" data-todo="' + esc(r.act) + '"><div class="dash-todo-main"><b>' + esc(r.title) + '</b><span>' + esc(r.desc) + '</span></div>' +
+        '<button type="button" class="btn-outline btn-sm" data-dash-act="' + esc(r.act) + '">' + esc(r.btn) + ' →</button></div>';
+    }).join("");
+  }
+  function renderDashDocLinks() {
+    var box = $("#dashDocLinks"); if (!box) return;
+    var bm = state.bookmarkedDocs || {}, ids = Object.keys(bm).filter(function (k) { return !!bm[k]; });
+    ids.sort(function (a, b) { return (Number(bm[b]) || 0) - (Number(bm[a]) || 0); });
+    if (!ids.length) {
+      box.innerHTML = '<p class="dash-empty-note">尚未收藏文献。在文献阅览室点「收藏」后，这里会汇总该文献的生词与段落笔记，点击可直接跳转原文。</p>';
+      return;
+    }
+    var wb = wordbookEntries();
+    box.innerHTML = ids.slice(0, 8).map(function (id) {
+      var di = docIndexById(id);
+      var title = (di && (di.titleZh || di.title)) || activeDocTitleFor(id) || id;
+      var words = wb.filter(function (e) { return e.docId === id; });
+      var notes = activeParaNotesForDoc(id);
+      var pct = Number((state.docProgress[id] || {}).pct) || 0;
+      return '<div class="dash-doc-row" data-doc-id="' + esc(id) + '">' +
+        '<div class="dash-doc-main"><b>' + esc(title) + '</b>' +
+        '<span>' + esc(id) + ' · 阅读进度 ' + pct + '% · 关联生词 ' + words.length + ' · 段落笔记 ' + notes.length + '</span></div>' +
+        '<div class="dash-doc-ops">' +
+        '<button type="button" class="btn-outline btn-sm" data-dash-open-doc="' + esc(id) + '">打开原文</button>' +
+        (words.length ? '<button type="button" class="btn-outline btn-sm" data-dash-doc-words="' + esc(id) + '">关联生词 ' + words.length + '</button>' : '') +
+        (notes.length ? '<button type="button" class="btn-outline btn-sm" data-dash-doc-note="' + esc(id) + '">首条笔记 ↗</button>' : '') +
+        '</div></div>';
+    }).join("") + (ids.length > 8 ? '<p class="dash-real-note">仅显示最近收藏的 8 篇，共 ' + ids.length + ' 篇。</p>' : '');
+  }
+  function renderDashHistory() {
+    var box = $("#dashHistoryList"); if (!box) return;
+    var list = Array.isArray(state.learningHistory) ? state.learningHistory.slice(0, 8) : [];
+    if (!list.length) {
+      box.innerHTML = '<p class="dash-empty-note">暂无学习记录。收藏文献、加入生词本、写段落笔记、完成练习后，这里会按真实时间形成统一历史。</p>';
+      return;
+    }
+    box.innerHTML = list.map(function (ev, i) {
+      var ref = ev.ref || {}, canLocate = !!(ref.docId || ref.topic || ev.mod === "train");
+      return '<div class="dash-hist-row" data-hist-idx="' + i + '">' +
+        '<span class="dash-hist-time">' + esc(dashFmtTime(ev.at)) + '</span>' +
+        '<span class="dash-hist-mod">' + esc(DASH_MOD_ZH[ev.mod] || ev.mod) + '</span>' +
+        '<span class="dash-hist-label">' + esc(ev.label || ev.action) + '</span>' +
+        (canLocate ? '<button type="button" class="lr-link-btn" data-dash-hist="' + i + '">定位 →</button>' : '') +
+        '</div>';
+    }).join("");
+  }
   function onDashActionClick(e) {
     if (!e.target || !e.target.closest) return;
+    var od = e.target.closest("[data-dash-open-doc]");
+    if (od) { openDocAt(od.getAttribute("data-dash-open-doc"), null, null, null, "reading"); return; }
+    var dw = e.target.closest("[data-dash-doc-words]");
+    if (dw) {
+      wbFilter.docId = dw.getAttribute("data-dash-doc-words") || "all";
+      wbFilter.status = "all"; wbFilter.q = "";
+      go("wordbook");
+      return;
+    }
+    var dn = e.target.closest("[data-dash-doc-note]");
+    if (dn) {
+      var did = dn.getAttribute("data-dash-doc-note"), notes = activeParaNotesForDoc(did);
+      if (notes.length) openDocAt(did, notes[0].si, notes[0].pi, null, "reading");
+      return;
+    }
+    var hi = e.target.closest("[data-dash-hist]");
+    if (hi) {
+      var idx = Number(hi.getAttribute("data-dash-hist"));
+      var ev = (state.learningHistory || [])[idx], ref = ev && ev.ref ? ev.ref : {};
+      if (!ev) return;
+      if (ref.docId) {
+        var origin = /^K\d+/.test(ref.docId) ? "cases" : "reading";
+        openDocAt(ref.docId, ref.secIndex != null ? ref.secIndex : 0, ref.paraIndex != null ? ref.paraIndex : 0, null, origin);
+      } else if (ref.topic) { go("clauses"); }
+      else if (ref.modeSource === "wordbook") { go("wordbook"); }
+      else if (ev.mod === "train") { go("train"); }
+      else if (ev.mod === "clauses") { go("clauses"); }
+      else if (ev.mod === "cases") { go("cases"); }
+      return;
+    }
     var rw = e.target.closest("[data-dash-review-word]");
     if (rw) {
       var key = rw.getAttribute("data-dash-review-word") || "";
@@ -3264,7 +3415,9 @@ return {
         var c = cands[0], sec = c.p.lastSec != null ? Number(c.p.lastSec) : 0;
         openDocAt(c.docId, isNaN(sec) ? 0 : sec, 0, null, null);
       } else { toast("暂无未读完的文献进度，已为你打开阅览室书目"); go("reading"); }
-    }
+    } else if (act === "goto-clauses") { go("clauses"); }
+    else if (act === "goto-cases") { go("cases"); }
+    else if (act === "goto-reading") { go("reading"); }
   }
 
   // ---------- 第二阶段：法律英语写作实验室（Legal Drafting Lab） ----------
@@ -4123,6 +4276,7 @@ return {
     if (!obj.text.trim()) obj.deleted = true;
     state.paraNotes = state.paraNotes || {};
     state.paraNotes[paraNoteKey(docId, si, pi)] = obj;
+    if (obj.text.trim()) pushLearningEvent("reading", "note", "段落笔记：" + activeDocTitleFor(docId), { docId: docId, secIndex: si, paraIndex: pi });
     saveState();
     refreshParaNoteMarkers();
   }
@@ -4194,6 +4348,7 @@ return {
       docTitle: prev.docTitle || activeDocTitleFor(docId) || docId,
       createdAt: prev.createdAt || now, updatedAt: now
     };
+    if (!prev.createdAt) pushLearningEvent("reading", "sent_save", "收藏句子：" + activeDocTitleFor(docId), { docId: docId, secIndex: si, paraIndex: pi });
     saveState();
     updateSentBmBadges();
     if (currentView === "wordbook" && wbFilter.status === "sentences") renderWordbook();
@@ -7608,6 +7763,9 @@ return {
         explanations: q.explanations || [], summaryZh: q.summaryZh || "", sourceRef: q.sourceRef || null,
         wrongCount: (prevW ? prevW.wrongCount || 1 : 0) + 1, streakRight: 0, lastAt: Date.now()
       };
+      var sr = q.sourceRef || {};
+      pushLearningEvent("train", "wrong", "实战错题：" + (q.target || qid) + (q.topic ? " · " + q.topic : ""),
+        sr.docId ? { docId: sr.docId, secIndex: sr.secIndex, paraIndex: sr.paraIndex, topic: q.topic } : (q.topic ? { topic: q.topic } : null));
       quiz.runWrong.push({ q: q, chosen: i });
     } else if (state.quizWrong[qid]) {
       var wObj = state.quizWrong[qid];
@@ -7697,6 +7855,8 @@ return {
         queue: quiz.queue, chosenMap: quiz.chosenMap
       });
       if (state.quizHistory.length > 20) state.quizHistory.length = 20;
+      pushLearningEvent("train", "quiz", "实战训练 " + quiz.correct + "/" + quiz.queue.length,
+        quiz.modeSource ? { modeSource: quiz.modeSource } : null);
       saveState();
     }
     quiz.examRevealed = true;
@@ -8130,8 +8290,15 @@ return {
     if (!docId) return;
     state.bookmarkedDocs = state.bookmarkedDocs || {};
     var onFlag = !state.bookmarkedDocs[docId];
-    if (onFlag) { state.bookmarkedDocs[docId] = Date.now(); toast("已收藏该文献"); }
-    else { delete state.bookmarkedDocs[docId]; toast("已取消收藏"); }
+    if (onFlag) {
+      state.bookmarkedDocs[docId] = Date.now();
+      pushLearningEvent("reading", "bookmark", "收藏文献：" + activeDocTitleFor(docId), { docId: docId });
+      toast("已收藏该文献");
+    } else {
+      delete state.bookmarkedDocs[docId];
+      pushLearningEvent("reading", "unbookmark", "取消收藏：" + activeDocTitleFor(docId), { docId: docId });
+      toast("已取消收藏");
+    }
     saveState();
     syncReaderBookmarkBtn();
     if (currentView === "reading" && !(reader && reader.docId && $("#readerHost") && !$("#readerHost").hidden)) renderShelf();
@@ -8151,12 +8318,19 @@ return {
     var id = reader.docId;
     var maxTop = sc.scrollHeight - sc.clientHeight;
     var ratio = maxTop <= 8 ? 1 : Math.min(1, Math.max(0, sc.scrollTop / maxTop));
-    var pct = Math.round(ratio * 100);
     var lp = currentTopParaPos();
     reader.lastPara = lp;
     var lastSec = lp.si != null ? lp.si : (reader.secCur || 0);
     state.docProgress = state.docProgress || {};
+    var prevPct = Number((state.docProgress[id] || {}).pct) || 0;
+    // 进度取历史最高值（避免刷新初期滚动位置尚未恢复时把已完成进度清零）；滚动位置单独保存用于精确续读
+    var pct = Math.max(prevPct, Math.round(ratio * 100));
     state.docProgress[id] = { pct: pct, lastSec: lastSec, lastPara: lp, scrollRatio: Math.round(ratio * 10000) / 10000, updatedAt: Date.now() };
+    if (prevPct === 0 && pct > 0) {
+      pushLearningEvent("reading", "start", "开始阅读：" + activeDocTitleFor(id), { docId: id, secIndex: lastSec, paraIndex: lp.pi });
+    } else if (prevPct < 80 && pct >= 80) {
+      pushLearningEvent("reading", "finish", "读完文献：" + activeDocTitleFor(id), { docId: id, secIndex: lastSec, paraIndex: lp.pi });
+    }
 
     var act = ensureTodayActivity();
     act._docs = act._docs || {};
@@ -8693,6 +8867,7 @@ return {
     st.per = per; st.graded = true; st.score = score;
     var bestObj = state.practiceLog.briefClozeBest || (state.practiceLog.briefClozeBest = {});
     if (bestObj[doc.id] == null || score > bestObj[doc.id]) bestObj[doc.id] = score;
+    pushLearningEvent("cases", "brief", "判例 Brief 练习：" + doc.id + " " + score + "/" + list.length, { docId: doc.id });
     saveState();
     recordActivity("practiceDone", 1);
     renderReaderAside(true);
@@ -8933,6 +9108,7 @@ return {
     var prevC = state.practiceLog.clauseCompleted[tid] || {};
     var itemsMap = prevC.items && typeof prevC.items === "object" ? prevC.items : {};
     state.practiceLog.clauseCompleted[tid] = { items: itemsMap, doneAt: Date.now() };
+    pushLearningEvent("clauses", "complete", "合同条款改写自检：" + tid, { topic: tid });
     saveState();
     recordActivity("practiceDone", 1);
 

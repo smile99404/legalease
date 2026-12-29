@@ -155,7 +155,7 @@
         <div class="page-intro compact">
           <div class="eyebrow">PERSONAL LEARNING · 个人学习中心</div>
           <h1>个人学习中心</h1>
-          <p class="intro-desc">涉外法治能力构建平台 · 以真实法律文本为中心：下方所有统计与图表均实时汇总自本机真实学习记录（localStorage），不生成任何模拟或历史补造数据。</p>
+          <p class="intro-desc">以真实学习记录为中心：待办、收藏文献关联与最近记录优先展示；累计统计与图表按需展开，不生成模拟数据。</p>
         </div>
 
         <div class="block" id="dashContinueBlock" hidden>
@@ -165,6 +165,29 @@
             <button class="btn-solid btn-sm" id="dashContinueBtn">回到原文 →</button>
           </div>
         </div>
+
+        <div class="block" id="dashTodoBlock">
+          <div class="block-head"><h2>学习进度与待办</h2><span class="block-note">仅汇总真实学习记录</span></div>
+          <div class="dash-todos" id="dashTodos"></div>
+        </div>
+
+        <div class="block" id="dashReviewBlock">
+          <div class="block-head"><h2>复习入口</h2><span class="block-note">一键直达当前最需要复习的内容</span></div>
+          <div class="dash-review-actions" id="dashReviewActions"></div>
+        </div>
+
+        <div class="block" id="dashDocLinksBlock">
+          <div class="block-head"><h2>收藏文献 · 词汇与笔记</h2><span class="block-note">文献、生词本与段落笔记同源关联</span></div>
+          <div id="dashDocLinks"></div>
+        </div>
+
+        <div class="block" id="dashHistoryBlock">
+          <div class="block-head"><h2>最近学习记录</h2><span class="block-note">按真实操作时间倒序</span></div>
+          <div id="dashHistoryList" class="dash-history-list"></div>
+        </div>
+
+        <details class="dash-stats-details" id="dashStatsDetails">
+          <summary>学习统计详情（累计概览 · 近 7 天 · 错题与薄弱词）</summary>
 
         <div class="metric-strip metric-strip-plain">
           <div class="metric"><span class="metric-num" id="statTotal">110</span><span class="metric-label">法律英语核心术语</span></div>
@@ -193,10 +216,7 @@
           </div>
         </div>
 
-        <div class="block" id="dashReviewBlock">
-          <div class="block-head"><h2>个性化复习入口</h2><span class="block-note">一键直达当前最需要复习的内容</span></div>
-          <div class="dash-review-actions" id="dashReviewActions"></div>
-        </div>
+        </details>
 
         <div class="block">
           <div class="block-head"><h2>功能模块</h2><span class="block-note">点击任一模块直接进入学习</span></div>
