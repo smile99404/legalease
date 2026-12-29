@@ -379,23 +379,21 @@
       <!-- ========== 04 判例研读 ========== -->
       <section class="view lr-page-view" id="view-cases" data-view="cases">
         <div id="caseIndexView">
-          <div class="lr-shelf-head">
+          <div class="lr-shelf-head case-shelf-head">
             <div>
               <h1 class="lr-shelf-title">判例研读</h1>
-              <p class="lr-shelf-desc">阅读判决连续英文原文，结合五步案例 Brief 梳理事实、争点、规则与裁判意义。</p>
+              <p class="lr-shelf-desc">精选英文判决原文，结合 Facts / Issues / Rules / Reasoning / Holding 五要素研读。</p>
             </div>
           </div>
           <div class="case-toolbar-v2">
-            <div class="segmented" id="caseViewMode">
-              <button class="seg active" data-cmode="full">全文研读</button>
-              <button class="seg" data-cmode="table">简表索引</button>
+            <div class="search-field case-search-field"><span>⌕</span><input type="text" id="caseSearch" placeholder="搜索案名、法院、争点…" aria-label="搜索判例" autocomplete="off"></div>
+            <select id="caseCategory" class="select-field" aria-label="判例分类"></select>
+            <select id="caseYear" class="select-field" aria-label="判例年份"></select>
+            <div class="segmented" id="caseViewMode" role="group" aria-label="判例列表视图">
+              <button type="button" class="seg active" data-cmode="table">简表</button>
+              <button type="button" class="seg" data-cmode="full">全文研读</button>
             </div>
-            <div class="filter-bar">
-              <div class="search-field"><span>⌕</span><input type="text" id="caseSearch" placeholder="搜索案名、法院、争点、案号或导读…" autocomplete="off"></div>
-              <select id="caseCategory" class="select-field" aria-label="判例分类"></select>
-              <select id="caseYear" class="select-field" aria-label="年份"></select>
-              <span class="filter-count" id="caseCount"></span>
-            </div>
+            <span class="filter-count" id="caseCount"></span>
           </div>
           <div class="case-full-list" id="caseFullList"></div>
           <div class="case-table-wrap" id="caseTableWrap" hidden>

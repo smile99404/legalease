@@ -2454,3 +2454,142 @@ ins.cmp-ins{background:#e6f2eb;color:#1f5a3f;text-decoration:underline;text-unde
   .cmp-custom-cols .cmp-cc-coltag{font-size:11px}
   .cmp-risk-drawer{width:100vw;max-width:100vw;left:0;border-left:0;padding-left:14px;padding-right:14px}
 }
+
+
+/* ==================== Phase 2 Task 3：判例研读简洁化与 Brief 五要素面板 ==================== */
+#view-cases .case-shelf-head{padding:14px 0 10px;margin-bottom:10px;border-bottom:1px solid var(--line)}
+#view-cases .case-shelf-head .lr-shelf-title{font-size:22px;font-weight:600}
+#view-cases .case-shelf-head .lr-shelf-desc{font-size:12px;line-height:1.5}
+.case-toolbar-v2{display:flex;align-items:center;flex-wrap:nowrap;gap:8px;height:40px;margin-bottom:10px;box-sizing:border-box}
+.case-toolbar-v2 .case-search-field{flex:1 1 auto;min-width:120px;height:32px;padding:0 10px;gap:6px}
+.case-toolbar-v2 .case-search-field>span{font-size:14px}
+.case-toolbar-v2 .case-search-field input{font-size:12.5px;height:100%}
+.case-toolbar-v2 #caseCategory{flex:0 1 152px;min-width:96px;max-width:160px;height:32px;padding:2px 8px;font-size:12px;margin:0}
+.case-toolbar-v2 #caseYear{flex:0 0 110px;width:110px;min-width:96px;height:32px;padding:2px 6px;font-size:12px;margin:0}
+.case-toolbar-v2 .segmented{margin:0;height:32px;flex-shrink:0;border-radius:var(--radius);box-sizing:border-box}
+.case-toolbar-v2 .seg{display:inline-flex;align-items:center;padding:0 10px;font-size:12px;line-height:1;height:100%;box-sizing:border-box}
+.case-toolbar-v2 .filter-count{margin-left:0;font-family:inherit;font-size:12px;color:var(--muted);white-space:nowrap;flex-shrink:0}
+
+#caseTableWrap.case-table-wrap{border:0;border-radius:0;border-top:1px solid var(--line);background:transparent;overflow-x:visible}
+#caseTableWrap .data-table th{padding:8px 10px;background:transparent;border-bottom:1px solid var(--line);font-size:11px}
+#caseTableWrap .data-table td{padding:10px;border-bottom:1px solid var(--line);vertical-align:middle;line-height:1.5}
+#caseTableWrap tr.case-tr{cursor:pointer;transition:background-color .12s}
+#caseTableWrap tr.case-tr:hover{background:#f4f7f5}
+#caseTableWrap tr.case-tr:focus-visible{outline:2px solid var(--green);outline-offset:-2px}
+#view-cases .case-name-zh{font-size:13.5px;font-weight:600;color:var(--ink);line-height:1.45;font-family:var(--sans,inherit)}
+#view-cases .case-name-en{font-family:var(--font-reader-en);font-style:italic;font-size:12px;color:var(--muted);line-height:1.4;margin-top:2px}
+.case-mobile-meta{display:none}
+.case-go-btn{border:0;background:none;color:var(--green);font-size:12.5px;padding:2px 0;white-space:nowrap;cursor:pointer;font-weight:600}
+.case-tr:hover .case-go-btn{text-decoration:underline}
+#caseFullList.case-full-list{border-top:1px solid var(--line);background:transparent}
+#view-cases .case-row-v2{border-bottom:1px solid var(--line);border-top:0;gap:14px;padding:12px 8px}
+.cc-cat-plain{font-size:12px;color:var(--ink-2)}
+.cc-wc-plain{font-family:var(--mono);font-size:11.5px;color:var(--muted)}
+#legacyCasesBox{border:0;background:transparent;margin-top:12px;padding:0}
+#legacyCasesBox .legacy-cases{margin-top:6px;border-top:1px solid var(--line);padding-top:8px;border-bottom:0;background:transparent}
+#legacyCasesBox .legacy-cases summary{font-size:12.5px;color:var(--muted);font-weight:600;padding:4px 0}
+#view-cases .lrh-case-court{color:var(--ink-2);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* Brief 五要素手风琴（无厚框，底线分隔） */
+.brief-v3-wrap{padding:4px 10px 16px}
+.brief-lexi-note{font-size:11px;color:var(--muted);line-height:1.5;padding:2px 2px 8px;border-bottom:1px solid var(--line);margin-bottom:4px}
+.case-brief-sec{border:0;border-bottom:1px solid var(--line);background:transparent}
+.case-brief-sec>summary{cursor:pointer;padding:9px 2px;color:var(--ink)}
+.case-brief-sec>summary:hover{background:#f6f7f4}
+.cbs-sum-in{display:inline-block;width:calc(100% - 16px);vertical-align:top}
+.cbs-sum-top{display:flex;align-items:center;flex-wrap:wrap;gap:5px}
+.cbs-title-zh{font-size:13px;font-weight:600;color:var(--ink)}
+.cbs-title-en{font-size:10.5px;font-family:var(--mono);color:var(--muted);letter-spacing:.03em;text-transform:uppercase}
+.cbs-status{margin-left:auto;font-size:11px;white-space:nowrap;font-weight:400}
+.cbs-status.is-anchored{color:var(--green)}
+.cbs-status.is-unanchored{color:var(--err)}
+.cbs-sum-preview{display:block;font-size:11px;color:var(--muted);margin-top:3px;line-height:1.45;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cbs-body{padding:0 2px 12px}
+.cbs-zh-block{padding:8px 10px;background:#f5f4ef;border-left:2px solid var(--green);margin-bottom:10px}
+.cbs-block-label{font-size:11px;font-weight:600;color:var(--muted);letter-spacing:.03em;margin-bottom:4px}
+.case-brief-sec .cbs-brief-zh{margin:0;font-size:12.5px;line-height:1.75;color:var(--ink)}
+.cbs-brief-zh-list{margin:0;padding-left:16px;font-size:12.5px;line-height:1.75;color:var(--ink)}
+.cbs-brief-label{font-size:11px;color:var(--muted);margin-top:5px;line-height:1.5}
+.cbs-one-sentence{font-size:11.5px;color:var(--ink-2);margin:6px 0 0;line-height:1.6;border-top:1px dashed var(--line);padding-top:6px}
+.cbs-block-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px}
+.cbs-block-head .cbs-block-label{margin-bottom:0}
+.cbs-sec-loc{font-size:11.5px;white-space:nowrap}
+.cbs-quote{padding:8px 0;border-bottom:1px solid var(--line)}
+.cbs-quote:last-child{border-bottom:0}
+.case-brief-sec .cbs-quote-en{font-family:var(--font-reader-en);font-size:12.5px;line-height:1.7;color:var(--ink)}
+.cbs-caution{font-size:11px;color:var(--err);margin-top:4px;line-height:1.5}
+.cbs-quote-meta{font-size:11px;color:var(--muted);margin-top:4px;line-height:1.4}
+.cbs-quote-ops{display:flex;align-items:center;gap:14px;margin-top:4px}
+.cbs-quote-ops .lr-link-btn{font-size:11.5px;padding:2px 0;border:0;background:none}
+.cbs-quote-ops .brief-bm-btn{font-size:13px;line-height:1.2}
+.cbs-quote-ops .brief-bm-btn.is-saved{color:var(--green);font-weight:700}
+.cbs-full-fold{margin-top:6px}
+.cbs-full-fold>summary{font-size:11px;color:var(--green);cursor:pointer}
+.cbs-full-body{padding-top:2px}
+.cbs-full-en{font-size:12px;line-height:1.7;color:var(--ink-2);margin-top:6px}
+.cbs-full-zh-label{font-size:11px;color:var(--muted);margin-top:8px}
+.cbs-full-zh{font-size:12px;line-height:1.75;color:var(--ink-2);margin-top:2px}
+.cbs-unanchored{padding:8px 10px;background:#f7f5f0;border-radius:4px}
+.cbs-unanchored-status{margin:0;font-size:12px;font-weight:600;color:var(--err)}
+.cbs-unanchored-note{margin:4px 0 8px;font-size:11.5px;color:var(--muted);line-height:1.6}
+.cbs-skipped-note{font-size:11px;color:var(--muted);margin-top:6px}
+.cbs-sig-body .cbs-brief-zh{font-size:12.5px;line-height:1.75}
+.case-source-sec{margin-top:6px;border-top:1px solid var(--line)}
+.case-source-sec>summary{padding:10px 2px;font-size:12.5px;font-weight:600;color:var(--ink);cursor:pointer}
+.case-source-body{font-size:11.5px;color:var(--ink-2);line-height:1.65;padding:0 2px 10px}
+.case-source-body dl{margin:0;display:grid;grid-template-columns:68px minmax(0,1fr);gap:4px 8px}
+.case-source-body dt{color:var(--muted)}
+.case-source-body dd{margin:0;word-break:break-word}
+.case-source-url-line{margin-top:8px}
+.case-source-link{font-size:12px;word-break:break-all}
+.case-verify-fold{margin-top:8px}
+.case-verify-fold>summary{font-size:11px;color:var(--muted);cursor:pointer}
+.case-verify-body p{margin:4px 0;font-size:11px;color:var(--muted);line-height:1.6}
+
+/* 司法表达与重要术语简洁列表 */
+.je-list{padding:0 10px 10px;gap:0}
+.je-card{border:0;border-bottom:1px solid var(--line);border-radius:0;padding:10px 2px;background:transparent}
+.je-en{font-size:13px;line-height:1.6}
+.je-zh{font-size:12px;margin-top:3px;line-height:1.6}
+.je-usage{font-size:11.5px;margin-top:3px;line-height:1.6}
+.je-ops{justify-content:flex-start;gap:14px;margin-top:6px}
+.case-term-list{padding:0 10px 16px;display:flex;flex-direction:column}
+.case-term-item{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;padding:7px 2px;cursor:pointer;box-sizing:border-box}
+.case-term-item:hover .ct-term{text-decoration:underline}
+.ct-term{display:block;font-size:12.5px;font-weight:600;color:var(--green);line-height:1.45}
+.ct-zh{display:block;font-size:11.5px;color:var(--ink-2);line-height:1.5;margin-top:1px}
+
+@media (max-width:768px){
+  #view-cases .case-shelf-head{padding:10px 0 8px;margin-bottom:8px}
+  #view-cases .case-shelf-head .lr-shelf-desc{display:none}
+  .case-toolbar-v2{height:auto;flex-wrap:wrap;row-gap:6px;column-gap:6px;margin-bottom:8px}
+  .case-toolbar-v2 .case-search-field{flex:1 1 100%;width:100%;height:34px;min-width:0}
+  .case-toolbar-v2 #caseCategory{flex:1 1 80px;min-width:0;max-width:none;height:32px}
+  .case-toolbar-v2 #caseYear{flex:0 0 92px;width:92px;min-width:0;height:32px}
+  .case-toolbar-v2 .segmented{flex:0 0 auto;height:32px}
+  .case-toolbar-v2 .seg{padding:0 8px;font-size:12px}
+  .case-toolbar-v2 .filter-count{display:none}
+
+  /* 表格转紧凑行：中文 15px 最多2行 / 英文 13px 斜体1行 / 元数据合并1行，底线分隔 */
+  #caseTableWrap.case-table-wrap{border-top:1px solid var(--line);overflow-x:visible}
+  #caseTableWrap .data-table thead{display:none}
+  #caseTableWrap .data-table,#caseTableWrap .data-table tbody{display:block;width:100%}
+  #caseTableWrap tr.case-tr{display:block;position:relative;width:100%;max-width:100%;box-sizing:border-box;padding:9px 58px 9px 2px;border-bottom:1px solid var(--line)}
+  #caseTableWrap tr.case-tr td{display:block;width:100%;max-width:100%;padding:0;border:0;box-sizing:border-box}
+  #caseTableWrap tr.case-tr td.case-col-court,
+  #caseTableWrap tr.case-tr td.case-col-year,
+  #caseTableWrap tr.case-tr td.case-col-wc{display:none}
+  #view-cases #caseTableWrap .case-name-zh{font-size:15px;font-weight:600;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  #view-cases #caseTableWrap .case-name-en{font-size:13px;font-style:italic;line-height:1.4;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #caseTableWrap .case-mobile-meta{display:block;font-size:12px;color:var(--muted);line-height:1.45;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #caseTableWrap tr.case-tr td.case-col-go{position:absolute;right:2px;bottom:9px;width:auto}
+  #caseTableWrap .case-go-btn{font-size:12px}
+
+  /* 全文卡片模式在移动端同样保持紧凑 */
+  #view-cases .case-row-v2{display:block;position:relative;padding:10px 60px 10px 2px;gap:0}
+  #view-cases .cc-case-zh{font-size:15px;font-weight:600;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  #view-cases .cc-case-en{font-size:13px;line-height:1.4;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #view-cases .cc-court-line{font-size:12px;color:var(--muted);line-height:1.45;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #view-cases .cc-issues-line,#view-cases .cc-cat-cell{display:none}
+  #view-cases .cc-ops-cell{position:absolute;right:2px;bottom:10px}
+}
