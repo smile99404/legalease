@@ -4433,51 +4433,158 @@ return {
       : "未检出典型条件、义务或例外连接词；可结合上方「结构分析」核对主谓与修饰边界。";
     return { items: items, summary: summary };
   }
-  function legalLogicHTML(sen, defaultOpen, slotKey) {
-    // 优先使用内联 Lexi 本地法律逻辑引擎（语序逻辑链 + 五槽功能摘要 + 提示），不可用时回退简易规则
-    var rLex = null;
-    try {
-      if (window.LELegalEngines && typeof window.LELegalEngines.analyzeLogic === "function") {
-        var cand = window.LELegalEngines.analyzeLogic(String(sen || ""));
-        if (cand && typeof cand.chainZh === "string" && Array.isArray(cand.nodes)) rLex = cand;
-      }
-    } catch (e) { rLex = null; }
-
-    var lis = "", chainText = "", funcHtml = "", warnHtml = "", badgeText = "本地规则辅助分析 · 非 AI 结论，仅供结构参考";
-    if (rLex) {
-      var nodes = rLex.nodes.filter(function (n) { return n && String(n.match || n.snippet || "").trim(); }).slice(0, 12);
-      lis = nodes.map(function (n, i) {
-        var phrase = String(n.match || "").trim() || String(n.snippet || "").slice(0, 36);
-        var note = n.explainZh || n.snippet || "";
-        return '<li class="lg-item"><span class="lg-tag lg-tag-' + (i % 4) + '">' + esc(n.labelZh || n.chainLabel || "要件") + '</span>' +
-          '<mark class="lg-kw">' + esc(phrase) + '</mark><span class="lg-note">' + esc(note) + '</span></li>';
-      }).join("");
-      chainText = rLex.chainZh || "未检出典型逻辑连接结构。";
-      if (rLex.functionalSummaryZh) {
-        funcHtml = '<details class="lg-func-fold"' + (defaultOpen ? ' open' : '') + '><summary>五槽功能摘要（条件 / 主体义务 / 权利救济 / 期限 / 例外）</summary><p>' + esc(rLex.functionalSummaryZh) + '</p></details>';
-      }
-      if (Array.isArray(rLex.warnings) && rLex.warnings.length) {
-        warnHtml = '<ul class="lg-warn-list">' + rLex.warnings.map(function (w) {
-          var txt = typeof w === "string" ? w : (w && (w.text || w.messageZh || w.message) || JSON.stringify(w));
-          return '<li>' + esc(txt) + '</li>';
-        }).join("") + '</ul>';
-      }
-      badgeText = (rLex.noticeLabel || "本地规则辅助分析") + " · 非 AI 结论";
-    } else {
-      var r = analyzeLegalLogic(sen);
-      lis = r.items.slice(0, 12).map(function (it, i) {
-        return '<li class="lg-item"><span class="lg-tag lg-tag-' + (i % 4) + '">' + esc(it.label) + '</span>' +
-          '<mark class="lg-kw">' + esc(it.phrase) + '</mark><span class="lg-note">' + esc(it.note) + '</span></li>';
-      }).join("");
-      chainText = r.summary;
+  // ==================== Phase 2 Task 7：法律英语智能精读（六层分析 + 分层交互） ====================
+  var CR_EMPTY_NOTES = {
+    structure: "本句未检出可逐字定位的条件、例外或从属从句，按主句主干阅读即可。",
+    grammar: "本句未检出需特别讲解的特殊句式；重点核对情态词与术语的语境含义。",
+    terms: "本句未检出可逐字定位的法律术语或固定表达，请结合上下文与定义条款核对。",
+    logic: "本句未检出可逐字定位的条件、义务或例外标记，法律效果须结合完整条款判断。",
+    study: "本句结构较简洁，建议以主句主干与关键词为起点做口头复述与语境迁移。"
+  };
+  function crLayerHTML(sectionKey, title, bodyHtml, open) {
+    var html = bodyHtml || '<p class="cr-sub">' + esc(CR_EMPTY_NOTES[sectionKey] || "本层暂无可核实的分析内容。") + '</p>';
+    return '<details class="cr-layer" data-cr-section="' + sectionKey + '"' + (open ? " open" : "") + '>' +
+      '<summary>' + esc(title) + '</summary><div class="cr-layer-body">' + html + '</div></details>';
+  }
+  function closeReadingBodyHTML(res, meta) {
+    meta = meta || {};
+    if (!res || !res.layers) return "";
+    var L = res.layers, core = L.core || {}, st = L.structure || {}, gr = L.grammar || [],
+        terms = L.terms || [], lg = L.logic || {}, study = L.study || {};
+    var badge = meta.cloud
+      ? ("云端模型六层精读 · " + (meta.providerLabel || "所选模型") + " · 请核对原文")
+      : ((core.translationSource === "平台人工长难句对照译文" ? "平台人工对照语料 + 本地规则精读" : "本地规则精读 · 未调用云端模型"));
+    var transHtml = core.translation
+      ? '<p class="cr-trans">' + esc(core.translation) + '</p><div class="cr-src-note">' + esc(core.translationSource || "参考译文") + '</div>'
+      : '<p class="cr-trans cr-no-trans">本地模式不生成未经核验的完整译文；以下按原文结构与法律标记提供逐层精读辅助。</p>';
+    var keyLogic = (lg.explicit || []).slice(0, 3).map(function (e) {
+      return '<li><b>' + esc(e.label || e.kind || "法律标记") + '</b>「' + esc(e.phrase || "") + '」：' + esc(e.effect || e.evidence || "") + '</li>';
+    }).join("");
+    if (!keyLogic) {
+      keyLogic = '<li><b>核心表述</b>' +
+        (st.mainVerb ? '「' + esc(st.mainVerb) + '」为主句限定谓语' : '以主句谓语为中心') +
+        '：本句未检出可逐字定位的条件、例外或情态标记，具体权利义务须结合上下文与完整条款核对。</li>';
     }
-    return '<details class="sent-logic-fold" data-logic-text="' + esc(String(sen || "").slice(0, 4000)) + '" data-ai-slot-key="' + esc(slotKey || "") + '"' + (defaultOpen ? " open" : "") + '>' +
-      '<summary>法律逻辑拆解</summary><div class="lg-box">' +
-      '<div class="lg-rule-badge">' + esc(badgeText) + '</div>' +
-      '<p class="lg-summary"><b>语序逻辑链：</b>' + esc(chainText) + '</p>' +
-      (lis ? '<ul class="lg-list">' + lis + '</ul>' : "") +
-      funcHtml + warnHtml +
-      '<div class="lg-ai-ops"><button type="button" class="lr-link-btn ai-entry-btn" data-ai-run="legal_logic">云端模型深度解析本句</button><button type="button" class="lr-link-btn ai-set-link" data-ai-open-settings="1">AI 设置</button></div>' +
+    var defHtml =
+      '<div class="cr-badge">' + esc(badge) + '</div>' +
+      '<div class="cr-default">' +
+        '<div class="cr-orig"><span class="cr-lab">原句</span><span>' + esc(res.input || "") + '</span></div>' +
+        '<div class="cr-sec"><span class="cr-lab">核心句意</span>' + transHtml +
+          (core.gist ? '<p class="cr-gist">' + esc(core.gist) + '</p>' : '') +
+          (core.literalVsLegal ? '<p class="cr-sub">' + esc(core.literalVsLegal) + '</p>' : '') + '</div>' +
+        '<div class="cr-sec"><span class="cr-lab">句子主干</span>' +
+          (st.mainClause ? '<p class="cr-main">' + esc(st.mainClause) + '</p>' : '') +
+          (st.skeleton ? '<p class="cr-sub">' + esc(st.skeleton) + '</p>' : '') + '</div>' +
+        '<div class="cr-sec"><span class="cr-lab">关键法律逻辑</span>' +
+          (keyLogic ? '<ul class="cr-list">' + keyLogic + '</ul>' : '<p class="cr-sub">未检出典型条件、义务或例外连接词，请核对本句谓语与上下文。</p>') + '</div>' +
+      '</div>';
+
+    // 1. 句子结构：分层阅读 + 修饰关系 + 不确定说明
+    var layerRows = (st.layers || []).map(function (l, i) {
+      var depth = Number(l.depth) || 0;
+      return '<div class="cr-hier-row" data-depth="' + depth + '">' +
+        '<span class="cr-hier-tag">' + esc(l.typeZh || l.type || (i === 0 ? "主句" : "结构层")) + '</span>' +
+        '<span class="cr-hier-text">' + esc(l.text || "") + '</span>' +
+        (l.role ? '<span class="cr-hier-role">' + esc(l.role) + '</span>' : '') + '</div>';
+    }).join("");
+    var modRows = (st.modifiers || []).map(function (m) {
+      return '<li><b>' + esc(m.kind || "修饰语") + '</b>：' + esc(m.text || "") + '</li>';
+    }).join("");
+    var uncertRows = (st.uncertainties || []).map(function (u) { return '<li>' + esc(u) + '</li>'; }).join("");
+    var structureHtml = '<button type="button" class="lr-link-btn cr-layered-toggle" data-cr-layered="1">分层阅读</button>' +
+      '<div class="cr-layered" hidden>' + layerRows + '</div>' +
+      (st.skeleton ? '<p class="cr-sub"><b>主干：</b>' + esc(st.skeleton) + '</p>' : '') +
+      (modRows ? '<div class="cr-sub-h">修饰关系与指代</div><ul class="cr-list">' + modRows + '</ul>' : '') +
+      (uncertRows ? '<div class="cr-sub-h">不确定之处（如实说明）</div><ul class="cr-list cr-uncertain">' + uncertRows + '</ul>' : '');
+
+    // 2. 语法难点
+    var grammarHtml = (gr || []).map(function (g) {
+      return '<div class="cr-item"><b>' + esc(g.title || "语法难点") + '</b>' +
+        (g.phrase ? ' <code>' + esc(g.phrase) + '</code>' : '') +
+        '<p>' + esc(g.note || g.note_zh || "") + '</p></div>';
+    }).join("");
+
+    // 3. 法律术语与表达
+    var termsHtml = (terms || []).map(function (t) {
+      return '<div class="cr-item"><b>' + esc(t.phrase || t.term || "") + '</b>' +
+        (t.pos ? ' <span class="cr-pos">' + esc(t.pos) + '</span>' : '') +
+        ' <span class="cr-zh">' + esc(t.legalZh || "") + '</span>' +
+        (t.category ? ' <span class="cr-cat">' + esc(t.category) + '</span>' : '') +
+        '<p>' + esc(t.note || t.context_note_zh || "") + '</p>' +
+        (t.plainVsLegal || t.plain_vs_legal_zh ? '<p class="cr-sub">普通义 / 语境义：' + esc(t.plainVsLegal || t.plain_vs_legal_zh) + '</p>' : '') +
+        (t.collocation && t.collocation.length ? '<p class="cr-sub">常见搭配：' + esc(t.collocation.slice(0, 3).join("；")) + '</p>' : '') +
+        '</div>';
+    }).join("");
+
+    // 4. 完整法律逻辑与法律效果
+    var explicitHtml = (lg.explicit || []).map(function (e) {
+      return '<div class="cr-item"><b>' + esc(e.label || e.kind || "法律标记") + '</b> <code>' + esc(e.phrase || "") + '</code>' +
+        '<p>' + esc(e.effect || "") + '</p>' +
+        (e.subject ? '<p class="cr-sub">主体提示：' + esc(e.subject) + '</p>' : '') +
+        (e.evidence ? '<p class="cr-sub">原文依据：' + esc(e.evidence) + '</p>' : '') + '</div>';
+    }).join("");
+    var inferredHtml = (lg.inferred || []).map(function (e) {
+      return '<div class="cr-item cr-inferred"><b>需结合上下文判断：' + esc(e.label || "") + '</b><p>' + esc(e.note || "") + '</p></div>';
+    }).join("");
+    var cautionsHtml = (lg.cautions || []).map(function (c) { return '<li>' + esc(c) + '</li>'; }).join("");
+    var logicHtml = (lg.chainZh ? '<p class="cr-chain">' + esc(lg.chainZh) + '</p>' : '') +
+      '<div class="cr-sub-h">文本明确表达</div>' + (explicitHtml || '<p class="cr-sub">本句未检出可逐字定位的条件、义务或例外标记。</p>') +
+      '<div class="cr-sub-h">需结合上下文判断（非文本明示）</div>' + (inferredHtml || '<p class="cr-sub">暂无需另行推断的适用条件；仍应核对完整条款。</p>') +
+      (cautionsHtml ? '<div class="cr-sub-h">误读与适用提示</div><ul class="cr-list">' + cautionsHtml + '</ul>' : '');
+
+    // 5. 精读与迁移训练
+    var paraHtml = (study.paraphrase || []).map(function (p) {
+      return '<li><code>' + esc(p.from || "") + '</code> → <code>' + esc(p.to || "") + '</code>' +
+        (p.note ? '<span class="cr-sub">（' + esc(p.note) + '）</span>' : '') + '</li>';
+    }).join("");
+    var qHtml = (study.questions || []).map(function (q, i) {
+      return '<li><b>' + (i + 1) + '. ' + esc(q.q || q.question_zh || "") + '</b>' +
+        (q.hint ? '<div class="cr-sub">提示：' + esc(q.hint || q.hint_zh || "") + '</div>' : '') + '</li>';
+    }).join("");
+    var misHtml = (study.misreading || []).map(function (m) { return '<li>' + esc(typeof m === "string" ? m : (m.text || "")) + '</li>'; }).join("");
+    var studyHtml = (paraHtml ? '<div class="cr-sub-h">关键表达替换与改写</div><ul class="cr-list">' + paraHtml + '</ul>' : '') +
+      (qHtml ? '<div class="cr-sub-h">理解与迁移题</div><ol class="cr-list">' + qHtml + '</ol>' : '') +
+      (misHtml ? '<div class="cr-sub-h">易误译辨析</div><ul class="cr-list">' + misHtml + '</ul>' : '') +
+      (study.migration ? '<div class="cr-sub-h">迁移到合同 / 条约 / 判决阅读</div><p class="cr-sub">' + esc(study.migration) + '</p>' : '');
+
+    return defHtml +
+      crLayerHTML("structure", "句子结构 · 分层阅读", structureHtml, false) +
+      crLayerHTML("grammar", "语法难点", grammarHtml, false) +
+      crLayerHTML("terms", "法律术语与表达（" + (terms || []).length + "）", termsHtml, false) +
+      crLayerHTML("logic", "法律逻辑与法律效果（完整）", logicHtml, false) +
+      crLayerHTML("study", "精读与迁移训练", studyHtml, false) +
+      '<div class="lg-ai-ops"><button type="button" class="lr-link-btn ai-entry-btn" data-ai-run="close_reading">云端模型六层精读</button>' +
+      '<button type="button" class="lr-link-btn" data-ai-run="legal_logic">云端逻辑补充</button>' +
+      '<button type="button" class="lr-link-btn ai-set-link" data-ai-open-settings="1">AI 设置</button></div>';
+  }
+  function legalLogicHTML(sen, defaultOpen, slotKey, corpus) {
+    var txt = String(sen || "");
+    var res = null;
+    try {
+      if (window.LECloseReading && typeof window.LECloseReading.analyze === "function") {
+        res = window.LECloseReading.analyze(txt, { corpus: corpus || null });
+      }
+    } catch (e) { res = null; }
+    if (!res) {
+      // 引擎不可用时诚实回退到原有本地逻辑规则，不伪装六层精读
+      var rLex = null;
+      try {
+        if (window.LELegalEngines && typeof window.LELegalEngines.analyzeLogic === "function") {
+          var cand = window.LELegalEngines.analyzeLogic(txt);
+          if (cand && typeof cand.chainZh === "string" && Array.isArray(cand.nodes)) rLex = cand;
+        }
+      } catch (e2) { rLex = null; }
+      var sum = rLex ? (rLex.chainZh || "") : analyzeLegalLogic(txt).summary;
+      res = { input: txt, layers: {
+        core: { translation: "", translationSource: "none", gist: "本地规则引擎降级：" + sum, literalVsLegal: "完整精读引擎未加载，请刷新页面。" },
+        structure: { mainClause: "", skeleton: "", layers: [], modifiers: [], uncertainties: [] },
+        grammar: [], terms: [], logic: { chainZh: sum, explicit: [], inferred: [], cautions: [] },
+        study: { paraphrase: [], questions: [], misreading: [], migration: "" }
+      } };
+    }
+    return '<details class="sent-logic-fold" data-logic-text="' + esc(txt.slice(0, 4000)) + '" data-ai-slot-key="' + esc(slotKey || "") + '"' + (defaultOpen ? " open" : "") + '>' +
+      '<summary>智能精读（六层）</summary><div class="lg-box">' +
+      closeReadingBodyHTML(res) +
       '<div class="lg-ai-slot" data-lg-ai-slot="1"></div>' +
       '</div></details>';
   }
@@ -4500,7 +4607,7 @@ return {
   }
 
   // ==================== Phase 2 Task 4：统一 AI 入口（本地默认 / 云端按需确认） ====================
-  var AI_TASK_LABELS_UI = { legal_logic: "句段法律逻辑", clause_risk: "合同条款差异", case_brief: "判例 Brief 要素", translate_sentence: "法律句段翻译" };
+  var AI_TASK_LABELS_UI = { legal_logic: "句段法律逻辑", clause_risk: "合同条款差异", case_brief: "判例 Brief 要素", translate_sentence: "法律句段翻译", close_reading: "法律英语六层精读" };
   var AI_PROVIDER_LABELS_UI = { auto: "自动分配", doubao: "豆包", qwen: "千问", deepseek: "DeepSeek" };
   var aiSettingsInited = false, aiPendingConfirm = null;
 
@@ -4517,6 +4624,11 @@ return {
     if (!slotEl) return;
     var head = '<div class="ai-res-meta">本地规则分析（免费） · 未调用云端模型</div>';
     var bodyHtml = "";
+    if (task === "close_reading" && window.LECloseReading && typeof window.LECloseReading.analyze === "function") {
+      var cr = window.LECloseReading.analyze(text);
+      slotEl.innerHTML = '<div class="ai-result-box ai-local-result">' + (cr ? closeReadingBodyHTML(cr) : '<p class="ai-res-p">本地精读引擎未加载，请刷新页面。</p>') + '</div>';
+      return;
+    }
     if (task === "legal_logic") {
       var chain = "", lis = [];
       try {
@@ -4546,18 +4658,28 @@ return {
   function aiRenderCloudResult(slotEl, d) {
     if (!slotEl) return;
     var text = String((d && d.text) || "");
-    var paras = text.split(/\r?\n+/).map(function (line) { return line.trim(); }).filter(Boolean).map(function (line) {
-      return '<p class="ai-res-p">' + esc(line) + '</p>';
-    }).join("");
-    if (!paras) paras = '<p class="ai-res-p">' + esc(text || "（模型返回空内容）") + '</p>';
+    var origInput = String(slotEl.getAttribute("data-ai-input-text") || (d && d.input) || "");
     var u = (d && d.usage) || {};
     var provLabel = (d && (d.providerLabel || AI_PROVIDER_LABELS_UI[d.provider])) || "所选模型";
     var modelName = (d && d.model) ? (" · " + d.model) : "";
     var costTxt = (d && typeof d.estimatedCostYuan === "number") ? (" · 估算费用约 ¥" + d.estimatedCostYuan) : "";
+    var tokensHtml = '<div class="ai-res-tokens">tokens：提示 ' + esc(String(u.promptTokens || 0)) + ' / 生成 ' + esc(String(u.completionTokens || 0)) + esc(costTxt) + ' · 本地规则兜底免费可用</div>';
+    if (d && d.structured && window.LECloseReading && typeof window.LECloseReading.normalizeCloud === "function") {
+      var norm = window.LECloseReading.normalizeCloud(d.structured, origInput || d.text);
+      if (norm) {
+        slotEl.innerHTML = '<div class="ai-result-box ai-cloud-result ai-cr-cloud">' +
+          '<div class="ai-res-meta">' + esc("由 " + provLabel + modelName + " 模型辅助生成，请核对原文") + '</div>' +
+          closeReadingBodyHTML(norm, { cloud: true, providerLabel: provLabel }) + tokensHtml + '</div>';
+        return;
+      }
+    }
+    var paras = text.split(/\r?\n+/).map(function (line) { return line.trim(); }).filter(Boolean).map(function (line) {
+      return '<p class="ai-res-p">' + esc(line) + '</p>';
+    }).join("");
+    if (!paras) paras = '<p class="ai-res-p">' + esc(text || "（模型返回空内容）") + '</p>';
     slotEl.innerHTML = '<div class="ai-result-box ai-cloud-result">' +
       '<div class="ai-res-meta">' + esc("由 " + provLabel + modelName + " 模型辅助生成，请核对原文") + '</div>' +
-      paras +
-      '<div class="ai-res-tokens">tokens：提示 ' + esc(String(u.promptTokens || 0)) + ' / 生成 ' + esc(String(u.completionTokens || 0)) + esc(costTxt) + ' · 本地规则兜底免费可用</div>' +
+      paras + tokensHtml +
     '</div>';
   }
 
@@ -4685,6 +4807,7 @@ return {
       aiRenderErrorToSlot(slotEl, "当前暂无可发送的文本片段，请先打开或选中内容后再试。", "empty_text");
       return Promise.resolve({ ok: false, error: "empty_text" });
     }
+    if (slotEl && slotEl.setAttribute) slotEl.setAttribute("data-ai-input-text", text.slice(0, 6000));
     if (prefs.mode !== "cloud") {
       aiRenderLocalToSlot(slotEl, task, text);
       return Promise.resolve({ ok: true, source: "local", text: "本地规则分析（免费）" });
@@ -4811,12 +4934,23 @@ return {
         if (ab) ab.click();
         return;
       }
+      var layeredBtn = e.target.closest("[data-cr-layered]");
+      if (layeredBtn) {
+        var box = layeredBtn.closest(".cr-layer-body");
+        var lv = box ? box.querySelector(".cr-layered") : null;
+        if (lv) {
+          lv.hidden = !lv.hidden;
+          layeredBtn.textContent = lv.hidden ? "分层阅读" : "收起分层阅读";
+          layeredBtn.setAttribute("aria-expanded", lv.hidden ? "false" : "true");
+        }
+        return;
+      }
       var runBtn = e.target.closest("[data-ai-run]");
       if (runBtn) {
         e.preventDefault();
         var task = runBtn.getAttribute("data-ai-run");
         var text = "", slotEl = null, instr = "";
-        if (task === "legal_logic") {
+        if (task === "legal_logic" || task === "close_reading") {
           var fold = runBtn.closest(".sent-logic-fold");
           text = fold ? (fold.getAttribute("data-logic-text") || "") : "";
           slotEl = fold ? fold.querySelector("[data-lg-ai-slot]") : null;
@@ -8569,7 +8703,7 @@ return {
         '<div class="sent-en lr-en" data-dict-scope="1">' + enHtml + '</div>' +
         (paired ? '<div class="sent-zh"><span class="sent-tag-zh">译文</span>' + esc(zhSents[i]) + '</div>' : "") +
         (open ? '<div class="ls-struct-box">' + (ls ? longSentenceBlocksHTML(ls, true, key) : syntaxHintsHTML(sen)) + '</div>' : "") +
-        legalLogicHTML(sen, reader.logicOpenKey === key, key) +
+        legalLogicHTML(sen, reader.logicOpenKey === key, key, ls) +
       '</div>';
     }).join("");
 

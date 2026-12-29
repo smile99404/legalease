@@ -2652,6 +2652,51 @@ button:focus-visible,.text-action:focus-visible,.lr-link-btn:focus-visible{outli
   .dash-stats-details>.block{padding:14px 10px}
 }
 
+/* Phase 2 Task 7：法律英语智能精读（六层渐进展示） */
+.sent-logic-fold>summary{font-weight:600}
+.cr-badge{font-size:11px;color:var(--muted);padding:2px 0 8px;border-bottom:1px solid var(--line);margin-bottom:10px}
+.cr-default>div{padding:8px 0;border-bottom:1px solid #f0ede6}
+.cr-default>div:last-child{border-bottom:0}
+.cr-lab{display:inline-block;min-width:66px;font-size:11.5px;font-weight:600;color:var(--muted);vertical-align:top;margin-right:8px}
+.cr-orig>span:last-child,.cr-trans,.cr-main,.cr-gist,.cr-chain{display:inline;max-width:calc(100% - 78px);font-size:13px;line-height:1.75;color:var(--ink)}
+.cr-main{font-family:var(--serif)}
+.cr-trans{color:var(--ink);font-weight:500}
+.cr-no-trans{color:var(--muted);font-weight:400}
+.cr-src-note,.cr-sub{font-size:11.5px;color:var(--muted);line-height:1.65;margin:5px 0 0 74px}
+.cr-gist{margin-left:74px;display:block}
+.cr-list{margin:4px 0 0 74px;padding-left:18px;font-size:12.5px;line-height:1.7;color:var(--ink-2)}
+.cr-list li{margin-bottom:4px}
+.cr-layer{border-top:1px solid var(--line);padding:7px 0}
+.cr-layer>summary{cursor:pointer;font-size:12.5px;font-weight:600;color:var(--ink-2);min-height:30px;display:flex;align-items:center;list-style:none}
+.cr-layer>summary::-webkit-details-marker{display:none}
+.cr-layer>summary:before{content:"▸ ";color:var(--muted);margin-right:4px}
+.cr-layer[open]>summary:before{content:"▾ "}
+.cr-layer-body{padding:8px 0 4px}
+.cr-sub-h{font-size:11.5px;font-weight:600;color:var(--muted);margin:10px 0 4px}
+.cr-item{padding:7px 0;border-bottom:1px solid #f0ede6;font-size:12.5px;line-height:1.7}
+.cr-item:last-child{border-bottom:0}
+.cr-item>b{color:var(--ink);font-weight:600}
+.cr-item code{font-family:var(--mono);font-size:11.5px;background:var(--warm);padding:1px 5px;color:var(--ink-2)}
+.cr-item p{margin:3px 0 0;color:var(--ink-2)}
+.cr-pos,.cr-zh,.cr-cat{font-size:11.5px;color:var(--muted)}
+.cr-zh{color:var(--green);font-weight:600}
+.cr-uncertain,.cr-inferred{color:var(--muted)}
+.cr-layered-toggle{margin-bottom:6px}
+.cr-layered{border-left:2px solid var(--line-2);padding-left:10px;margin:6px 0 10px}
+.cr-hier-row{padding:5px 0;border-bottom:1px solid #f2efe9;font-size:12px;line-height:1.65}
+.cr-hier-row[data-depth="1"]{margin-left:12px}
+.cr-hier-row[data-depth="2"]{margin-left:24px}
+.cr-hier-tag{display:inline-block;font-size:10.5px;color:var(--muted);background:var(--warm);padding:0 5px;margin-right:6px;white-space:nowrap}
+.cr-hier-text{font-family:var(--serif);color:var(--ink)}
+.cr-hier-role{display:block;font-size:11.5px;color:var(--muted);margin-top:2px}
+.ai-cr-cloud .cr-layer>summary{color:var(--ink)}
+@media (max-width:720px){
+  .cr-lab{display:block;min-width:0;margin:0 0 3px}
+  .cr-orig>span:last-child,.cr-trans,.cr-main,.cr-gist,.cr-chain{display:block;max-width:100%}
+  .cr-src-note,.cr-sub,.cr-list{margin-left:0}
+  .lg-ai-ops{flex-wrap:wrap;gap:4px 10px}
+}
+
 /* Phase 2 Task 5：学习中心待办、收藏文献联动与统一历史 */
 .dash-stats-details{margin:0 0 24px;border:1px solid var(--line);background:var(--surface)}
 .dash-stats-details>summary{cursor:pointer;padding:11px 14px;font-size:13px;font-weight:600;color:var(--ink-2);list-style:none;user-select:none}
