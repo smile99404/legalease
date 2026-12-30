@@ -2796,3 +2796,300 @@ button:focus-visible,.text-action:focus-visible,.lr-link-btn:focus-visible{outli
   .vlab-card-term{font-size:25px}
   .vlab-primary .btn-solid,.vlab-primary .btn-outline{flex:1 1 100%;text-align:center}
 }
+
+/* Phase 3 Task 1：统一学习分析工作区（视觉规范原样追加） */
+
+/* 1. 桌面 ≥1360px 右栏网格宽度：右栏 380px，覆盖 4 种目录/右栏开合组合 */
+@media (min-width:1360px){
+  .lr-reader{grid-template-columns:240px minmax(0,1fr) 380px}
+  .lr-reader.is-toc-closed{grid-template-columns:0 minmax(0,1fr) 380px}
+  .lr-reader.is-aside-closed{grid-template-columns:240px minmax(0,1fr) 0}
+  .lr-reader.is-toc-closed.is-aside-closed{grid-template-columns:0 minmax(0,1fr) 0}
+  .lr-reader .lr-main{grid-column:2}
+  .lr-reader .lr-aside{grid-column:3}
+}
+/* 2. 窄桌面 1100–1359px 右栏 336px（覆盖原 272px 媒体查询） */
+@media (min-width:1100px) and (max-width:1359px){
+  .lr-reader{grid-template-columns:216px minmax(0,1fr) 336px}
+  .lr-reader.is-toc-closed{grid-template-columns:0 minmax(0,1fr) 336px}
+  .lr-reader.is-aside-closed{grid-template-columns:216px minmax(0,1fr) 0}
+  .lr-reader.is-toc-closed.is-aside-closed{grid-template-columns:0 minmax(0,1fr) 0}
+  .lr-reader .lr-main{grid-column:2}
+  .lr-reader .lr-aside{grid-column:3}
+}
+/* 3. 右栏工作区容器：白底、内部独立滚动、overscroll 不穿透左侧正文 */
+.lr-reader .lr-aside{background:var(--surface);color:var(--ink);overflow:hidden}
+.lr-reader .lr-aside-body{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:0;background:var(--surface);overflow-wrap:break-word}
+.lr-reader .lr-aside .lr-tabs{position:relative;z-index:5;flex-direction:column;align-items:stretch;gap:0;padding:0;background:var(--surface);border-bottom:1px solid var(--line);overflow:visible}
+.la-workspace{font-family:var(--font-ui);color:var(--ink)}
+
+/* 4. 一级 3 分段行与关闭按钮 */
+.la-tabs-row{display:flex;align-items:stretch;justify-content:space-between;min-height:42px;padding:0 10px 0 14px;gap:8px}
+.la-seg{display:flex;align-items:stretch;min-width:0;flex:1}
+.la-seg-btn{flex:1;border:0;border-bottom:2px solid transparent;background:transparent;color:var(--muted);font-family:var(--font-ui);font-size:12.5px;font-weight:400;padding:11px 4px 9px;cursor:pointer;white-space:nowrap}
+.la-seg-btn:hover{color:var(--green)}
+.la-seg-btn.is-active,.la-seg-btn[aria-selected="true"]{color:var(--green);font-weight:600;border-bottom-color:var(--green)}
+.la-tabs-row .lr-aside-close{flex:0 0 34px;width:34px;height:34px;align-self:center;min-height:34px;font-size:16px;color:var(--muted)}
+
+/* 5. Pane 与资料栏显隐：.la-material-bar 仅在 materials 视图显示 */
+.lr-aside .la-pane[hidden],.la-workspace [data-la-six-dim][hidden],.la-workspace .la-ai-zone[hidden]{display:none!important}
+.la-material-bar{display:none;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid var(--line)}
+.lr-aside[data-la-view="materials"] .la-material-bar{display:flex}
+.la-material-label{font-size:12px;color:var(--muted);white-space:nowrap}
+.la-material-select{flex:1;min-width:0;width:auto;height:32px;border-radius:var(--radius);font-size:12.5px}
+.la-material-body{padding:4px 0 20px}
+.la-material-body .lr-aside-pad{padding:14px 16px}
+
+/* 6. 顶部固定分析对象卡：sticky 吸顶、无卡片外框、底部分隔线 */
+.la-target{position:sticky;top:0;z-index:3;background:var(--surface);padding:12px 16px 8px;border-bottom:1px solid var(--line)}
+.la-target-top{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:6px}
+.la-target-loc{font-family:var(--mono);font-size:11px;color:var(--ink-2);letter-spacing:.01em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.la-target-type{font-size:11px;color:var(--muted);white-space:nowrap}
+.la-target-text{margin:0;font-family:var(--font-reader-en);font-size:13.5px;line-height:1.68;color:var(--ink);display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer;word-break:break-word}
+.la-target-text.is-expanded{-webkit-line-clamp:unset;display:block}
+.la-target-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:4px;min-height:34px}
+.la-target-actions{display:inline-flex;align-items:center;gap:14px}
+.la-link{background:none;border:0;padding:4px 0;min-height:32px;display:inline-flex;align-items:center;font-size:12px;color:var(--green);cursor:pointer;text-decoration:none;white-space:nowrap}
+.la-link:hover{text-decoration:underline;text-underline-offset:3px}
+.la-sent-step{display:inline-flex;align-items:center;gap:4px}
+.la-step-btn{width:34px;height:34px;border:0;background:transparent;color:var(--ink-2);font-size:16px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+.la-step-btn:hover:not(:disabled){background:var(--paper);color:var(--green)}
+.la-step-btn:disabled{opacity:.35;cursor:not-allowed}
+.la-step-count{font-family:var(--mono);font-size:11.5px;color:var(--muted);min-width:30px;text-align:center}
+
+/* 7. 六维分组与维度基础层级：只用细线分区、无嵌套外框卡片 */
+.la-six-dim{padding:0 16px}
+.la-group{margin:0;padding:0;border-bottom:1px solid var(--line)}
+.la-group-title{margin:0;padding:14px 0 4px;font-family:var(--font-ui);font-size:13.5px;font-weight:600;color:var(--ink);line-height:1.5}
+.la-group-summary{display:flex;flex-direction:column;justify-content:center;gap:2px;padding:12px 20px 12px 0;min-height:44px;cursor:pointer;list-style:none;position:relative;font-size:13.5px;font-weight:600;color:var(--ink)}
+.la-group-summary::-webkit-details-marker{display:none}
+.la-group-summary small{font-size:11.5px;font-weight:400;color:var(--muted);line-height:1.4}
+.la-group-summary::after{content:"▸";position:absolute;right:2px;top:14px;font-size:11px;color:var(--muted)}
+.la-group[open]>.la-group-summary::after{content:"▾"}
+.la-group-summary:hover span{color:var(--green)}
+.la-dim{padding:8px 0 12px}
+.la-group .la-dim + .la-dim{border-top:1px solid var(--line)}
+.la-dim-head h4{margin:4px 0 2px;font-family:var(--font-ui);font-size:13px;font-weight:600;color:var(--ink);line-height:1.5}
+.la-dim-desc{margin:0 0 8px;font-size:11.5px;color:var(--muted);line-height:1.55}
+.la-dim-none{margin:4px 0;font-size:12px;color:var(--muted);line-height:1.65}
+.la-field{padding:7px 0}
+.la-field + .la-field{border-top:1px solid #f2efe9}
+.la-field-label{display:block;font-size:11.5px;font-weight:600;color:var(--muted);margin-bottom:4px}
+.la-workspace .cr-trans,.la-workspace .cr-gist,.la-workspace .cr-main{display:block;max-width:none;margin:0;font-size:13px;line-height:1.75;color:var(--ink);font-weight:400}
+.la-workspace .cr-main{font-family:var(--serif);color:var(--ink)}
+.la-workspace .cr-trans{font-family:var(--font-reader-zh)}
+.la-workspace .cr-src-note{margin:3px 0 0;font-size:11px;color:var(--muted)}
+.la-workspace .cr-sub{margin:4px 0 0;font-size:12px;line-height:1.65;color:var(--ink-2)}
+
+/* 8. 压平工作区旧卡片与嵌套折叠样式（仅作用于 .la-workspace，不影响判例 AI 面板） */
+.la-workspace .sent-card{border:0;background:transparent;border-radius:0;padding:0;margin:0;box-shadow:none}
+.la-workspace .sent-card.has-ls{border-left:0}
+.la-workspace .sent-logic-fold{border:0;padding:0;margin:0}
+.la-workspace .cr-layer{border:0;padding:0}
+.la-workspace .cr-layer>summary{min-height:36px;font-size:13px;color:var(--ink);padding:4px 0}
+.la-workspace .cr-layer-body{padding:4px 0 6px}
+.la-workspace .cr-item{border-bottom:1px solid #f2efe9;padding:8px 0;font-size:12.5px;line-height:1.7}
+.la-workspace .cr-item:last-child{border-bottom:0}
+.la-workspace .cr-item code{background:none;padding:0;font-family:var(--mono);font-size:11.5px;color:var(--green)}
+.la-workspace .cr-cat,.la-workspace .ls-chip,.la-workspace .cr-hier-tag,.la-workspace .sent-ls-badge{background:none;border:0;padding:0;border-radius:0;color:var(--muted);font-weight:400;font-size:11px}
+.la-workspace .cr-zh{font-weight:500}
+
+/* 9. 维度②分层结构：直接展开、细竖线层级缩进、无「分层阅读」二次按钮 */
+.la-workspace .cr-layered{display:block;border-left:2px solid var(--line);padding-left:12px;margin:8px 0 6px}
+.la-workspace .cr-layered-toggle,.la-workspace .cr-layered-toggle[hidden]{display:none!important}
+.la-workspace .cr-hier-row{border-bottom:0;padding:4px 0;font-size:12.5px;line-height:1.65}
+.la-workspace .cr-hier-row[data-depth="1"]{margin-left:10px}
+.la-workspace .cr-hier-row[data-depth="2"]{margin-left:20px}
+.la-workspace .cr-hier-row[data-depth="3"]{margin-left:30px}
+.la-workspace .cr-hier-text{font-family:var(--font-reader-en);font-size:13px;color:var(--ink)}
+.la-workspace .cr-hier-role{display:block;color:var(--muted);font-size:11.5px}
+.la-workspace .cr-list{margin-left:16px;font-size:12.5px;color:var(--ink-2)}
+.la-workspace .cr-sub-h{font-size:11.5px;color:var(--muted);margin:10px 0 4px}
+
+/* 10. 术语行、本地交叉核对与维度⑥（margin 左右为 0，对齐 .la-six-dim 内容边缘） */
+.la-term-row{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px solid #f2efe9;font-size:12.5px}
+.la-term-row:last-child{border-bottom:0}
+.la-term-main{background:none;border:0;padding:4px 0;min-height:34px;text-align:left;color:var(--green);font-size:12.5px;font-weight:600;cursor:pointer}
+.la-term-zh{color:var(--ink-2);font-weight:400;margin-left:6px}
+.la-crosscheck{margin-top:10px;border-top:1px solid var(--line);padding-top:4px}
+.la-crosscheck>summary{cursor:pointer;list-style:none;font-size:12px;color:var(--green);padding:6px 0;min-height:34px;display:flex;align-items:center}
+.la-crosscheck>summary::-webkit-details-marker{display:none}
+.la-crosscheck-body{padding:4px 0 8px;font-size:12px;line-height:1.7;color:var(--ink-2)}
+.la-six-dim .la-study-fold{display:block;margin:0;padding:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.la-study-fold>summary{cursor:pointer;list-style:none;position:relative;min-height:44px;padding:13px 20px 13px 0;font-size:13px;font-weight:600;color:var(--ink);line-height:1.5}
+.la-study-fold>summary::-webkit-details-marker{display:none}
+.la-study-fold>summary::after{content:"▸";position:absolute;right:2px;top:15px;font-size:11px;color:var(--muted)}
+.la-study-fold[open]>summary::after{content:"▾"}
+.la-study-body{padding:0 0 12px}
+
+/* 11. 唯一底部 AI 区 */
+.la-ai-zone{margin:0;padding:14px 16px 18px;border-bottom:1px solid var(--line);background:var(--surface)}
+.la-ai-status{margin:0 0 8px;font-size:11.5px;line-height:1.55;color:var(--muted)}
+.la-ai-actions{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.la-ai-primary{height:34px;padding:0 12px;font-size:12.5px}
+.la-ai-settings{font-size:12px}
+.la-ai-source{display:inline-flex;margin-top:10px;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+.la-source-btn{border:0;background:var(--surface);color:var(--ink-2);font-size:11.5px;padding:5px 10px;min-height:30px;cursor:pointer}
+.la-source-btn + .la-source-btn{border-left:1px solid var(--line)}
+.la-source-btn.is-active{background:var(--hl-bg);color:var(--green);font-weight:600}
+.la-workspace .lg-ai-slot:empty,.la-workspace .lg-ai-extra{display:none!important}
+
+/* 12. 空态（跨段/纯编号/无选区） */
+.la-empty{padding:28px 16px 24px;border-bottom:1px solid var(--line);background:var(--surface)}
+.la-empty-title{margin:0 0 6px;font-size:13.5px;font-weight:600;color:var(--ink)}
+.la-empty-desc{margin:0 0 14px;font-size:12px;line-height:1.7;color:var(--muted)}
+.la-empty-btn{height:34px;font-size:12.5px}
+
+/* 13. 本段句子紧凑列表（行内元素均为 span） */
+.la-sent-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:12px 16px 8px;border-bottom:1px solid var(--line)}
+.la-sent-head-title{font-size:13px;font-weight:600;color:var(--ink)}
+.la-sent-head-meta{font-size:11px;color:var(--muted)}
+.la-sent-list{padding:0 16px 16px}
+.la-sent-row{display:block;width:100%;text-align:left;background:transparent;border:0;border-bottom:1px solid var(--line);padding:10px 0;cursor:pointer;min-height:34px}
+.la-sent-row:hover{background:var(--paper)}
+.la-sent-row.is-active{background:var(--hl-bg);box-shadow:inset 2px 0 0 var(--green);padding-left:8px}
+.la-sent-idx{display:inline-block;font-family:var(--mono);font-size:11px;color:var(--muted);margin-right:6px;vertical-align:top}
+.la-sent-en{display:inline;font-family:var(--font-reader-en);font-size:13px;line-height:1.6;color:var(--ink)}
+.la-sent-zh{display:block;font-size:12px;line-height:1.65;color:var(--muted);margin:4px 0 0 22px}
+
+/* 14. 段落快捷栏：4 个高频按钮（朗读/笔记/学习分析/⋯）+ 预留 26px 顶槽绝不压正文 */
+.lr-reader .lr-pair{position:relative;padding-top:26px}
+.lr-reader .lr-p-ops{position:absolute;top:2px;right:4px;display:flex;align-items:center;gap:2px;height:22px;background:transparent;border:0;box-shadow:none;padding:0;margin:0;max-width:calc(100% - 8px);overflow:hidden;z-index:4;visibility:hidden;opacity:0;transition:opacity .12s linear}
+.lr-reader .lr-pair:hover .lr-p-ops,.lr-reader .lr-pair:focus-within .lr-p-ops,.lr-reader .lr-pair.is-ops-open .lr-p-ops,.lr-reader .lr-p-ops:has(.is-tts-playing){visibility:visible;opacity:1}
+.lr-reader .lr-p-ops > button{background:transparent;border:0;padding:2px 6px;min-height:22px;font-size:11.5px;line-height:1.3;color:var(--green);border-radius:2px;cursor:pointer;white-space:nowrap}
+.lr-reader .lr-p-ops > button:hover{background:var(--hl-bg)}
+.lr-reader .lr-p-ops > .la-pact-link{color:var(--ink-2)}
+.lr-reader .lr-p-ops > .lr-p-more{display:inline-flex;align-items:center;justify-content:center;width:26px;height:22px;min-height:22px;padding:0;font-size:14px;color:var(--muted)}
+/* 兼容旧字符串残留：句译按钮永不显示 */
+.lr-reader .lr-p-ops [data-pact="sent"]{display:none!important}
+/* 防御旧双 ⋯ 结构：.lr-p-ops 外不再渲染独立 .lr-p-more */
+.lr-reader .lr-pair > .lr-p-more{display:none!important}
+
+/* 15. ⋯ 展开菜单（.lr-p-ops 的兄弟层 .lr-p-menu）：复制原文/复制译文等低频动作 */
+.lr-p-menu{position:absolute;top:24px;right:4px;width:128px;background:var(--surface);border:1px solid var(--line-2);border-radius:var(--radius);box-shadow:0 4px 14px rgba(22,34,46,.10);padding:4px;z-index:26}
+.lr-p-menu[hidden]{display:none!important}
+.lr-p-menu button{display:flex;align-items:center;width:100%;min-height:32px;padding:4px 10px;text-align:left;background:transparent;border:0;font-size:12px;color:var(--ink-2);cursor:pointer;white-space:nowrap}
+.lr-p-menu button:hover{background:var(--paper);color:var(--green)}
+
+/* 16. 触屏与 ≤900px：快捷 4 钮仍保留且加大触控面至 34px，顶槽扩为 38px，菜单左展不破宽度 */
+@media (hover:none), (max-width:900px){
+  .lr-reader .lr-pair{padding-top:38px}
+  .lr-reader .lr-pair .lr-p-ops{visibility:visible;opacity:1;top:2px;right:2px;height:34px;gap:2px;overflow:visible}
+  .lr-reader .lr-p-ops > button{min-height:34px;padding:4px 7px;font-size:12px}
+  .lr-reader .lr-p-ops > .lr-p-more{width:34px;height:34px;min-height:34px}
+  .lr-reader .lr-p-menu{top:38px;right:2px;width:140px}
+  .lr-reader .lr-p-menu button{min-height:38px;font-size:12.5px}
+}
+
+/* 17. #selToolbar（挂在 body 下）：纸白浮条 + 细分割线取代深绿底胶囊 */
+#selToolbar.sel-toolbar{position:fixed;z-index:220;display:flex;align-items:center;background:var(--surface);color:var(--ink);border:1px solid var(--line-2);border-radius:var(--radius);box-shadow:0 4px 14px rgba(22,34,46,.12);padding:2px 4px;gap:0;max-width:calc(100vw - 16px)}
+#selToolbar.sel-toolbar[hidden]{display:none!important}
+#selToolbar.sel-toolbar button{background:transparent;border:0;color:var(--ink-2);font-size:12px;padding:6px 10px;min-height:32px;border-radius:0;cursor:pointer;white-space:nowrap}
+#selToolbar.sel-toolbar button + button{border-left:1px solid var(--line)}
+#selToolbar.sel-toolbar button:hover:not(:disabled){background:var(--paper);color:var(--green)}
+#selToolbar.sel-toolbar button:disabled{opacity:.45;cursor:not-allowed}
+#selToolbar.sel-toolbar [data-sel-act="analyze"]{color:var(--green);font-weight:600}
+
+/* 18. ≤1099px 右侧抽屉：平板宽 min(420px,92vw)、100dvh，复用 is-drawer-open */
+@media (max-width:1099px){
+  .lr-reader .lr-aside.is-drawer-open{display:flex;position:fixed;right:0;top:0;bottom:0;height:100dvh;width:min(420px,92vw);max-width:100vw;z-index:56;background:var(--surface);box-shadow:-4px 0 18px rgba(22,34,46,.12)}
+}
+
+/* 19. ≤720px 手机：全宽 100vw 抽屉 + 安全区，主要触控按钮 ≥34px（分段钮 ≥44px） */
+@media (max-width:720px){
+  .lr-reader .lr-aside.is-drawer-open{left:0;right:0;width:100vw;max-width:100vw;box-shadow:none}
+  .lr-reader .lr-aside-body{padding-bottom:env(safe-area-inset-bottom,0px)}
+  .la-tabs-row{padding-left:10px;min-height:46px}
+  .la-seg-btn{font-size:12px;padding:12px 2px 10px;min-height:44px}
+  .la-tabs-row .lr-aside-close{flex-basis:38px;width:38px;height:38px;min-height:38px}
+  .la-target{padding:10px 14px 6px}
+  .la-target-text{font-size:13px;line-height:1.62}
+  .la-step-btn{width:38px;height:38px}
+  .la-target-actions{gap:12px}
+  .la-six-dim{padding:0 14px}
+  .la-dim{scroll-margin-top:160px}
+  .la-crosscheck>summary{min-height:38px}
+  .la-ai-primary{height:38px;font-size:13px}
+  .la-empty-btn{height:38px}
+  .la-sent-row{padding:12px 0}
+  .lr-p-menu button{min-height:38px}
+  #selToolbar.sel-toolbar{flex-wrap:nowrap;overflow:hidden}
+  #selToolbar.sel-toolbar button{padding:8px 9px;font-size:12px;min-height:36px}
+}
+
+/* 20. 键盘可达性与减少动画偏好 */
+.la-workspace button:focus-visible,.la-workspace summary:focus-visible,.la-seg-btn:focus-visible,.lr-reader .lr-p-ops button:focus-visible,.lr-p-menu button:focus-visible{outline:2px solid var(--green-2);outline-offset:1px}
+@media (prefers-reduced-motion:reduce){
+  .lr-reader .lr-p-ops{transition:none!important}
+}
+
+/* Phase 3 Task 1 补充：隐藏态与轻量交叉核对覆盖 */
+.la-target[hidden], [data-la-empty][hidden], [data-la-six-dim][hidden], .la-ai-zone[hidden], .la-ai-source[hidden] { display:none !important; }
+.la-pane[hidden] { display:none !important; }
+.la-crosscheck-body .ai-local-result{border:0!important;background:transparent!important;padding:0!important;margin:0!important;box-shadow:none!important}
+
+/* Phase 3 Task 1 工作区辅助小元素 */
+.la-sent-head-nav{display:inline-flex;align-items:center;gap:10px;flex-shrink:0}
+.la-sent-head-nav .la-link:disabled{opacity:.35;cursor:not-allowed;text-decoration:none}
+.la-sent-subbar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 16px;font-size:11.5px;color:var(--muted);border-bottom:1px solid var(--line)}
+.la-sent-pfold{padding:8px 16px 0}
+.la-sent-empty{padding:10px 16px 14px}
+.la-para-trans-fold{margin-top:6px;font-size:12px;color:var(--ink-2)}
+.la-para-trans-fold>summary{cursor:pointer;color:var(--green);font-size:12px;min-height:28px;line-height:28px}
+.la-para-trans-fold>p{margin:4px 0 8px;line-height:1.7;color:var(--muted);font-size:12px}
+.la-empty-ops{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.la-ls-index{margin:0 16px 16px;border-top:1px solid var(--line);padding-top:8px}
+.la-ls-index>summary{cursor:pointer;font-size:12px;color:var(--ink-2);min-height:32px;line-height:32px}
+.la-ls-idx-btn{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid #f2efe9;background:transparent;padding:8px 0;font-size:12px;line-height:1.55;color:var(--ink);cursor:pointer}
+.la-ls-idx-btn:hover{color:var(--green)}
+.la-syntax-hints{margin-top:8px;border-top:1px solid var(--line);padding-top:6px}
+.la-syntax-hints>summary{cursor:pointer;font-size:12px;color:var(--green);min-height:30px;line-height:30px}
+.la-ai-note{margin:8px 0 0;font-size:12px;line-height:1.65;color:var(--ink-2)}
+.la-xchain{margin:4px 0;font-size:12px;line-height:1.65;color:var(--ink)}
+.la-xlist{margin:4px 0 6px 16px;font-size:12px;line-height:1.65;color:var(--ink-2)}
+.la-term-main .la-term-zh{margin-left:8px}
+@media (hover:none), (max-width:900px){
+  .lr-reader .lr-pair .lr-p-ops{visibility:visible!important;opacity:1!important}
+}
+
+/* ===== Phase 3 Task 1 验收根因修复（问题 5）：移动端抽屉、吸附、字号与层级覆盖 ===== */
+.lr-reader .lr-aside.is-drawer-open{z-index:260}
+.la-term-left{flex:1 1 auto;min-width:0}
+.la-term-row{align-items:flex-start}
+.la-term-main{display:block;text-align:left;white-space:normal;overflow-wrap:anywhere;word-break:normal;background:none;border:0;padding:0;font-family:var(--font-reader-en);font-size:13px;line-height:1.55;color:var(--ink);cursor:pointer;min-height:0}
+.la-term-main .la-term-zh{display:block;margin-left:0;font-family:var(--font-ui);font-size:12.5px;line-height:1.5;color:var(--ink-2);margin-top:2px}
+.lr-term-star.la-link{flex:0 0 auto;flex-shrink:0;min-height:32px;font-size:12px}
+.la-term-note{margin:4px 0 0;font-size:12.5px;line-height:1.6;color:var(--ink-2);overflow-wrap:anywhere}
+.la-workspace .cr-item code{overflow-wrap:anywhere;word-break:break-word}
+.lr-reader .lr-p-ops{flex-wrap:nowrap}
+
+@media (min-width:721px) and (max-width:1099px){
+  .lr-reader .lr-aside.is-drawer-open{position:fixed;left:auto;right:0;top:0;bottom:0;height:100dvh;width:min(420px,92vw);max-width:min(420px,92vw);z-index:260}
+}
+
+@media (max-width:720px){
+  .lr-reader .lr-aside.is-drawer-open{display:flex;flex-direction:column;position:fixed;left:0;right:0;top:0;bottom:0;width:100%;max-width:100vw;height:100dvh;z-index:260;box-shadow:none}
+  .la-tabs-row .lr-aside-close{flex:0 0 40px;width:40px;height:40px;min-height:40px;font-size:18px;z-index:6}
+  .la-target{position:sticky;top:0;z-index:4}
+  .la-target-text{font-size:14.5px;line-height:1.65;-webkit-line-clamp:3;overflow-wrap:anywhere;word-break:normal}
+  .la-target-text.is-expanded{-webkit-line-clamp:unset;display:block;overflow:visible}
+  .la-six-dim{padding:0 12px}
+  .la-workspace .la-dim{font-size:13px;line-height:1.65}
+  .la-workspace .cr-trans,.la-workspace .cr-gist,.la-workspace .cr-main,.la-workspace .cr-sub,
+  .la-workspace .cr-list,.la-workspace .cr-item p,.la-workspace .cr-hier-text,.la-workspace .cr-hier-role,
+  .la-workspace .cr-chain,.la-workspace .la-term-note,.la-workspace .la-dim-none,.la-workspace .cr-src-note{font-size:13px;line-height:1.65}
+  .la-workspace .la-group-summary{min-height:44px;font-size:13.5px}
+  .la-workspace .la-syntax-hints>summary,.la-workspace .la-para-trans-fold>summary,.la-workspace .la-crosscheck>summary,.la-workspace .la-study-fold>summary{min-height:38px;line-height:1.65;display:flex;align-items:center;flex-wrap:wrap}
+  .la-workspace .la-link{min-height:38px}
+  .la-workspace .cr-layered{padding-left:8px;margin-left:0}
+  .la-workspace .cr-list{margin-left:10px;padding-left:12px}
+  .lr-reader .lr-pair{padding-top:38px}
+  .lr-reader .lr-p-ops{top:2px;right:2px;height:34px;flex-wrap:nowrap;max-width:calc(100% - 4px)}
+  .lr-reader .lr-p-ops > button{padding:4px 6px;font-size:12px;min-height:34px;white-space:nowrap}
+  .lr-reader .lr-p-ops > .lr-p-more{width:30px;height:34px;min-height:34px;padding:0}
+}
+
+/* Phase 3 Task 1 验收修复补充：抽屉关闭按钮尺寸、术语收藏按钮不挤压溢出、⋯ 按钮静态定位 */
+.lr-reader .lr-aside.is-drawer-open .lr-aside-close{width:40px;height:40px;min-width:40px;min-height:40px;flex:0 0 40px}
+.la-term-row .lr-term-star{width:auto;min-width:64px;height:auto;padding:2px 6px;white-space:nowrap}
+.lr-reader .lr-p-ops > .lr-p-more{position:static;flex:0 0 auto}
